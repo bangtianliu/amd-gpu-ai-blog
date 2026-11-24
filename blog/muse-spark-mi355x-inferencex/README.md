@@ -77,15 +77,15 @@ that size, much of the time is not arithmetic.
 ## Idea 1: place the experts so nothing has to travel
 
 A mixture-of-experts model is usually spread over GPUs by giving each GPU a
-subset of whole experts. Every token then travels to the GPUs that hold its
-experts and back. With a handful of sessions that trip is pure latency.
+subset of whole experts. The experts' inputs and results then have to move
+between GPUs. With a handful of sessions that exchange is pure latency.
 
 On eight GPUs TokenSpeed instead shards *every* expert across all of them:
 each GPU holds one eighth of each expert, nothing is dispatched for the
 experts, and the eight partial results are summed. Against splitting the
 experts eight ways, decode is **3–5 % faster per token** at 1–8 sessions.²
-On four GPUs, where batches are large enough to amortize the trip, each GPU
-keeps 64 whole experts.
+On four GPUs each GPU keeps 64 whole experts, evaluates the routes that land
+on them, and the GPUs combine their results.
 
 ![The eight-GPU latency layout shards every expert across all GPUs; the four-GPU throughput layout keeps 64 whole experts on each GPU.](figures/serving-layouts.svg)
 
@@ -166,8 +166,8 @@ rose from 9.4 to 12.5 s.²
 ## The four-GPU throughput path
 
 On four GPUs the two engines are close: TokenSpeed is 2–6 % ahead on per-user
-speed and within half a percent, either way, on throughput at two of the
-three points. This is where the next work is. The limits also change. With
+speed, and on throughput it is 4 % ahead at one point and within half a
+percent at the other two. This is where the next work is. The limits also change. With
 dozens of requests in a batch, launch count matters less than memory
 bandwidth: each step reads the weights of every expert the batch touches. So
 the work there is about reading each weight once and making each read count:
