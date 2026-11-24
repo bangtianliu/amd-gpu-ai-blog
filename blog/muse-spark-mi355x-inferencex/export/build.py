@@ -21,12 +21,13 @@ ARTICLE = Path(__file__).resolve().parent.parent
 NAME = "muse-spark-mi355x-tokenspeed"
 
 CSS = """
-@page { size: Letter; margin: 0.9in 0.85in; @bottom-center { content: counter(page); font-size: 9pt; color: #777; } }
+@page { size: Letter; margin: 0.7in 0.8in; @bottom-center { content: counter(page); font-size: 9pt; color: #777; } }
 body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #111; }
-h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 14pt; }
+h1 { font-size: 19pt; line-height: 1.2; margin: 0 0 10pt; }
+header { display: none; }
 h2 { font-size: 14pt; margin: 20pt 0 6pt; page-break-after: avoid; }
 h3 { font-size: 11.5pt; margin: 14pt 0 4pt; page-break-after: avoid; }
-img { max-width: 100%; }
+img { display: block; max-width: 100%; max-height: 3.45in; width: auto; margin: 0 auto; }
 figure { margin: 10pt 0; }
 blockquote { margin: 0 0 12pt; padding: 6pt 10pt; border-left: 3pt solid #c33; background: #fbeeee; font-size: 9.5pt; }
 table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 8pt 0; }
