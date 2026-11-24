@@ -1,9 +1,10 @@
 {
   "note": "x = 1000 / p90 inter-token latency (tokens/s per user); y = total tokens/s per GPU. InferenceX AgentX, Muse Spark Open MXFP4, MI355X.",
-  "status": "Written as if InferenceX#5211 has landed; refresh the 'tokenspeed' values from the published InferenceX results when it does.",
+  "status": "Stand-ins: the best results we know today for the InferenceX#5211 recipe. The article is written as if #5211 has landed; replace the 'tokenspeed' values with the published InferenceX results when it does.",
   "sources": {
     "sglang": "SemiAnalysis InferenceX, published MI355X SGLang results",
-    "tokenspeed": "SemiAnalysis InferenceX, recipe of InferenceX#5211"
+    "tokenspeed TP8 C28, TP4 C28 / C36 / C40": "our one-hour runs at the submitted recipe (TP4 C28 is the mean of two)",
+    "tokenspeed TP8 C6, C10": "no local hour at this recipe; values from the last InferenceX pull-request sweep of the same, unchanged recipe"
   },
   "points": [
     {
