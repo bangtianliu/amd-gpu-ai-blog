@@ -31,12 +31,13 @@ a few percent.
   communication uses AMD's open-source [Iris](https://github.com/ROCm/iris)
   library.
 
-![Paired bars of TokenSpeed's change in interactivity and in throughput per GPU relative to SGLang at six matched points on MI355X.](figures/benchmark-gains.svg)
+![Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points, with the four-GPU points magnified in an inset.](figures/frontier.svg)
 
-*Figure 1. Muse Spark Open on MI355X: TokenSpeed relative to SGLang at the
-same GPU count and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s
-per user at 6 sessions (SGLang: 500) and 491 at 10 sessions (SGLang: 373).
-The exact values are in the [appendix](#benchmark-results-in-full).¹*
+*Figure 1. Muse Spark Open on MI355X, AgentX: throughput per GPU against
+per-user speed, TokenSpeed and SGLang at the same GPU count and concurrent
+sessions. On eight GPUs TokenSpeed reaches 642 tokens/s per user at 6 sessions
+(SGLang: 500) and 491 at 10 sessions (SGLang: 373). The exact values and the
+per-point differences are in the [appendix](#benchmark-results-in-full).¹*
 
 ¹ *Source: SemiAnalysis InferenceX™, AgentX benchmark, Muse Spark Open MXFP4
 on AMD Instinct MI355X. SemiAnalysis independently measured and published
@@ -314,11 +315,10 @@ measurements (endnote 2).
 | 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
 | 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
 
-![Interactivity against throughput per GPU for TokenSpeed and SGLang at matched GPU count and concurrency, in two panels: 8 GPUs and 4 GPUs.](figures/frontier.svg)
+![Paired bars of TokenSpeed's change in interactivity and in throughput per GPU relative to SGLang at six matched points on MI355X.](figures/benchmark-gains.svg)
 
-*Figure A1. The same six points on both axes. Up and to the right is better;
-the panels have independent axes, and the lines only join measured points.
-Source: endnote 1.*
+*Figure A1. The same six points as differences: TokenSpeed relative to SGLang
+on each axis. Source: endnote 1.*
 
 ### The model and its two placements
 

@@ -112,46 +112,80 @@ def save(fig, name, description, preview_dir):
     plt.close(fig)
 
 
+def _smooth(xs, ys, samples=200):
+    """A shape-preserving curve through the points (Fritsch-Carlson monotone
+    cubic), so the line never overshoots between two measurements."""
+    n = len(xs)
+    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
+    d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
+    m = [d[0]] + [0.0 if d[i - 1] * d[i] <= 0 else
+                  3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i])
+                  for i in range(1, n - 1)] + [d[-1]]  # fmt: skip
+    out_x, out_y = [], []
+    for i in range(n - 1):
+        for j in range(samples + (i == n - 2)):
+            t = j / samples
+            x = xs[i] + t * h[i]
+            y = ((2 * t**3 - 3 * t**2 + 1) * ys[i] + (t**3 - 2 * t**2 + t) * h[i] * m[i]
+                 + (-2 * t**3 + 3 * t**2) * ys[i + 1] + (t**3 - t**2) * h[i] * m[i + 1])  # fmt: skip
+            out_x.append(x)
+            out_y.append(y)
+    return out_x, out_y
+
+
 def frontier(preview_dir):
     points = json.loads((DATA / "results.json").read_text())["points"]
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6.2))
-    fig.subplots_adjust(left=0.07, right=0.975, top=0.80, bottom=0.16, wspace=0.2)
-    fig.text(0.03, 0.945, "Muse Spark on MI355X: interactivity and throughput per GPU",
-             fontsize=21, weight="bold")  # fmt: skip
-    fig.text(0.03, 0.89, "InferenceX AgentX, same GPU count and concurrency per pair; up and to "
-             "the right is better. Labels give the concurrent sessions; the panels' axes differ.",
-             fontsize=12, color=MUTED)  # fmt: skip
-    panels = (("TP8", "8 GPUs"), ("TP4", "4 GPUs"))
-    for ax, (layout, title) in zip(axes, panels):
-        rows = [p for p in points if p["layout"] == layout]
-        for key, color, name, marker in (
-            ("sglang", ORANGE, "SGLang", "s"),
-            ("tokenspeed", BLUE, "TokenSpeed", "o"),
-        ):
-            xs = [p[key][0] for p in rows]
-            ys = [p[key][1] for p in rows]
-            ax.plot(xs, ys, color=color, linewidth=2, marker=marker, markersize=9,
-                    markeredgecolor=SURFACE, markeredgewidth=2, label=name, zorder=3)  # fmt: skip
+    fig, ax = plt.subplots(figsize=(14, 8))
+    fig.subplots_adjust(left=0.08, right=0.975, top=0.84, bottom=0.13)
+    fig.text(0.03, 0.945, "Muse Spark Open (MXFP4) on AMD Instinct MI355X: AgentX", fontsize=21, weight="bold")
+    fig.text(0.03, 0.9, "Throughput per GPU against per-user speed at matched GPU count and concurrent sessions. "
+             "Up and to the right is better.", fontsize=12, color=MUTED)  # fmt: skip
+    # The four-GPU points sit close together against the axis, so the main
+    # axes label only the eight-GPU points and an inset magnifies the rest.
+    inset = fig.add_axes([0.47, 0.50, 0.33, 0.30])
+    series = (("sglang", ORANGE, "SGLang", "s"), ("tokenspeed", BLUE, "TokenSpeed", "o"))
+    for key, color, name, marker in series:
+        rows = sorted(points, key=lambda p: p[key][0])
+        xs = [p[key][0] for p in rows]
+        ys = [p[key][1] for p in rows]
+        curve = _smooth(xs, ys)
+        for axes, size in ((ax, 10), (inset, 9)):
+            axes.plot(*curve, color=color, linewidth=3, zorder=2)
+            axes.plot(xs, ys, linestyle="none", marker=marker, markersize=size, color=color,
+                      markeredgecolor=SURFACE, markeredgewidth=2, label=name, zorder=3)  # fmt: skip
+        ours = key == "tokenspeed"
         for p in rows:
-            # Tie each pair, and name it once beside the TokenSpeed point.
-            (sx, sy), (tx, ty) = p["sglang"], p["tokenspeed"]
-            ax.plot([sx, tx], [sy, ty], color=LINE, linewidth=1.2, zorder=1)
-            ax.annotate(f"C{p['concurrency']}", (tx, ty), xytext=(9, 9),
-                        textcoords="offset points", fontsize=11, color=INK)  # fmt: skip
-        ax.set_title(title, fontsize=13, loc="left", color=INK, pad=10)
-        ax.set_xlabel("Interactivity (tokens/s per user)")
-        ax.grid(color=LINE, linewidth=0.6)
-        ax.set_axisbelow(True)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
-        ax.margins(x=0.12, y=0.14)
-    axes[0].set_ylabel("Throughput (input + output tokens/s per GPU)")
-    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX, Muse Spark Open MXFP4 on AMD Instinct "
-             "MI355X. Lines join measured points to guide the eye. PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
-    axes[0].legend(frameon=False, loc="upper right", fontsize=12)
-    save(fig, "frontier", "Two panels of interactivity against throughput per GPU for "
-         "TokenSpeed and SGLang at matched concurrency on MI355X.", preview_dir)  # fmt: skip
+            x, y = p[key]
+            text = f"{p['concurrency']} sessions   {x:.0f} / {y / 1000:.1f}k"
+            axes = ax if p["layout"] == "TP8" else inset
+            axes.annotate(text, (x, y), xytext=(12, 10) if ours else (-12, -14), textcoords="offset points",
+                          fontsize=11 if axes is ax else 10, color=INK if ours else MUTED,
+                          ha="left" if ours else "right", va="center")  # fmt: skip
+    inset.set_xlim(15, 185)
+    inset.set_ylim(39000, 50500)
+    inset.set_title("4 GPUs (magnified)", fontsize=11, loc="left", color=INK, pad=6)
+    inset.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
+    inset.tick_params(labelsize=9, length=0)
+    inset.grid(color=LINE, linewidth=0.6)
+    inset.set_axisbelow(True)
+    for side in ("top", "right", "left", "bottom"):
+        inset.spines[side].set_color(LINE)
+    label(ax, 150, 46500, "4 GPUs", size=12, color=MUTED)
+    label(ax, 560, 14000, "8 GPUs", size=12, color=MUTED)
+    ax.set_xlabel("Interactivity (tokens/s per user) = 1000 / p90 full-response inter-token latency in ms", fontsize=12)
+    ax.set_ylabel("Total token throughput per GPU (tokens/s)", fontsize=12)
+    ax.set_xlim(0, 760)
+    ax.set_ylim(0, 54000)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
+    ax.grid(color=LINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.legend(frameon=False, loc="upper right", fontsize=13)
+    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX. Labels: interactivity / throughput. Curves join "
+             "measured points. PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
+    save(fig, "frontier", "Throughput per GPU against interactivity for TokenSpeed and "
+         "SGLang on MI355X, one curve per engine through six matched points.", preview_dir)  # fmt: skip
 
 
 def benchmark_gains(preview_dir):
@@ -352,7 +386,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
     args = parser.parse_args()
-    for figure in (benchmark_gains, frontier, serving_layouts, fused_boundary, monokernel, interval_rule, component_gains):
+    for figure in (frontier, benchmark_gains, serving_layouts, fused_boundary, monokernel, interval_rule, component_gains):
         figure(args.preview_dir)
 
 
