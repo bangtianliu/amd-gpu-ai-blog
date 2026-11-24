@@ -35,6 +35,18 @@ Recommendation: Option B, unless the date is fixed. Option A weakens the
 headline (the eight-GPU low-concurrency points carry it) and needs a second
 edit when the remaining points publish.
 
+## Third-party data rules (from the publication guidance)
+
+- The article uses the published SemiAnalysis InferenceX results directly.
+- Every third-party chart, table or data point carries a visible source note
+  beside it: SemiAnalysis's own testing, separate from AMD internal
+  measurements. Today that is the lead paragraph, Figure 1, the four-GPU
+  paragraph and the appendix table. Keep the note when any of them changes.
+- The article compares TokenSpeed and SGLang on MI355X only. Adding any
+  result on competing hardware (for example NVIDIA) needs a full legal review,
+  typically a few business days: decide that before fixing a publication date,
+  because it rules out both a same-day publish and Option B's one-day slip.
+
 ## Open items before publication, either way
 
 - Legal: AMD performance endnotes and disclaimer format; confirm the

@@ -12,7 +12,8 @@ delivers **up to 31 % faster per-user generation** than SGLang on the same
 GPUs. It is ahead at all six matched concurrency points, with higher throughput
 per GPU at four points and within 0.5 % at the other two.¹ The largest gains
 are on eight GPUs at low concurrency; on four GPUs the two engines are within
-a few percent.
+a few percent. (Source: SemiAnalysis InferenceX; SemiAnalysis's own testing,
+not AMD internal measurements.)
 
 **How**
 
@@ -30,9 +31,9 @@ a few percent.
 *Figure 1. Throughput per GPU against per-user speed, at the same GPU count
 and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s per user at
 concurrency 6 (SGLang: 500) and 491 at concurrency 10 (SGLang: 373). Exact
-values are in the [appendix](#benchmark-results-in-full). Source: SemiAnalysis
-InferenceX™; these are SemiAnalysis's published results, not AMD internal
-testing.¹*
+values are in the [appendix](#benchmark-results-in-full).*
+
+*Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD internal measurements.¹*
 
 ## Why agentic serving is hard
 
@@ -158,7 +159,8 @@ rose from 9.4 to 12.5 s.²
 
 On four GPUs the two engines are close: TokenSpeed is 2–6 % ahead on per-user
 speed, and on throughput it is 4 % ahead at one point and within half a
-percent at the other two. The limits are different there. With
+percent at the other two (SemiAnalysis InferenceX results¹). The limits are
+different there. With
 dozens of requests in a batch, launch count matters less than memory
 bandwidth: each step reads the weights of every expert the batch touches. So
 the work there is about reading each weight once and making each read count:
@@ -289,7 +291,7 @@ measurements (endnote 2).
 | 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
 | 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
 
-Source: endnote 1.
+*Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD internal measurements.¹*
 
 ### How each number in the article was measured
 

@@ -185,8 +185,8 @@ def frontier(preview_dir):
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.legend(frameon=False, loc="upper right", fontsize=13)
-    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX. Labels: interactivity / throughput. Curves join "
-             "measured points. PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
+    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX: SemiAnalysis's own testing, not AMD internal measurements. "
+             "Labels: interactivity / throughput. PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
     save(fig, "frontier", "Throughput per GPU against interactivity for TokenSpeed and "
          "SGLang on MI355X, one curve per engine through six matched points.", preview_dir)  # fmt: skip
 
