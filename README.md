@@ -53,6 +53,15 @@ Speedups come with the absolute numbers they are computed from. Kernel
 micro-benchmarks are useful evidence, but served end-to-end measurements remain
 the acceptance gate for serving claims.
 
+## Quoting third-party benchmarks
+
+End-to-end results from a public third-party benchmark (such as InferenceX
+AgentX) are quoted only as the benchmark's publisher reports them, with a
+footnote that names the publisher and says the results are theirs, not internal
+testing. Our own runs of such a benchmark support the engineering sections but
+are not presented as its results. Comparisons against competing hardware need
+a legal review before publication; drafts here make none.
+
 ## Public information only
 
 Drafts here may become public. Keep out internal host names, private dates,

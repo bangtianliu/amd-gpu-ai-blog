@@ -1,9 +1,11 @@
 # Optimizing Muse Spark Inference on AMD Instinct MI355X GPUs with TokenSpeed
 
-<!-- Editor's note (remove before publishing): the end-to-end numbers in the
-opening table and Figure 1 are placeholders read from data/results.json. They
-are replaced by the official InferenceX sweep of SemiAnalysisAI/InferenceX#5211
-when it publishes; data/results.json records where each placeholder comes from. -->
+> **Draft, not for publication yet.** The end-to-end table and Figure 1 are
+> placeholders: two TokenSpeed rows come from an earlier InferenceX pull-request
+> run and four from our own one-hour runs ([`data/results.json`](data/results.json)).
+> Before publishing, all TokenSpeed and SGLang values must be the ones
+> SemiAnalysis publishes on InferenceX for this recipe, cited as theirs. The
+> article makes no comparison with other GPU vendors.
 
 At one decode row, every GPU in a Muse Spark server used to read the same
 67 MB weight to compute the same output row, and then launch a second kernel
@@ -38,6 +40,10 @@ throughput per GPU at four of them, with the other two within 0.5 %.
 *Figure 1. TokenSpeed against SGLang's published MI355X points, paired by
 concurrency. Interactivity is 1000 / p90 inter-token latency; throughput is
 total tokens per second per GPU.*
+
+*Source for the table and Figure 1: SemiAnalysis InferenceX, AgentX benchmark,
+Muse Spark Open MXFP4 on AMD Instinct MI355X. These are third-party results
+measured and published by SemiAnalysis, not AMD internal testing.*
 
 **Measurement scope:** the end-to-end numbers are serving results on a
 multi-turn agentic workload with speculative decoding; the component numbers
