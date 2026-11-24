@@ -154,6 +154,34 @@ def frontier(preview_dir):
          "TokenSpeed and SGLang at matched concurrency on MI355X.", preview_dir)  # fmt: skip
 
 
+def interactivity_gain(preview_dir):
+    points = json.loads((DATA / "results.json").read_text())["points"]
+    fig, ax = plt.subplots(figsize=(14, 5.2))
+    fig.subplots_adjust(left=0.07, right=0.975, top=0.76, bottom=0.2)
+    fig.text(0.03, 0.93, "Per-user generation speed: TokenSpeed relative to SGLang", fontsize=21, weight="bold")
+    fig.text(0.03, 0.86, "Interactivity gain at each matched point on MI355X (same GPU count and concurrent sessions).",
+             fontsize=12, color=MUTED)  # fmt: skip
+    gains = [100 * (p["tokenspeed"][0] / p["sglang"][0] - 1) for p in points]
+    names = [f"{'8' if p['layout'] == 'TP8' else '4'} GPUs\n{p['concurrency']} sessions" for p in points]
+    bars = ax.bar(range(len(points)), gains, width=0.56, color=BLUE, zorder=2)
+    for bar, gain in zip(bars, gains):
+        ax.text(bar.get_x() + bar.get_width() / 2, gain + 0.8, f"+{gain:.1f} %", ha="center",
+                fontsize=12, color=INK, weight="bold")  # fmt: skip
+    ax.set_xticks(range(len(points)), names, fontsize=11, color=INK)
+    ax.set_ylabel("Interactivity gain")
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f} %"))
+    ax.set_ylim(0, max(gains) * 1.18)
+    ax.grid(axis="y", color=LINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX, Muse Spark Open MXFP4 on AMD Instinct MI355X. "
+             "PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
+    save(fig, "interactivity-gain", "Bar chart of TokenSpeed's interactivity gain over "
+         "SGLang at six matched points on MI355X.", preview_dir)  # fmt: skip
+
+
 def serving_layouts(preview_dir):
     fig, ax = canvas(
         "Two ways to place Muse Spark on MI355X",
@@ -312,7 +340,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
     args = parser.parse_args()
-    for figure in (frontier, serving_layouts, fused_boundary, monokernel, interval_rule, component_gains):
+    for figure in (frontier, interactivity_gain, serving_layouts, fused_boundary, monokernel, interval_rule, component_gains):
         figure(args.preview_dir)
 
 

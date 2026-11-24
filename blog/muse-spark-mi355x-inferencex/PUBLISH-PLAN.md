@@ -1,0 +1,47 @@
+# Publish plan for the Muse Spark article
+
+The article's benchmark table and Figures 1–2 must show only results that
+SemiAnalysis has published for the TokenSpeed recipe. Today the TokenSpeed
+values are stand-ins, and the draft carries a "provisional" note that must
+never reach production.
+
+## When InferenceX#5211's results publish (the normal path)
+
+1. Replace the six TokenSpeed rows in `data/results.json` with the published
+   values (same metric as SGLang: 1000 / p90 full-response ITL; total tokens/s
+   per GPU) and record the snapshot date and link.
+2. Run `python figures/render.py`; remove "PROVISIONAL" from the two source
+   lines in `figures/render.py`.
+3. Recompute the table and recheck every claim against the numbers: "up to
+   31 %", "ahead at all six", "higher at four, within 0.5 % at the other two",
+   the Figure 1 caption, and the title. If a 4-GPU point is behind on
+   throughput, say "within X %"; do not say "beats".
+4. Delete the note at the top of the article; add the snapshot date to
+   endnote 1; add the AMD endnotes and disclaimer in legal's format.
+
+## If the results have not published by the publication date
+
+- **Option A: publish with official numbers only.** Keep only the points
+  SemiAnalysis has already published for TokenSpeed on this model and
+  hardware; show the other rows as "submitted, results pending" with no
+  values, and drop them from Figures 1–2. The headline is rewritten around
+  the published points. Check first which TokenSpeed points are on the public
+  dashboard: results from a pull request's own test sweep (#5191, #5211) are
+  not published results and cannot be credited to SemiAnalysis.
+- **Option B: slip the article by a day** (or until the results publish).
+  Nothing in the article changes.
+
+Recommendation: Option B, unless the date is fixed. Option A weakens the
+headline (the eight-GPU low-concurrency points carry it) and needs a second
+edit when the remaining points publish.
+
+## Open items before publication, either way
+
+- Legal: AMD performance endnotes and disclaimer format; confirm the
+  TokenSpeed-vs-SGLang comparison on MI355X needs no further review. No other
+  vendor's hardware appears in the article.
+- Confirm the two MI355X statements with product marketing: 288 GB HBM per
+  GPU, and native MXFP4 matrix operations.
+- "Try it yourself" links to the TokenSpeed repository and recipe docs; add an
+  install or container line if one is published by then.
+- Acknowledgements: confirm names for the Muse Spark Open and DFlash2 authors.
