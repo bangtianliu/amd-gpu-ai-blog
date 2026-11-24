@@ -6,19 +6,22 @@
 > ([`data/results.json`](data/results.json)). This note must not reach
 > production; see [`PUBLISH-PLAN.md`](PUBLISH-PLAN.md).
 
-**642 output tokens/s per user at concurrency 6, and 48,190 total tokens/s per
-GPU at concurrency 40, on the InferenceX AgentX workload.**
+**642 output tokens/s per user at concurrency 6, up to 31 % higher
+interactivity than the best other published result, and 48,190 total tokens/s
+per GPU at concurrency 40, on the InferenceX AgentX workload.**
 
 On SemiAnalysis InferenceX's
 [AgentX](https://inferencex.semianalysis.com/infx/agentx) benchmark, which
 replays real coding-agent sessions, TokenSpeed extends the measured
 throughput–interactivity frontier for Muse Spark Open on AMD Instinct™ MI355X
 GPUs. Interactivity is the benchmark's measure of per-user speed: output
-tokens per second per user. The frontier moves most at the high-interactivity
-operating points. On eight GPUs at concurrency 6 and 10, per-user speed is
-28–31 % above the best other published result at the same concurrency, with
-higher throughput per GPU. At the throughput-first points on four GPUs,
-interactivity is 2–6 % higher and throughput per GPU is within 0.5 % or
+tokens per second per user. Interactivity is where TokenSpeed stands out:
+it is higher at every measured operating point, and the frontier moves most
+at the high-interactivity end. On eight GPUs, TokenSpeed reaches **642 tokens/s
+per user at concurrency 6 and 491 at concurrency 10, which is 28–31 % above
+the best other published result** at the same concurrency, with higher
+throughput per GPU as well. At the throughput-first points on four GPUs,
+interactivity is still 2–6 % higher, with throughput per GPU within 0.5 % or
 better.¹ (Source: SemiAnalysis InferenceX; SemiAnalysis's own testing, not AMD
 internal measurements.)
 
