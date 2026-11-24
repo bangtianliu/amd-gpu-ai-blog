@@ -9,7 +9,7 @@
 On SemiAnalysis InferenceX's AgentX benchmark, which replays real coding-agent
 sessions, Muse Spark Open on AMD Instinct™ MI355X GPUs with TokenSpeed
 delivers **up to 31 % faster per-user generation** than SGLang on the same
-GPUs. It is ahead at all six published concurrency points, with higher throughput
+GPUs. It is ahead at all six matched concurrency points, with higher throughput
 per GPU at four points and within 0.5 % at the other two.¹
 
 **Key takeaways**
@@ -60,9 +60,10 @@ output tokens. Each engine runs its own submitted recipe. See
 A coding agent returns to the same conversation again and again: it appends
 a tool result, asks for the next action, and waits. Three things follow.
 
-- **Per-token speed is what the user feels.** The agent's next step cannot
-  start until the last token arrives, so the benchmark's interactivity metric
-  is the p90 gap between tokens, not an average.
+- **Per-token speed is what the user feels.** An agent makes many short
+  calls in a row, and each one waits for the last token of the one before.
+  The benchmark's interactivity metric is strict about it: the p90 gap
+  between tokens, not the average.
 - **Contexts are long and mostly cached.** A turn adds a few thousand tokens
   to a conversation of hundreds of thousands. The server mostly *extends* a
   cached prompt, and that work competes with the users who are mid-answer.
@@ -81,7 +82,7 @@ natively.
 We serve it with a draft model (DFlash2) that proposes seven tokens per step,
 which the main model verifies in one pass. A decode step is therefore small
 and frequent: eight rows per request against weights of tens of megabytes. At
-that size, most of the time is not arithmetic.
+that size, much of the time is not arithmetic.
 
 ## Idea 1: put the communication inside the kernels
 
@@ -98,11 +99,12 @@ That lets a compute kernel *be* the collective.
 
 *Figure 3. One boundary of a decoder layer, before and after (schematic).*
 
-The clearest case is the projection after the experts. Every GPU used to read
-the same 67 MB weight to compute the same output row, then launch a second
-kernel to normalize it. Now each GPU computes only its own columns and pushes
-them to its peers, and the same kernel normalizes the gathered row: **15.39 →
-7.57 µs** for that part of a layer.²
+At the boundary in Figure 3, four launches become two, and that part of a
+layer goes from **22.5 to 13.1 µs**.² The projection after the experts is an
+even clearer case. Every GPU used to read the same 67 MB weight to compute
+the same output row, then launch a second kernel to normalize it. Now each
+GPU computes only its own columns and pushes them to its peers, and the same
+kernel normalizes the gathered row: 15.39 → 7.57 µs.²
 
 ## Idea 2: one launch per layer
 
@@ -120,9 +122,10 @@ while earlier stages are still computing.
 
 *Figure 4. One decoder layer's decode step (illustrative).*
 
-It serves one request, or two together. Running two requests in one launch,
-where they previously fell back to the regular kernels, shortened the decode
-step from **9.394 to 8.869 ms**.² On eight GPUs this is a major
+With one session on eight GPUs, on a recorded agentic workload, the time per
+output token fell from **2.485 to 2.081 ms (−16 %)** with the monokernel
+switched on, at the same task accuracy.² It serves one request, or two
+together in one launch. On eight GPUs this is a major
 contributor to the gains in Figure 2: at low concurrency every decode step
 takes this path.
 
@@ -150,7 +153,8 @@ generation is never starved.
 
 At 28 sessions on eight GPUs this gave **11 % more interactivity** for 1.1 %
 less throughput, and the longest stall in generation fell from 25.2 s to
-1.9 s.²
+1.9 s. The price is a later start for some sessions: p90 time to first token
+rose from 9.4 to 12.5 s.²
 
 ## The four-GPU throughput path
 
@@ -366,7 +370,11 @@ larger batches, unequal widths and prefill use the regular kernels, which
 share the layer interface and cache layouts. It follows the regular path's
 numerics stage by stage but does not reproduce its bits: some FP32 partial
 sums add in a different order, so greedy text can diverge after a few dozen
-tokens. The accuracy evals we ran on both paths agree. The two-request
+tokens. With one session on a recorded multi-turn agentic workload (1,800 s,
+same build, only the switch different), time per output token was 2.485 ms on
+the regular path and 2.081 ms with the monokernel, the decode step 7.82 and
+6.43 ms, and accuracy the same on both (AIME26 28.0 of 30, NIAH 9 of 9).
+[[14]](#reference-14) The two-request
 numbers (9.394 → 8.869 ms at 8k context, 9.720 → 9.323 ms at 200k) compare a
 build where a two-request step fell back with one where it launches.
 [[15]](#reference-15)
