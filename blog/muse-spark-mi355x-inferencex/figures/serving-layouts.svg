@@ -203,11 +203,11 @@
    </g>
    <g id="text_12">
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(44.4528 312.250288)">All 256 experts on every GPU, one eighth of each (512 of 4,096 columns).</text>
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(44.4528 326.239538)">No token moves between GPUs; partial outputs are summed.</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(44.4528 326.239538)">No expert dispatch between GPUs; partial outputs are summed.</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 369.465262)">Decode: one persistent launch per layer</text>
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 383.454513)">Running requests: 1-2 (8 at 28 sessions)</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 369.465262)">Decode: one launch per layer for 1-2 requests (layers 1-60)</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 383.454513)">Running-request cap: 1-2 (8 at 28 sessions)</text>
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 397.443763)">Prefill: 8K chunks</text>
    </g>
    <g id="text_14">
@@ -243,11 +243,11 @@
    </g>
    <g id="text_23">
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(533.3328 312.250288)">64 whole experts per GPU; attention is tensor-parallel.</text>
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(533.3328 326.239538)">Tokens travel to the GPUs that hold their experts.</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #52514e" transform="translate(533.3328 326.239538)">Each GPU runs the routes of its own experts; contributions are combined.</text>
    </g>
    <g id="text_24">
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(533.3328 369.465262)">Decode: regular kernels, FP8 QKV at 33-128 rows</text>
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(533.3328 383.454513)">Running requests: 13-80</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(533.3328 383.454513)">Running-request cap: 13-80</text>
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(533.3328 397.443763)">Prefill: 24K chunks, owned rows, host KV store</text>
    </g>
   </g>

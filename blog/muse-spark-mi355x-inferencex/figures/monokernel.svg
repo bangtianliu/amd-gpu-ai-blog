@@ -141,7 +141,7 @@
     <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="44.4528" y="45.327056" transform="rotate(-0 44.4528 45.327056)">One decoder layer's decode step: about twenty launches, or one</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="82.43925" transform="rotate(-0 44.4528 82.43925)">A decode monokernel keeps every stage of the layer in one persistent launch; stages hand off through tagged mailboxes.</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="82.43925" transform="rotate(-0 44.4528 82.43925)">Illustrative. A decode monokernel keeps every stage of an eligible layer in one persistent launch; stages hand off through mailboxes.</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="44.4528" y="132.056406" transform="rotate(-0 44.4528 132.056406)">Regular path</text>
@@ -204,7 +204,7 @@
     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="940.3254" y="195.213037" transform="rotate(-0 940.3254 195.213037)">norm</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="259.974513" transform="rotate(-0 44.4528 259.974513)">Every box is a launch; every boundary is a round trip through memory.</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="259.974513" transform="rotate(-0 44.4528 259.974513)">An illustrative launch sequence: values cross every boundary through memory, and the next launch waits for the last.</text>
    </g>
    <g id="text_23">
     <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="44.4528" y="314.857588" transform="rotate(-0 44.4528 314.857588)">Monokernel</text>
@@ -237,7 +237,7 @@
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="901.45944" y="415.777295" transform="rotate(-0 901.45944 415.777295)">boundary</text>
    </g>
    <g id="text_33">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="504" y="367.373135" transform="rotate(-0 504 367.373135)">one persistent launch: stages run as tasks on fixed CTAs, and each polls a tagged mailbox (step, layer) for its inputs</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="504" y="367.373135" transform="rotate(-0 504 367.373135)">one persistent launch: stages run as tasks on fixed work-groups, and each polls a mailbox tagged with the step and layer for its inputs</text>
    </g>
    <g id="text_34">
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="963.5472" y="486.901775" transform="rotate(-0 963.5472 486.901775)">orange: communication between GPUs</text>

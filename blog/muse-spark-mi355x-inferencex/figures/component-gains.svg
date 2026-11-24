@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1008pt" height="460.8pt" viewBox="0 0 1008 460.8" version="1.1" role="img" aria-labelledby="figure-title figure-description">
- <title id="figure-title">Component gains</title><desc id="figure-description">Horizontal bars of the time remaining after each optimization relative to before, from 49 percent to 94 percent.</desc><metadata>
+ <title id="figure-title">Component gains</title><desc id="figure-description">Horizontal bars of the time remaining after each optimization relative to before, from 42 percent to 94 percent.</desc><metadata>
   <rdf:RDF>
    <ns2:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
@@ -84,49 +84,49 @@
     <g id="ytick_1">
      <g id="line2d_6" />
      <g id="text_6">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="121.496959" transform="rotate(-0 369.46 121.496959)">BF16-expert gather + RMSNorm, 8 rows</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="121.496959" transform="rotate(-0 369.46 121.496959)">TP8 BF16-expert gather + RMSNorm, 8 rows</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_7" />
      <g id="text_7">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="159.730725" transform="rotate(-0 369.46 159.730725)">Post-expert projection + gather + norms, 1 row</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="159.730725" transform="rotate(-0 369.46 159.730725)">TP8 post-expert region of one layer, 1 row</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_8" />
      <g id="text_8">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="197.964491" transform="rotate(-0 369.46 197.964491)">Router + pre-expert gather + quantize, 8 rows</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="197.964491" transform="rotate(-0 369.46 197.964491)">TP8 pre-expert boundary (router to top-k), 8 rows</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_9" />
      <g id="text_9">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="236.198258" transform="rotate(-0 369.46 236.198258)">EP4 MXFP4 expert call, 32 rows</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="236.198258" transform="rotate(-0 369.46 236.198258)">EP4 deferred MoE decode call, 32 rows</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_10" />
      <g id="text_10">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="274.432024" transform="rotate(-0 369.46 274.432024)">Pre-expert BF16 GEMM, 33 rows</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="274.432024" transform="rotate(-0 369.46 274.432024)">TP4 pre-expert BF16 GEMM vs hipBLASLt, 33 rows</text>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_11" />
      <g id="text_11">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="312.66579" transform="rotate(-0 369.46 312.66579)">EP4 MXFP4 expert call, 128 rows</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="312.66579" transform="rotate(-0 369.46 312.66579)">EP4 deferred MoE decode call, 128 rows</text>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_12" />
      <g id="text_12">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="350.899556" transform="rotate(-0 369.46 350.899556)">Time to first token per 24,576 prompt tokens</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="350.899556" transform="rotate(-0 369.46 350.899556)">TP4 time to first token per 24,576 prompt tokens</text>
      </g>
     </g>
     <g id="ytick_8">
      <g id="line2d_13" />
      <g id="text_13">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="389.133322" transform="rotate(-0 369.46 389.133322)">Monokernel decode step, 2 requests, 8k context</text>
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="369.46" y="389.133322" transform="rotate(-0 369.46 389.133322)">Decode step, 2 requests, 8k context: regular path vs monokernel</text>
      </g>
     </g>
    </g>
