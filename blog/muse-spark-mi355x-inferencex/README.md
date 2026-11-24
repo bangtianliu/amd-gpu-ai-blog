@@ -34,9 +34,8 @@ a few percent.
 ![Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points, with the four-GPU points magnified in an inset.](figures/frontier.svg)
 
 *Figure 1. Muse Spark Open on MI355X, AgentX: throughput per GPU against
-per-user speed, TokenSpeed and SGLang at the same GPU count and concurrent
-sessions. On eight GPUs TokenSpeed reaches 642 tokens/s per user at 6 sessions
-(SGLang: 500) and 491 at 10 sessions (SGLang: 373). The exact values and the
+per-user speed, TokenSpeed and SGLang at the same GPU count and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s per user at concurrency 6
+(SGLang: 500) and 491 at concurrency 10 (SGLang: 373). The exact values and the
 per-point differences are in the [appendix](#benchmark-results-in-full).¹*
 
 ¹ *Source: SemiAnalysis InferenceX™, AgentX benchmark, Muse Spark Open MXFP4
@@ -84,7 +83,7 @@ between GPUs. With a handful of sessions that exchange is pure latency.
 On eight GPUs TokenSpeed instead shards *every* expert across all of them:
 each GPU holds one eighth of each expert, nothing is dispatched for the
 experts, and the eight partial results are summed. Against splitting the
-experts eight ways, decode is **3–5 % faster per token** at 1–8 sessions.²
+experts eight ways, decode is **3–5 % faster per token** at concurrency 1–8.²
 On four GPUs each GPU keeps 64 whole experts, evaluates the routes that land
 on them, and the GPUs combine their results.
 
@@ -130,7 +129,7 @@ while earlier stages are still computing.
 
 *Figure 4. One decoder layer's decode step (illustrative).*
 
-With one session on eight GPUs, on a recorded agentic workload, the time per
+At concurrency 1 on eight GPUs, on a recorded agentic workload, the time per
 output token fell from **2.485 to 2.081 ms (−16 %)** with the monokernel
 switched on, at the same task accuracy.² It serves one request, or two
 together in one launch. On eight GPUs this is a major
@@ -159,7 +158,7 @@ generation is never starved.
 *Figure 5. The prompt-processing interval with and without the threshold
 (schematic).*
 
-At 28 sessions on eight GPUs this gave **11 % more interactivity** for 1.1 %
+At concurrency 28 on eight GPUs this gave **11 % more interactivity** for 1.1 %
 less throughput, and the longest stall in generation fell from 25.2 s to
 1.9 s. The price is a later start for some sessions: p90 time to first token
 rose from 9.4 to 12.5 s.²
@@ -176,12 +175,11 @@ kernels that stream a weight through the GPU a single time for all rows of a
 batch, expert kernels whose tiles are sized to how many tokens an expert
 actually receives, and an FP8 path for one projection in decode. The other
 limit is admission, which is where the scheduling rule above earns its
-throughput: at 36 sessions it added 2.1 % at the same per-user speed.²
+throughput: at concurrency 36 it added 2.1 % at the same per-user speed.²
 
 ## Configured for latency, and configurable
 
-These recipes are latency-optimized configurations. On eight GPUs, from 2 to
-16 sessions they run at most two requests at a time, so every decode step
+These recipes are latency-optimized configurations. On eight GPUs, from concurrency 2 to 16 they run at most two requests at a time, so every decode step
 takes the fastest path while further sessions queue. Sharding every expert
 across all GPUs lowers time per token and raises time to first token.
 Deployments that prioritize time to first token can raise the
@@ -306,7 +304,7 @@ measurements (endnote 2).
 
 ### Benchmark results in full
 
-| GPUs | Concurrent sessions | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
+| GPUs | Concurrency | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
 |---:|---:|---:|---:|
 | 8 | 6 | **642.3** vs 500.0 (+28.5 %) | **5,815** vs 5,275 (+10.2 %) |
 | 8 | 10 | **490.7** vs 373.1 (+31.5 %) | **9,132** vs 8,774 (+4.1 %) |
@@ -340,7 +338,7 @@ On eight GPUs (Figure 2) every expert is sharded across all GPUs: each holds a 5
 slice of each expert's 4,096-wide intermediate dimension, nothing is
 dispatched between GPUs for the experts, and the partial outputs are summed
 before the per-route RMSNorm. Against splitting the experts eight ways, decode
-time per token is 3–5 % lower at 1–8 sessions with about 35 % more time to
+time per token is 3–5 % lower at concurrency 1–8 with about 35 % more time to
 first token (8k input, 1k output tokens). [[4]](#reference-4) On four GPUs
 each GPU holds 64 whole experts, evaluates the routes that land on them, and
 the GPUs combine their contributions.
@@ -356,7 +354,7 @@ it, a negative zero, is sent as zero.
 - **Post-expert tail.** 15.39 → 7.57 µs for that region of a layer at one row
   on eight GPUs, in graph replay, with the same output bits apart from the
   negative-zero case. In a fixed 8k-input, 1k-output serving test, throughput
-  at one session rose 8.8 %. [[1]](#reference-1)
+  at concurrency 1 rose 8.8 %. [[1]](#reference-1)
 - **Pre-expert boundary** (Figure 3). Four launches become two: 22.5 →
   13.1 µs per layer at eight rows on eight GPUs; the BF16 layers' gather and
   RMSNorm, 17.1 → 7.2 µs. [[5]](#reference-5) The fused
@@ -394,7 +392,7 @@ gather and norm) and were checked with accuracy evals.
   decode call from 281 to 197 µs at 32 rows and from 333 to 272 µs at 128,
   with byte-equal outputs. [[11]](#reference-11) The 96–256-row schedule then
   moved to 32-route tiles: 3–12 µs less per call at 96–128 rows, and 70.0 →
-  72.3 tokens/s per user in a serving comparison at 40 sessions.
+  72.3 tokens/s per user in a serving comparison at concurrency 40.
   [[12]](#reference-12)
 - **Attention.** For 64-wide heads with BF16 output, the output gate runs in
   the store that writes the attention output. [[6]](#reference-6) For FP8
@@ -429,7 +427,7 @@ larger batches, unequal widths and prefill use the regular kernels, which
 share the layer interface and cache layouts. It follows the regular path's
 numerics stage by stage but does not reproduce its bits: some FP32 partial
 sums add in a different order, so greedy text can diverge after a few dozen
-tokens. With one session on a recorded multi-turn agentic workload (1,800 s,
+tokens. At concurrency 1 on a recorded multi-turn agentic workload (1,800 s,
 same build, only the switch different), time per output token was 2.485 ms on
 the regular path and 2.081 ms with the monokernel, the decode step 7.82 and
 6.43 ms, and accuracy the same on both (AIME26 28.0 of 30, NIAH 9 of 9).
@@ -442,10 +440,10 @@ build where a two-request step fell back with one where it launches.
 
 The threshold counts requests ready to decode; below it the interval is
 waived, and the cap on consecutive prefill rounds still forces a decode
-round. [[16]](#reference-16) The 28-session comparison (one hour per arm,
+round. [[16]](#reference-16) The concurrency-28 comparison (one hour per arm,
 eight GPUs) added the cap and the threshold together: throughput −1.1 %,
 interactivity 206.2 → 228.8 tokens/s per user, longest decode stall 25.2 →
-1.9 s, p90 time to first token 9.43 → 12.50 s. At 36 sessions on four GPUs:
+1.9 s, p90 time to first token 9.43 → 12.50 s. At concurrency 36 on four GPUs:
 throughput +2.1 %, interactivity 99.8 → 99.7.
 
 ### System configuration
@@ -463,7 +461,7 @@ throughput +2.1 %, interactivity 99.8 → 99.7.
   acceptance with the greedy sampler; accuracy evals use real speculative
   sampling and verification.
 
-| Layout | Sessions | Running-request cap | Prefill/decode interval | Max consecutive prefill rounds | Decode threshold | Stream interval | Decode monokernel | Host KV store |
+| Layout | Concurrency | Running-request cap | Prefill/decode interval | Max consecutive prefill rounds | Decode threshold | Stream interval | Decode monokernel | Host KV store |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | 8 GPUs, TP8 / EP1 | 1 | 1 | 0 | – | – | default | on | off |
 | 8 GPUs, TP8 / EP1 | 2, 4, 8, 16 | 2 | 384 | – | – | default | on | off |

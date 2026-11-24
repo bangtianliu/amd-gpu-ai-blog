@@ -107,7 +107,7 @@
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="807.1056" y="313.021775" transform="rotate(-0 807.1056 313.021775)">...</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="377.507313" transform="rotate(-0 44.4528 377.507313)">Our one-hour comparison at 28 sessions on 8 GPUs (cap and threshold together): 206.2 to 228.8 tokens/s per user; longest decode stall 25.2 s to 1.9 s.</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="377.507313" transform="rotate(-0 44.4528 377.507313)">Our one-hour comparison at concurrency 28 on 8 GPUs (cap and threshold together): 206.2 to 228.8 tokens/s per user; longest decode stall 25.2 s to 1.9 s.</text>
    </g>
   </g>
  </g>

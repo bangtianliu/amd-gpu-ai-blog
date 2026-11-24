@@ -207,7 +207,7 @@
    </g>
    <g id="text_13">
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 369.465262)">Decode: one launch per layer for 1-2 requests (layers 1-60)</text>
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 383.454513)">Running-request cap: 1-2 (8 at 28 sessions)</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 383.454513)">Running-request cap: 1-2 (8 at concurrency 28)</text>
     <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(44.4528 397.443763)">Prefill: 8K chunks</text>
    </g>
    <g id="text_14">

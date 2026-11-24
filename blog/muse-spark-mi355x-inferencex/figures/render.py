@@ -138,11 +138,11 @@ def frontier(preview_dir):
     fig, ax = plt.subplots(figsize=(14, 8))
     fig.subplots_adjust(left=0.08, right=0.975, top=0.84, bottom=0.13)
     fig.text(0.03, 0.945, "Muse Spark Open (MXFP4) on AMD Instinct MI355X: AgentX", fontsize=21, weight="bold")
-    fig.text(0.03, 0.9, "Throughput per GPU against per-user speed at matched GPU count and concurrent sessions. "
+    fig.text(0.03, 0.9, "Throughput per GPU against per-user speed at matched GPU count and concurrency. "
              "Up and to the right is better.", fontsize=12, color=MUTED)  # fmt: skip
     # The four-GPU points sit close together against the axis, so the main
     # axes label only the eight-GPU points and an inset magnifies the rest.
-    inset = fig.add_axes([0.47, 0.50, 0.33, 0.30])
+    inset = fig.add_axes([0.46, 0.50, 0.36, 0.30])
     series = (("sglang", ORANGE, "SGLang", "s"), ("tokenspeed", BLUE, "TokenSpeed", "o"))
     for key, color, name, marker in series:
         rows = sorted(points, key=lambda p: p[key][0])
@@ -156,12 +156,15 @@ def frontier(preview_dir):
         ours = key == "tokenspeed"
         for p in rows:
             x, y = p[key]
-            text = f"{p['concurrency']} sessions   {x:.0f} / {y / 1000:.1f}k"
+            text = f"concurrency {p['concurrency']}   {x:.0f} / {y / 1000:.1f}k"
             axes = ax if p["layout"] == "TP8" else inset
-            axes.annotate(text, (x, y), xytext=(12, 10) if ours else (-12, -14), textcoords="offset points",
-                          fontsize=11 if axes is ax else 10, color=INK if ours else MUTED,
-                          ha="left" if ours else "right", va="center")  # fmt: skip
-    inset.set_xlim(15, 185)
+            # The right-most point's label goes above it to stay inside the axes.
+            last = ours and x == max(xs)
+            axes.annotate(text, (x, y), xytext=(0, 18) if last else (12, 10) if ours else (-12, -14),
+                          textcoords="offset points", fontsize=11 if axes is ax else 10,
+                          color=INK if ours else MUTED,
+                          ha="center" if last else "left" if ours else "right", va="center")  # fmt: skip
+    inset.set_xlim(-10, 230)
     inset.set_ylim(39000, 50500)
     inset.set_title("4 GPUs (magnified)", fontsize=11, loc="left", color=INK, pad=6)
     inset.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
@@ -194,8 +197,8 @@ def benchmark_gains(preview_dir):
     fig.subplots_adjust(left=0.07, right=0.975, top=0.76, bottom=0.2)
     fig.text(0.03, 0.93, "Muse Spark on MI355X: TokenSpeed relative to SGLang", fontsize=21, weight="bold")
     fig.text(0.03, 0.86, "Change in per-user speed and in throughput per GPU at each matched point "
-             "(same GPU count and concurrent sessions).", fontsize=12, color=MUTED)  # fmt: skip
-    names = [f"{'8' if p['layout'] == 'TP8' else '4'} GPUs\n{p['concurrency']} sessions" for p in points]
+             "(same GPU count and concurrency).", fontsize=12, color=MUTED)  # fmt: skip
+    names = [f"{'8' if p['layout'] == 'TP8' else '4'} GPUs\nconcurrency {p['concurrency']}" for p in points]
     width = 0.36
     # Two measures of one comparison; aqua keeps orange for SGLang elsewhere.
     series = (("Interactivity (tokens/s per user)", 0, BLUE, -width / 2 - 0.02),
@@ -244,7 +247,7 @@ def serving_layouts(preview_dir):
             box(ax, x + 0.5, 23 + e * 1.9, 3.9, 1.4, fill=BLUE, edge=BLUE)
     label(ax, 3, 18.5, "All 256 experts on every GPU, one eighth of each (512 of 4,096 columns).\n"
           "No expert dispatch between GPUs; partial outputs are summed.", size=11, color=MUTED)  # fmt: skip
-    label(ax, 3, 12, "Decode: one launch per layer for 1-2 requests (layers 1-60)\nRunning-request cap: 1-2 (8 at 28 sessions)\n"
+    label(ax, 3, 12, "Decode: one launch per layer for 1-2 requests (layers 1-60)\nRunning-request cap: 1-2 (8 at concurrency 28)\n"
           "Prefill: 8K chunks", size=11)  # fmt: skip
     # Throughput path.
     label(ax, 53, 37.5, "Throughput path: 4 GPUs, TP4 / EP4", size=14, weight="bold")
@@ -350,7 +353,7 @@ def interval_rule(preview_dir):
     lane(7, "With the threshold: below 5 decoding requests, prompts prefill at once",
          (("P", "prefill A", 9), ("d", "1 decode\nround", 7), ("P", "prefill B", 9),
           ("D", "256 decode rounds (5 requests now decode)", 37), ("P", "prefill C", 9), ("D", "...", 8)))  # fmt: skip
-    label(ax, 3, 2.5, "Our one-hour comparison at 28 sessions on 8 GPUs (cap and threshold together): 206.2 to 228.8 tokens/s per user; "
+    label(ax, 3, 2.5, "Our one-hour comparison at concurrency 28 on 8 GPUs (cap and threshold together): 206.2 to 228.8 tokens/s per user; "
           "longest decode stall 25.2 s to 1.9 s.", size=11, color=MUTED)  # fmt: skip
     save(fig, "interval-rule", "Timelines of prefill and decode rounds with and "
          "without the decode-count threshold on the prefill interval.", preview_dir)  # fmt: skip
