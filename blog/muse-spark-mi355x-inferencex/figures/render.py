@@ -16,6 +16,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parent
+# Resolution of the optional PNG copies; --preview-dpi overrides it.
+PREVIEW_DPI = [110]
 DATA = ROOT.parent / "data"
 
 # Text and chrome.
@@ -108,7 +110,7 @@ def save(fig, name, description, preview_dir):
     tree.write(path, encoding="utf-8", xml_declaration=True)
     if preview_dir:
         preview_dir.mkdir(parents=True, exist_ok=True)
-        fig.savefig(preview_dir / f"{name}.png", dpi=110)
+        fig.savefig(preview_dir / f"{name}.png", dpi=PREVIEW_DPI[0])
     plt.close(fig)
 
 
@@ -322,7 +324,9 @@ def interval_rule(preview_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
+    parser.add_argument("--preview-dpi", type=int, default=110, help="resolution of the PNG previews")
     args = parser.parse_args()
+    PREVIEW_DPI[0] = args.preview_dpi
     for figure in (frontier, serving_layouts, fused_boundary, monokernel, interval_rule):
         figure(args.preview_dir)
 
