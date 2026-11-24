@@ -1,6 +1,6 @@
 # Publish plan for the Muse Spark article
 
-The article's benchmark table and Figures 1–2 must show only results that
+The article's benchmark table and Figure 1 (and appendix Figure A1) must show only results that
 SemiAnalysis has published for the TokenSpeed recipe. Today the TokenSpeed
 values are stand-ins, and the draft carries a "provisional" note that must
 never reach production.
@@ -24,7 +24,7 @@ never reach production.
 - **Option A: publish with official numbers only.** Keep only the points
   SemiAnalysis has already published for TokenSpeed on this model and
   hardware; show the other rows as "submitted, results pending" with no
-  values, and drop them from Figures 1–2. The headline is rewritten around
+  values, and drop them from Figure 1 (and appendix Figure A1). The headline is rewritten around
   the published points. Check first which TokenSpeed points are on the public
   dashboard: results from a pull request's own test sweep (#5191, #5211) are
   not published results and cannot be credited to SemiAnalysis.

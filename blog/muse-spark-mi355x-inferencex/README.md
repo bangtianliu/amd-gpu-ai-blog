@@ -1,7 +1,7 @@
 # Muse Spark on AMD Instinct MI355X: Faster Agentic Inference with TokenSpeed
 
 > **Draft only: provisional results.** The benchmark values for TokenSpeed in
-> the table and Figures 1–2 are stand-ins until SemiAnalysis publishes the
+> Figure 1 and the appendix table are stand-ins until SemiAnalysis publishes the
 > results of [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)
 > ([`data/results.json`](data/results.json)). This note must not reach
 > production; see [`PUBLISH-PLAN.md`](PUBLISH-PLAN.md).
@@ -28,25 +28,12 @@ per GPU at four points and within 0.5 % at the other two.¹
   communication uses AMD's open-source [Iris](https://github.com/ROCm/iris)
   library.
 
-![Interactivity against throughput per GPU for TokenSpeed and SGLang at matched GPU count and concurrency, in two panels: 8 GPUs and 4 GPUs.](figures/frontier.svg)
+![Paired bars of TokenSpeed's change in interactivity and in throughput per GPU relative to SGLang at six matched points on MI355X.](figures/benchmark-gains.svg)
 
-*Figure 1. Muse Spark Open on MI355X, TokenSpeed and SGLang at the same GPU
-count and concurrency. TokenSpeed reaches 642 tokens/s per user at 6 sessions
-(SGLang: 500) and 491 at 10 sessions (SGLang: 373) on eight GPUs. Up and to
-the right is better; the panels have independent axes.¹*
-
-![Bar chart of TokenSpeed's interactivity gain over SGLang at six matched points, from +2.4 % to +31.5 %.](figures/interactivity-gain.svg)
-
-*Figure 2. Interactivity gain at each of the six matched points.¹*
-
-| GPUs | Concurrent sessions | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
-|---:|---:|---:|---:|
-| 8 | 6 | **642.3** vs 500.0 (+28.5 %) | **5,815** vs 5,275 (+10.2 %) |
-| 8 | 10 | **490.7** vs 373.1 (+31.5 %) | **9,132** vs 8,774 (+4.1 %) |
-| 8 | 28 | **228.8** vs 219.8 (+4.1 %) | **22,299** vs 21,793 (+2.3 %) |
-| 4 | 28 | **125.7** vs 122.7 (+2.4 %) | 40,939 vs 40,946 (−0.02 %) |
-| 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
-| 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
+*Figure 1. Muse Spark Open on MI355X: TokenSpeed relative to SGLang at the
+same GPU count and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s
+per user at 6 sessions (SGLang: 500) and 491 at 10 sessions (SGLang: 373).
+The exact values are in the [appendix](#benchmark-results-in-full).¹*
 
 ¹ *Source: SemiAnalysis InferenceX™, AgentX benchmark, Muse Spark Open MXFP4
 on AMD Instinct MI355X. SemiAnalysis independently measured and published
@@ -97,9 +84,9 @@ That lets a compute kernel *be* the collective.
 
 ![Routing and the pre-expert activations as two chains of two launches each, then as two launches that each hold one stage of both chains.](figures/fused-boundary.svg)
 
-*Figure 3. One boundary of a decoder layer, before and after (schematic).*
+*Figure 2. One boundary of a decoder layer, before and after (schematic).*
 
-At the boundary in Figure 3, four launches become two, and that part of a
+At the boundary in Figure 2, four launches become two, and that part of a
 layer goes from **22.5 to 13.1 µs**.² The projection after the experts is an
 even clearer case. Every GPU used to read the same 67 MB weight to compute
 the same output row, then launch a second kernel to normalize it. Now each
@@ -120,13 +107,13 @@ while earlier stages are still computing.
 
 ![An illustrative sequence of launches for the regular decode path, and the monokernel as one launch containing the same stages.](figures/monokernel.svg)
 
-*Figure 4. One decoder layer's decode step (illustrative).*
+*Figure 3. One decoder layer's decode step (illustrative).*
 
 With one session on eight GPUs, on a recorded agentic workload, the time per
 output token fell from **2.485 to 2.081 ms (−16 %)** with the monokernel
 switched on, at the same task accuracy.² It serves one request, or two
 together in one launch. On eight GPUs this is a major
-contributor to the gains in Figure 2: at low concurrency every decode step
+contributor to the gains in Figure 1: at low concurrency every decode step
 takes this path.
 
 The monokernel, like the fused kernels above, is written in
@@ -148,7 +135,7 @@ generation is never starved.
 
 ![Two timelines of prefill and decode rounds: without the threshold there are 256 decode rounds between prefills; with it, one decode round separates the first two prefills.](figures/interval-rule.svg)
 
-*Figure 5. The prompt-processing interval with and without the threshold
+*Figure 4. The prompt-processing interval with and without the threshold
 (schematic).*
 
 At 28 sessions on eight GPUs this gave **11 % more interactivity** for 1.1 %
@@ -257,6 +244,23 @@ This appendix gives the mechanism and the measurement setup behind each claim
 above, with links to the pull requests. All numbers here are TokenSpeed team
 measurements (endnote 2).
 
+### Benchmark results in full
+
+| GPUs | Concurrent sessions | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
+|---:|---:|---:|---:|
+| 8 | 6 | **642.3** vs 500.0 (+28.5 %) | **5,815** vs 5,275 (+10.2 %) |
+| 8 | 10 | **490.7** vs 373.1 (+31.5 %) | **9,132** vs 8,774 (+4.1 %) |
+| 8 | 28 | **228.8** vs 219.8 (+4.1 %) | **22,299** vs 21,793 (+2.3 %) |
+| 4 | 28 | **125.7** vs 122.7 (+2.4 %) | 40,939 vs 40,946 (−0.02 %) |
+| 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
+| 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
+
+![Interactivity against throughput per GPU for TokenSpeed and SGLang at matched GPU count and concurrency, in two panels: 8 GPUs and 4 GPUs.](figures/frontier.svg)
+
+*Figure A1. The same six points on both axes. Up and to the right is better;
+the panels have independent axes, and the lines only join measured points.
+Source: endnote 1.*
+
 ### The model and its two placements
 
 Muse Spark Open has 62 decoder layers, each with attention and 256 routed
@@ -275,7 +279,7 @@ whole experts.
 
 ![The eight-GPU latency layout shards every expert across all GPUs; the four-GPU throughput layout keeps 64 whole experts on each GPU.](figures/serving-layouts.svg)
 
-*Figure A1. The two serving layouts (schematic).*
+*Figure A2. The two serving layouts (schematic).*
 
 On eight GPUs every expert is sharded across all GPUs: each holds a 512-wide
 slice of each expert's 4,096-wide intermediate dimension, nothing is
@@ -298,7 +302,7 @@ it, a negative zero, is sent as zero.
   on eight GPUs, in graph replay, with the same output bits apart from the
   negative-zero case. In a fixed 8k-input, 1k-output serving test, throughput
   at one session rose 8.8 %. [[1]](#reference-1)
-- **Pre-expert boundary** (Figure 3). Four launches become two: 22.5 →
+- **Pre-expert boundary** (Figure 2). Four launches become two: 22.5 →
   13.1 µs per layer at eight rows on eight GPUs; the BF16 layers' gather and
   RMSNorm, 17.1 → 7.2 µs. [[5]](#reference-5) The fused
   gather-normalize-quantize launch later grew from 172 to 320 rows, tested
@@ -345,7 +349,7 @@ gather and norm) and were checked with accuracy evals.
 
 ![Horizontal bars of the time remaining after each change relative to before, from 42 % to 94 %, with the measured before and after values.](figures/component-gains.svg)
 
-*Figure A2. Individual changes, each measured in isolation. Units, shapes and
+*Figure A3. Individual changes, each measured in isolation. Units, shapes and
 baselines differ per row: the bars compare each change with its own baseline
 and cannot be added up. Values are in
 [`data/components.json`](data/components.json).*
@@ -415,7 +419,7 @@ throughput +2.1 %, interactivity 99.8 → 99.7.
 | 4 GPUs, TP4 / EP4 | 36 | 20 | 80 | 1 | 6 | 20 | off | 360 GB per GPU |
 | 4 GPUs, TP4 / EP4 | 40 | 80 | 48 | 1 | 2 | 20 | off | 360 GB per GPU |
 
-`figures/render.py` regenerates every figure; Figures 1, 2 and A2 read their
+`figures/render.py` regenerates every figure; Figures 1, A1 and A3 read their
 values from `data/`, and the others are schematics defined in the script.
 
 ### References
