@@ -6,35 +6,26 @@
 > ([`data/results.json`](data/results.json)). This note must not reach
 > production; see [`PUBLISH-PLAN.md`](PUBLISH-PLAN.md).
 
-**642 output tokens/s per user at concurrency 6, up to 31 % higher
-interactivity than the best other published result, and 48,190 total tokens/s
-per GPU at concurrency 40, on the InferenceX AgentX workload.**
+**642 output tokens/s per user at concurrency 6 and 48,190 total tokens/s per
+GPU at concurrency 40 on the InferenceX AgentX workload.**
 
 On SemiAnalysis InferenceX's
-[AgentX](https://inferencex.semianalysis.com/infx/agentx) benchmark, which
-replays real coding-agent sessions, TokenSpeed extends the measured
-throughput–interactivity frontier for Muse Spark Open on AMD Instinct™ MI355X
-GPUs. Interactivity is the benchmark's measure of per-user speed: output
-tokens per second per user. Interactivity is where TokenSpeed stands out:
-it is higher at every measured operating point, and the frontier moves most
-at the high-interactivity end. On eight GPUs, TokenSpeed reaches **642 tokens/s
-per user at concurrency 6 and 491 at concurrency 10, which is 28–31 % above
-the best other published result** at the same concurrency, with higher
-throughput per GPU as well. At the throughput-first points on four GPUs,
-interactivity is still 2–6 % higher, with throughput per GPU within 0.5 % or
-better.¹ (Source: SemiAnalysis InferenceX; SemiAnalysis's own testing, not AMD
-internal measurements.)
+[AgentX](https://inferencex.semianalysis.com/infx/agentx) benchmark,
+TokenSpeed establishes a new measured throughput–interactivity frontier for
+Muse Spark Open on AMD Instinct™ MI355X GPUs, from latency-first serving on
+eight GPUs to throughput-first serving on four. The result comes from
+co-designing expert placement, multi-GPU communication, fused Gluon kernels
+and agent-aware scheduling as one serving system.¹
 
-**How**
+## The result: a new AgentX frontier on MI355X
 
-- Four ideas: place the experts so nothing has to travel between GPUs, move
-  the communication inside the kernels that compute, run a whole decoder
-  layer as one kernel launch, and schedule prompt processing around what
-  agents actually do.
-- AMD engineers developed these optimizations and contributed them upstream
-  to [TokenSpeed](https://github.com/lightseekorg/tokenspeed); they build on
-  [Triton](https://triton-lang.org) and AMD's open-source
-  [Iris](https://github.com/ROCm/iris) library.
+Agentic inference is not a single throughput number. A coding agent returns
+to a long conversation again and again, adds a tool result, and waits for the
+next action. A useful serving system has to process that combined workload
+efficiently without making each user wait through long gaps between tokens.
+InferenceX captures the trade-off by plotting total token throughput against
+interactivity: output tokens per second per user, the reciprocal of the
+90th-percentile time per output token.
 
 ![Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points, with the four-GPU points magnified in an inset.](figures/frontier.svg)
 
@@ -45,12 +36,33 @@ values are in the [appendix](#benchmark-results-in-full).*
 
 *Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD internal measurements.¹*
 
+**Highlights**
+
+- **A new frontier.** TokenSpeed is more interactive at every measured
+  operating point, with throughput per GPU higher or within 0.5 %, so its
+  curve sits above the previous published frontier from end to end.¹
+- **High interactivity at low concurrency.** On eight GPUs TokenSpeed reaches
+  **642 output tokens/s per user at concurrency 6 and 491 at concurrency 10**,
+  28–31 % more interactive than the best other published result at the same
+  concurrency, and with higher throughput per GPU.¹
+- **High throughput, still more interactive.** On four GPUs at concurrency
+  40, TokenSpeed processes 48,190 total tokens/s per GPU at 77 output tokens/s
+  per user, 6 % more interactive than the best other published result at that
+  concurrency.¹
+- **Optimizations span the stack.** Experts placed so nothing has to travel
+  between GPUs, communication moved inside the kernels that compute, a whole
+  decoder layer run as one kernel launch, and prompt processing scheduled
+  around what agents actually do.
+- **Open source.** AMD engineers developed these optimizations and
+  contributed them upstream to
+  [TokenSpeed](https://github.com/lightseekorg/tokenspeed); they build on
+  [Triton](https://triton-lang.org) and AMD's open-source
+  [Iris](https://github.com/ROCm/iris) library.
+
 ## Why agentic serving is hard
 
-A coding agent returns to the same conversation again and again: it appends
-a tool result, asks for the next action, and waits. Each such conversation is
-a session, and the benchmark's *concurrency* is the number of sessions running
-at once. Three things follow.
+Each agent conversation is a session, and the benchmark's *concurrency* is
+the number of sessions running at once. Three things make serving them hard.
 
 - **Per-token speed is what the user feels.** An agent makes many short
   calls in a row, and each one waits for the last token of the one before.

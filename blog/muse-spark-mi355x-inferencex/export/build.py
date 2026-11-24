@@ -47,6 +47,7 @@ ul {{ margin: 0 0 8pt; padding-left: 18pt; }}
 li {{ margin-bottom: 3pt; }}
 img {{ display: block; width: 100%; margin: 6pt auto 4pt; }}
 p:has(> img) {{ page-break-after: avoid; }}
+img.hero {{ width: auto; max-width: 100%; max-height: 3.45in; }}
 blockquote {{ margin: 0 0 12pt; padding: 6pt 10pt; border-left: 3pt solid #c33; background: #fbeeee; font-size: 9.5pt; }}
 blockquote p {{ margin: 0; }}
 table {{ border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 8pt 0; }}
@@ -201,6 +202,8 @@ def main():
         # Pandoc's own page styles would fight the ones below.
         html = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
         html = html.replace("</head>", f"<style>{CSS}</style></head>")
+        # Figure 1 is sized to stay on the first page with its caption.
+        html = html.replace("<img ", '<img class="hero" ', 1)
         weasyprint.HTML(string=html, base_url=str(tmp)).write_pdf(str(out / f"{NAME}.pdf"))
     for path in sorted(out.glob(f"{NAME}.*")):
         print(path.name, path.stat().st_size)
