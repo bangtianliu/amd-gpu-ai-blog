@@ -350,16 +350,6 @@ interactivity 206.2 → 228.8 tokens/s per user, longest decode stall 25.2 →
 1.9 s, p90 time to first token 9.43 → 12.50 s. At 36 sessions on four GPUs:
 throughput +2.1 %, interactivity 99.8 → 99.7.
 
-### What did not work
-
-- **Splitting a decode batch into two overlapped halves.** Each half reads
-  the weights again, and the second read costs more than the overlap hides.
-- **Prefetching weights ahead of the kernel that needs them.** The kernels
-  already stream weights at close to what the memory system delivers.
-- **Sharding the post-expert projection by columns at larger batches.** It
-  wins at one row; as the batch grows, the gather it adds overtakes the
-  saving.
-
 ### System configuration
 
 - **Hardware:** AMD Instinct MI355X; eight or four GPUs per server.
