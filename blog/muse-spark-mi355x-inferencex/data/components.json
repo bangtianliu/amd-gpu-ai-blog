@@ -1,0 +1,13 @@
+{
+  "note": "Before -> after of individual changes, as reported in the linked TokenSpeed pull requests (MI355X).",
+  "rows": [
+    {"label": "Post-expert projection + gather + norms, 1 row", "before": 15.39, "after": 7.57, "unit": "µs", "pr": 2633},
+    {"label": "BF16-expert gather + RMSNorm, 8 rows", "before": 17.1, "after": 7.2, "unit": "µs", "pr": 3120},
+    {"label": "Router + pre-expert gather + quantize, 8 rows", "before": 22.5, "after": 13.1, "unit": "µs", "pr": 3120},
+    {"label": "EP4 MXFP4 expert call, 32 rows", "before": 281, "after": 197, "unit": "µs", "pr": 3678},
+    {"label": "Pre-expert BF16 GEMM, 33 rows", "before": 10.91, "after": 8.06, "unit": "µs", "pr": 3711},
+    {"label": "EP4 MXFP4 expert call, 128 rows", "before": 333, "after": 272, "unit": "µs", "pr": 3678},
+    {"label": "Time to first token per 24,576 prompt tokens", "before": 842.2, "after": 763.6, "unit": "ms", "pr": 3693},
+    {"label": "Monokernel decode step, 2 requests, 8k context", "before": 9.394, "after": 8.869, "unit": "ms", "pr": 3280}
+  ]
+}

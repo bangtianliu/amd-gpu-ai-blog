@@ -10,7 +10,7 @@ squash-merged into `main`, which acts as the collected index.
 
 | Draft | Development branch | Review |
 |---|---|---|
-| [Serving Muse Spark on AMD Instinct MI355X with TokenSpeed: the InferenceX AgentX submission](blog/muse-spark-mi355x-inferencex/README.md) (draft) | `main` | [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211) |
+| [Optimizing Muse Spark Inference on AMD Instinct MI355X GPUs with TokenSpeed](blog/muse-spark-mi355x-inferencex/README.md) (draft) | `main` | results from [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211) |
 
 ## Branch model
 
@@ -27,7 +27,7 @@ main
 
 blog/<slug>
   blog/<slug>/README.md     # the article
-  blog/<slug>/images/       # optional: figures, with the script that renders them
+  blog/<slug>/figures/      # optional: figures, with the script that renders them
   blog/<slug>/bench/        # optional: harness, with a README on how to run it
   blog/<slug>/data/         # optional: retained results every number comes from
 ```
