@@ -175,7 +175,7 @@ def frontier(preview_dir):
                           textcoords="offset points", fontsize=11 if axes is ax else 10,
                           color=INK if ours else MUTED,
                           ha="center" if last else "left" if ours else "right", va="center")  # fmt: skip
-    inset.set_xlim(-45, 230)
+    inset.set_xlim(-45, 262)
     inset.set_ylim(39000, 50500)
     inset.set_title("4 GPUs (magnified)", fontsize=11, loc="left", color=INK, pad=6)
     inset.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
