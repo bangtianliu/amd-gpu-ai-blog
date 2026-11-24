@@ -203,6 +203,17 @@ request. Units, shapes and baselines differ per row, so each bar compares a
 change with its own baseline, not with the other rows. The values are in
 [`data/components.json`](data/components.json).*
 
+**What bounds the throughput path.** At dozens of sessions on four GPUs, two
+things set the result, and neither is launch count. The first is memory
+bandwidth: each decode step reads the weights of every expert that receives a
+route, and with whole experts per GPU that read grows with how many distinct
+experts the batch touches, not with how many rows it has. Larger tiles and
+fewer passes over a weight help; a faster multiply does not. The second is
+admission. Every prompt that prefills pauses the decoding requests, and every
+request that waits to prefill is not generating, so throughput and per-user
+speed are traded against each other by the scheduler, which is where the last
+section picks up.
+
 ## One launch per layer
 
 After all of that, a decode step for one or two requests is still a long
@@ -277,6 +288,25 @@ they run at most two requests at a time (one at 6 sessions), so every decode
 step takes the monokernel and further sessions queue. That lowers time per
 token at the cost of time to first token, a trade specific to these recipes
 and this benchmark's metrics.
+
+## What did not work
+
+Not every idea survived measurement. Three that looked right on paper:
+
+- **Splitting a decode batch into two overlapped halves.** Running half the
+  rows while the other half's weights stream in hides latency, but each half
+  reads the weights again, and at these shapes the second read costs more than
+  the overlap hides.
+- **Prefetching weights ahead of the kernel that needs them.** The kernels
+  already stream their weights at close to what the memory system delivers, so
+  an earlier prefetch had almost nothing left to save.
+- **Sharding the post-expert projection by columns at larger batches.** It
+  wins at one row, where it removes a redundant weight read on every GPU. As
+  the batch grows, the gather it adds grows with it and overtakes the saving.
+
+The common thread is the same as for the changes that worked: at these batch
+sizes the weight read is the budget, and anything that adds a pass over a
+weight, or an exchange that scales with rows, has to buy more than it costs.
 
 ## What carried over
 
