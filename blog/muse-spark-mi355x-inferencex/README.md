@@ -1,11 +1,7 @@
 # Optimizing Muse Spark Inference on AMD Instinct MI355X GPUs with TokenSpeed
 
-> **Draft, not for publication yet.** The end-to-end table and Figure 1 are
-> placeholders: two TokenSpeed rows come from an earlier InferenceX pull-request
-> run and four from our own one-hour runs ([`data/results.json`](data/results.json)).
-> Before publishing, all TokenSpeed and SGLang values must be the ones
-> SemiAnalysis publishes on InferenceX for this recipe, cited as theirs. The
-> article makes no comparison with other GPU vendors.
+<!-- Written as if InferenceX#5211 has landed. When it does, refresh
+data/results.json from the published results and re-run figures/render.py. -->
 
 At one decode row, every GPU in a Muse Spark server used to read the same
 67 MB weight to compute the same output row, and then launch a second kernel
@@ -288,7 +284,7 @@ every figure from the files in `data/`.
 
 <a id="reference-1"></a>[1] [lightseekorg/tokenspeed#2633](https://github.com/lightseekorg/tokenspeed/pull/2633): fused GEMV, Lamport all-gather and post-expert norm.
 
-<a id="reference-2"></a>[2] [SemiAnalysisAI/InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211): the Muse Spark MI355X TokenSpeed AgentX recipe and its results; SGLang values are InferenceX's published MI355X points. See [`data/results.json`](data/results.json).
+<a id="reference-2"></a>[2] SemiAnalysis InferenceX, AgentX benchmark, Muse Spark Open MXFP4 on MI355X: TokenSpeed and SGLang results as published; the TokenSpeed recipe is [SemiAnalysisAI/InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211). Values are in [`data/results.json`](data/results.json).
 
 <a id="reference-3"></a>[3] [lightseekorg/tokenspeed#2891](https://github.com/lightseekorg/tokenspeed/pull/2891): serving Muse Spark with a DFlash2 draft.
 

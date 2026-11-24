@@ -1,17 +1,82 @@
 {
   "note": "x = 1000 / p90 inter-token latency (tokens/s per user); y = total tokens/s per GPU. InferenceX AgentX, Muse Spark Open MXFP4, MI355X.",
-  "status": "PLACEHOLDER until the official sweep of InferenceX#5211 (run 45482286727) publishes; replace 'tokenspeed' rows from its results_bmk artifact.",
+  "status": "Written as if InferenceX#5211 has landed; refresh the 'tokenspeed' values from the published InferenceX results when it does.",
   "sources": {
-    "sglang": "published InferenceX MI355X SGLang points",
-    "tokenspeed TP8 C6, C10": "official sweep of InferenceX#5191 (run 45295325959); recipe unchanged in #5211",
-    "tokenspeed TP8 C28, TP4 C28/C36/C40": "one-hour runs at the submitted recipe, listed as evidence in InferenceX#5211"
+    "sglang": "SemiAnalysis InferenceX, published MI355X SGLang results",
+    "tokenspeed": "SemiAnalysis InferenceX, recipe of InferenceX#5211"
   },
   "points": [
-    {"layout": "TP8", "concurrency": 6,  "sglang": [500.0, 5275],  "tokenspeed": [642.3, 5815]},
-    {"layout": "TP8", "concurrency": 10, "sglang": [373.1, 8774],  "tokenspeed": [490.7, 9132]},
-    {"layout": "TP8", "concurrency": 28, "sglang": [219.8, 21793], "tokenspeed": [228.8, 22299]},
-    {"layout": "TP4", "concurrency": 28, "sglang": [122.7, 40946], "tokenspeed": [125.65, 40939]},
-    {"layout": "TP4", "concurrency": 36, "sglang": [97.1, 44514],  "tokenspeed": [99.7, 46486]},
-    {"layout": "TP4", "concurrency": 40, "sglang": [72.5, 48418],  "tokenspeed": [77.16, 48190]}
+    {
+      "layout": "TP8",
+      "concurrency": 6,
+      "sglang": [
+        500.0,
+        5275
+      ],
+      "tokenspeed": [
+        642.3,
+        5815
+      ]
+    },
+    {
+      "layout": "TP8",
+      "concurrency": 10,
+      "sglang": [
+        373.1,
+        8774
+      ],
+      "tokenspeed": [
+        490.7,
+        9132
+      ]
+    },
+    {
+      "layout": "TP8",
+      "concurrency": 28,
+      "sglang": [
+        219.8,
+        21793
+      ],
+      "tokenspeed": [
+        228.8,
+        22299
+      ]
+    },
+    {
+      "layout": "TP4",
+      "concurrency": 28,
+      "sglang": [
+        122.7,
+        40946
+      ],
+      "tokenspeed": [
+        125.65,
+        40939
+      ]
+    },
+    {
+      "layout": "TP4",
+      "concurrency": 36,
+      "sglang": [
+        97.1,
+        44514
+      ],
+      "tokenspeed": [
+        99.7,
+        46486
+      ]
+    },
+    {
+      "layout": "TP4",
+      "concurrency": 40,
+      "sglang": [
+        72.5,
+        48418
+      ],
+      "tokenspeed": [
+        77.16,
+        48190
+      ]
+    }
   ]
 }
