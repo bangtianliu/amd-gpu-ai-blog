@@ -48,7 +48,9 @@ output tokens. Each engine runs its own submitted recipe. See
 ## Why agentic serving is hard
 
 A coding agent returns to the same conversation again and again: it appends
-a tool result, asks for the next action, and waits. Three things follow.
+a tool result, asks for the next action, and waits. Each such conversation is
+a session, and the benchmark's *concurrency* is the number of sessions running
+at once. Three things follow.
 
 - **Per-token speed is what the user feels.** An agent makes many short
   calls in a row, and each one waits for the last token of the one before.
