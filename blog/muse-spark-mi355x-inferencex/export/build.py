@@ -1,6 +1,6 @@
 """Build export/<name>.docx and export/<name>.pdf from the article's README.md.
 
-Needs pypandoc_binary and weasyprint (plus matplotlib for the figures):
+Needs pypandoc_binary, weasyprint and python-docx (plus matplotlib for the figures):
     python export/build.py
 """
 
@@ -10,8 +10,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+import docx
 import pypandoc
 import weasyprint
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Inches
 
 ARTICLE = Path(__file__).resolve().parent.parent
 NAME = "muse-spark-mi355x-tokenspeed"
@@ -28,12 +32,33 @@ blockquote { margin: 0 0 12pt; padding: 6pt 10pt; border-left: 3pt solid #c33; b
 table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 8pt 0; }
 th, td { border: 0.5pt solid #bbb; padding: 3pt 5pt; vertical-align: top; text-align: left; }
 th { background: #f0efec; }
-tr, img, pre { page-break-inside: avoid; }
+tr, img, pre, table { page-break-inside: avoid; }
 body { max-width: none; padding: 0; margin: 0; }
-pre { font-size: 7.5pt; background: #f6f6f4; padding: 6pt; white-space: pre-wrap; word-break: break-all; }
-code { font-family: "DejaVu Sans Mono", monospace; font-size: 0.9em; }
+pre { font-size: 7.5pt; background: #f6f6f4; padding: 6pt; white-space: pre-wrap; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 0.9em; white-space: nowrap; }
+pre code { white-space: pre-wrap; }
 a { color: #1a5fb4; text-decoration: none; }
 """
+
+
+def finish_docx(path):
+    """Set the page explicitly and give the tables visible borders: pandoc's
+    default table style has none, and its section has no page size."""
+    document = docx.Document(path)
+    for section in document.sections:
+        section.page_width, section.page_height = Inches(8.5), Inches(11)
+        section.left_margin = section.right_margin = Inches(1)
+        section.top_margin = section.bottom_margin = Inches(1)
+    for table in document.tables:
+        properties = table._tbl.tblPr
+        borders = OxmlElement("w:tblBorders")
+        for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            border = OxmlElement(f"w:{edge}")
+            for key, value in (("val", "single"), ("sz", "4"), ("space", "0"), ("color", "999999")):
+                border.set(qn(f"w:{key}"), value)
+            borders.append(border)
+        properties.append(borders)
+    document.save(path)
 
 
 def main():
@@ -51,6 +76,7 @@ def main():
         source.write_text(text)
         out = ARTICLE / "export"
         pypandoc.convert_file(str(source), "docx", format="gfm", outputfile=str(out / f"{NAME}.docx"))
+        finish_docx(out / f"{NAME}.docx")
         html = pypandoc.convert_file(str(source), "html5", format="gfm", extra_args=["--standalone", "--metadata", "title= "])
         html = html.replace("</head>", f"<style>{CSS}</style></head>").replace('<h1 class="title"> </h1>', "")
         weasyprint.HTML(string=html, base_url=str(tmp)).write_pdf(str(out / f"{NAME}.pdf"))

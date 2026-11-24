@@ -282,6 +282,8 @@ measurements (endnote 2).
 
 ### Benchmark results in full
 
+*Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD internal measurements.¹*
+
 | GPUs | Concurrency | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
 |---:|---:|---:|---:|
 | 8 | 6 | **642.3** vs 500.0 (+28.5 %) | **5,815** vs 5,275 (+10.2 %) |
@@ -290,8 +292,6 @@ measurements (endnote 2).
 | 4 | 28 | **125.7** vs 122.7 (+2.4 %) | 40,939 vs 40,946 (−0.02 %) |
 | 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
 | 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
-
-*Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD internal measurements.¹*
 
 ### How each number in the article was measured
 
