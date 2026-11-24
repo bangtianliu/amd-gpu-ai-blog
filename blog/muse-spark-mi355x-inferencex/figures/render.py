@@ -1,7 +1,10 @@
-"""Render the article's SVG figures; optionally save PNG review previews.
+"""Render the article's SVG figures; optionally save PNG review previews and
+JPEG copies for Word.
 
-Requires matplotlib. All computation is on the CPU. Run from any directory:
+Requires matplotlib (and Pillow for --jpeg). All computation is on the CPU. Run
+from any directory:
     python path/to/figures/render.py --preview-dir previews
+    python path/to/figures/render.py --jpeg
 """
 
 import argparse
@@ -18,6 +21,10 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 ROOT = Path(__file__).resolve().parent
 # Resolution of the optional PNG copies; --preview-dpi overrides it.
 PREVIEW_DPI = [110]
+# --jpeg also writes <name>.jpg beside the SVG, for pasting into Word: 300 dpi
+# (4200 pixels wide) with no chroma subsampling, so small text stays sharp.
+JPEG = [False]
+JPEG_DPI = 300
 DATA = ROOT.parent / "data"
 
 # Text and chrome.
@@ -111,6 +118,8 @@ def save(fig, name, description, preview_dir):
     if preview_dir:
         preview_dir.mkdir(parents=True, exist_ok=True)
         fig.savefig(preview_dir / f"{name}.png", dpi=PREVIEW_DPI[0])
+    if JPEG[0]:
+        fig.savefig(ROOT / f"{name}.jpg", dpi=JPEG_DPI, pil_kwargs={"quality": 95, "subsampling": 0})
     plt.close(fig)
 
 
@@ -166,7 +175,7 @@ def frontier(preview_dir):
                           textcoords="offset points", fontsize=11 if axes is ax else 10,
                           color=INK if ours else MUTED,
                           ha="center" if last else "left" if ours else "right", va="center")  # fmt: skip
-    inset.set_xlim(-10, 230)
+    inset.set_xlim(-45, 230)
     inset.set_ylim(39000, 50500)
     inset.set_title("4 GPUs (magnified)", fontsize=11, loc="left", color=INK, pad=6)
     inset.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
@@ -325,8 +334,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
     parser.add_argument("--preview-dpi", type=int, default=110, help="resolution of the PNG previews")
+    parser.add_argument("--jpeg", action="store_true", help="also write 300-dpi JPEG copies beside the SVGs")
     args = parser.parse_args()
     PREVIEW_DPI[0] = args.preview_dpi
+    JPEG[0] = args.jpeg
     for figure in (frontier, serving_layouts, fused_boundary, monokernel, interval_rule):
         figure(args.preview_dir)
 
