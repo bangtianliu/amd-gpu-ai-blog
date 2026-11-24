@@ -1,28 +1,59 @@
-# AMD GPU AI blog
+# AMD GPU AI Blog Drafts
 
-Drafts of technical articles on AI inference on AMD Instinct GPUs: the
-optimizations behind them, the measurements and the reproduction steps.
+Technical articles about AI inference on AMD Instinct GPUs: serving
+performance, kernel and communication optimization, and how each gain was
+measured. Each article is developed on its own branch so its prose, benchmark
+artifacts and review history stay independent. Reviewed drafts are
+squash-merged into `main`, which acts as the collected index.
 
-The repository is private. A post becomes public only after a review that
-confirms it holds public information only.
+## Articles
 
-## Layout
+| Draft | Development branch | Review |
+|---|---|---|
+| _none yet_ | | |
 
+## Branch model
+
+`main` contains the collected drafts. New work starts from `main` on a branch
+named `blog/<slug>`. That branch owns one article and all material needed to
+review or reproduce it.
+
+```text
+main
+  README.md
+  .gitignore
+  templates/article.md
+  blog/<slug>/...
+
+blog/<slug>
+  blog/<slug>/README.md     # the article
+  blog/<slug>/images/       # optional: figures, with the script that renders them
+  blog/<slug>/bench/        # optional: harness, with a README on how to run it
+  blog/<slug>/data/         # optional: retained results every number comes from
 ```
-posts/<yyyy>-<slug>/
-  index.md        the article
-  figures/        charts and diagrams (with the script or data that made each one)
-  data/           the result files every number in the article comes from
-  repro.md        server commands, versions and the benchmark client
-templates/
-  article.md      the article skeleton
-```
 
-## Rules for every post
+Draft PRs provide line-level review without coupling unrelated articles. Each
+branch should be based directly on `main`, should not depend on another draft
+branch, and is squash-merged when ready. `templates/article.md` is a starting
+skeleton for a serving-performance article.
 
-- Every number names its shape, concurrency, hardware, baseline and the
-  baseline's version, and comes from a file in `data/`.
-- Speedups come with the absolute times (`10.5 -> 5.2 us`, not only `2x`).
-- Each figure has a `Figure N:` caption and is referenced from the text.
-- Public information only: no internal host names, private dates, unreleased
-  plans or private repositories.
+## Evidence standards
+
+Performance claims should include:
+
+* exact hardware, engine, kernel-package and compiler versions;
+* model, quantization, parallelism (TP / EP), concurrency and workload shape;
+* the baseline engine and its version, run on the same host;
+* correctness gates before timing (accuracy or bitwise checks, as applicable);
+* GPU exclusivity and clock checks;
+* how many runs were retained and how they are aggregated; and
+* explicit caveats when rows come from separate campaigns.
+
+Speedups come with the absolute numbers they are computed from. Kernel
+micro-benchmarks are useful evidence, but served end-to-end measurements remain
+the acceptance gate for serving claims.
+
+## Public information only
+
+Drafts here may become public. Keep out internal host names, private dates,
+unreleased plans and links to private repositories.
