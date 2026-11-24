@@ -14,36 +14,25 @@ per GPU at four points and within 0.5 % at the other two.¹ The largest gains
 are on eight GPUs at low concurrency; on four GPUs the two engines are within
 a few percent.
 
-**Key takeaways**
+**How**
 
-- **The result.** Up to 31 % higher interactivity (tokens per second per
-  user) at matched GPU count and concurrency, with throughput per GPU higher
-  at four points and within 0.5 % at the other two.¹
-- **How.** Four ideas: place the experts so no token has to travel, move the
-  communication between GPUs inside the kernels that compute, run a whole
-  decoder layer as one kernel launch, and schedule prefill around what agents
-  actually do.
-- **Built on open source.** AMD engineers developed these optimizations and
-  contributed them upstream to
-  [TokenSpeed](https://github.com/lightseekorg/tokenspeed). All kernels
-  described here are written in [Triton](https://triton-lang.org) and its
-  [Gluon](https://triton-lang.org/main/gluon/) dialect, and the multi-GPU
-  communication uses AMD's open-source [Iris](https://github.com/ROCm/iris)
-  library.
+- Four ideas: place the experts so nothing has to travel between GPUs, move
+  the communication inside the kernels that compute, run a whole decoder
+  layer as one kernel launch, and schedule prompt processing around what
+  agents actually do.
+- AMD engineers developed these optimizations and contributed them upstream
+  to [TokenSpeed](https://github.com/lightseekorg/tokenspeed); they build on
+  [Triton](https://triton-lang.org) and AMD's open-source
+  [Iris](https://github.com/ROCm/iris) library.
 
 ![Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points, with the four-GPU points magnified in an inset.](figures/frontier.svg)
 
-*Figure 1. Muse Spark Open on MI355X, AgentX: throughput per GPU against
-per-user speed, TokenSpeed and SGLang at the same GPU count and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s per user at concurrency 6
-(SGLang: 500) and 491 at concurrency 10 (SGLang: 373). The exact values are in the
-[appendix](#benchmark-results-in-full).¹*
-
-¹ *Source: SemiAnalysis InferenceX™, AgentX benchmark, Muse Spark Open MXFP4
-on AMD Instinct MI355X. SemiAnalysis independently measured and published
-these results; they are not AMD internal testing. Interactivity is 1000 / p90
-full-response inter-token latency in milliseconds; throughput counts input and
-output tokens. Each engine runs its own submitted recipe. See
-[Endnotes](#endnotes).*
+*Figure 1. Throughput per GPU against per-user speed, at the same GPU count
+and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s per user at
+concurrency 6 (SGLang: 500) and 491 at concurrency 10 (SGLang: 373). Exact
+values are in the [appendix](#benchmark-results-in-full). Source: SemiAnalysis
+InferenceX™; these are SemiAnalysis's published results, not AMD internal
+testing.¹*
 
 ## Why agentic serving is hard
 
@@ -169,7 +158,7 @@ rose from 9.4 to 12.5 s.²
 
 On four GPUs the two engines are close: TokenSpeed is 2–6 % ahead on per-user
 speed, and on throughput it is 4 % ahead at one point and within half a
-percent at the other two. This is where the next work is. The limits also change. With
+percent at the other two. The limits are different there. With
 dozens of requests in a batch, launch count matters less than memory
 bandwidth: each step reads the weights of every expert the batch touches. So
 the work there is about reading each weight once and making each read count:
@@ -241,34 +230,19 @@ options, not code changes.
   [settings table](#system-configuration)). The exact recipe, with the pinned
   nightly packages by URL and SHA256, is in
   [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211).
-- **Model:** [`amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4`](https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4)
-  with the `RadixArk/Muse-Spark-Open-DFlash2` draft.
 
 ## Key lessons
 
-- **Count launches, not only FLOPs.** At decode batch sizes a large share of
-  the time is between kernels. Fusing a collective into its producer and
-  consumer, or a whole layer into one launch, was often worth more than tuning a
-  single matrix multiply.
-- **Know which bits you keep.** A fusion that reproduces the summation order
-  and rounding of what it replaces can be tested with exact equality. One
-  that does not needs its own accuracy evidence, and the stack needs it again
-  as a whole.
-- **Size kernels to the workload's shapes.** Eight rows per request, experts
-  that fill unevenly, prompts that are mostly cached: each of those decided a
-  tile, a split or a schedule.
-
-## What's next
-
-The four-GPU throughput path has the most room left. Its expert kernels do
-not yet use all the memory bandwidth the GPU can deliver, and several
-collectives in a layer are still separate launches that can be fused the way
-the others were. That work is under way upstream.
+- **Count launches, not only FLOPs.** At decode batch sizes, removing a
+  launch was often worth more than tuning a matrix multiply.
+- **Know which bits you keep.** A change that reproduces the summation order
+  and rounding of what it replaces can be tested with exact equality; one
+  that does not needs its own accuracy evidence.
+- **Size kernels to the workload's shapes,** not to a generic batch.
 
 ## Acknowledgements
 
-This work is by AMD engineers, contributed upstream to TokenSpeed. Thanks to
-the AMD Triton team for Gluon, AMD RAD for Iris,
+Thanks to the AMD Triton team for Gluon, AMD RAD for Iris,
 the AMD Quark team for the MXFP4 checkpoint, the TokenSpeed maintainers for
 their reviews, the authors of Muse Spark Open and of the DFlash2 draft model,
 and SemiAnalysis for building and running InferenceX.
@@ -282,8 +256,9 @@ image `lmsysorg/sglang-rocm:muse-spark-open-mi355-1106`, recipe in
 [InferenceX#4983](https://github.com/SemiAnalysisAI/InferenceX/pull/4983).
 TokenSpeed: recipe in
 [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211).
-Results are SemiAnalysis's, as published on the snapshot date; they may change
-as either recipe is updated. The two recipes differ in more than the engine
+Interactivity is 1000 / p90 full-response inter-token latency in
+milliseconds; throughput counts input and output tokens. Results are as
+published on the snapshot date and may change as either recipe is updated. The two recipes differ in more than the engine
 (on eight GPUs they place the experts differently), so the comparison is
 between tested recipes at matched GPU count and concurrency. The benchmark's
 throughput runs use synthetic draft acceptance from its reference curve.

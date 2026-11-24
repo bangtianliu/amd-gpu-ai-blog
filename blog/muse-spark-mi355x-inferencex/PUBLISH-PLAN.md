@@ -10,8 +10,8 @@ never reach production.
 1. Replace the six TokenSpeed rows in `data/results.json` with the published
    values (same metric as SGLang: 1000 / p90 full-response ITL; total tokens/s
    per GPU) and record the snapshot date and link.
-2. Run `python figures/render.py`; remove "PROVISIONAL" from the two source
-   lines in `figures/render.py`.
+2. Run `python figures/render.py`; remove "PROVISIONAL" from the source
+   line in `figures/render.py`.
 3. Recompute the table and recheck every claim against the numbers: "up to
    31 %", "ahead at all six", "higher at four, within 0.5 % at the other two",
    the Figure 1 caption, and the title. If a 4-GPU point is behind on
