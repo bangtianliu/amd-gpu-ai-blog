@@ -175,7 +175,9 @@ def frontier(preview_dir):
                           textcoords="offset points", fontsize=11 if axes is ax else 10,
                           color=INK if ours else MUTED,
                           ha="center" if last else "left" if ours else "right", va="center")  # fmt: skip
-    inset.set_xlim(-70, 270)
+    # Room on both sides for the labels; only real interactivity values get ticks.
+    inset.set_xlim(-70, 280)
+    inset.set_xticks([50, 100, 150, 200])
     inset.set_ylim(39000, 50500)
     inset.set_title("4 GPUs (magnified)", fontsize=11, loc="left", color=INK, pad=6)
     inset.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
