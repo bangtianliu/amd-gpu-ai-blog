@@ -191,46 +191,6 @@ def frontier(preview_dir):
          "SGLang on MI355X, one curve per engine through six matched points.", preview_dir)  # fmt: skip
 
 
-def benchmark_gains(preview_dir):
-    points = json.loads((DATA / "results.json").read_text())["points"]
-    fig, ax = plt.subplots(figsize=(14, 5.6))
-    fig.subplots_adjust(left=0.07, right=0.975, top=0.76, bottom=0.2)
-    fig.text(0.03, 0.93, "Muse Spark on MI355X: TokenSpeed relative to SGLang", fontsize=21, weight="bold")
-    fig.text(0.03, 0.86, "Change in per-user speed and in throughput per GPU at each matched point "
-             "(same GPU count and concurrency).", fontsize=12, color=MUTED)  # fmt: skip
-    names = [f"{'8' if p['layout'] == 'TP8' else '4'} GPUs\nconcurrency {p['concurrency']}" for p in points]
-    width = 0.36
-    # Two measures of one comparison; aqua keeps orange for SGLang elsewhere.
-    series = (("Interactivity (tokens/s per user)", 0, BLUE, -width / 2 - 0.02),
-              ("Throughput (tokens/s per GPU)", 1, GREEN, width / 2 + 0.02))  # fmt: skip
-    top = 0.0
-    for name, index, color, offset in series:
-        gains = [100 * (p["tokenspeed"][index] / p["sglang"][index] - 1) for p in points]
-        top = max(top, max(gains))
-        bars = ax.bar([i + offset for i in range(len(points))], gains, width=width, color=color,
-                      label=name, zorder=2)  # fmt: skip
-        for bar, gain in zip(bars, gains):
-            text = f"{gain:+.1f} %" if abs(gain) >= 0.05 else f"{gain:+.2f} %"
-            y = gain + 0.8 if gain >= 0 else gain - 0.8
-            ax.text(bar.get_x() + bar.get_width() / 2, y, text.replace("-", "−"), ha="center",
-                    va="bottom" if gain >= 0 else "top", fontsize=11, color=INK)  # fmt: skip
-    ax.axhline(0, color=MUTED, linewidth=1, zorder=3)
-    ax.set_xticks(range(len(points)), names, fontsize=11, color=INK)
-    ax.set_ylabel("TokenSpeed vs SGLang")
-    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f} %"))
-    ax.set_ylim(-4, top * 1.2)
-    ax.grid(axis="y", color=LINE, linewidth=0.6)
-    ax.set_axisbelow(True)
-    ax.tick_params(length=0)
-    ax.legend(frameon=False, loc="upper right", fontsize=12)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX, Muse Spark Open MXFP4 on AMD Instinct MI355X. "
-             "PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
-    save(fig, "benchmark-gains", "Paired bars of TokenSpeed's change in interactivity and "
-         "in throughput per GPU relative to SGLang at six matched points on MI355X.", preview_dir)  # fmt: skip
-
-
 def serving_layouts(preview_dir):
     fig, ax = canvas(
         "Two ways to place Muse Spark on MI355X",
@@ -359,37 +319,11 @@ def interval_rule(preview_dir):
          "without the decode-count threshold on the prefill interval.", preview_dir)  # fmt: skip
 
 
-def component_gains(preview_dir):
-    rows = json.loads((DATA / "components.json").read_text())["rows"]
-    rows = sorted(rows, key=lambda r: r["after"] / r["before"])
-    fig, ax = plt.subplots(figsize=(14, 6.4))
-    fig.subplots_adjust(left=0.37, right=0.84, top=0.8, bottom=0.11)
-    fig.text(0.03, 0.945, "What individual changes bought", fontsize=21, weight="bold")
-    fig.text(0.03, 0.89, "Time after each change as a share of the time before it (shorter is better); "
-             "the labels give the measured before and after.", fontsize=12, color=MUTED)  # fmt: skip
-    ys = range(len(rows))[::-1]
-    shares = [100 * r["after"] / r["before"] for r in rows]
-    ax.barh(list(ys), [100] * len(rows), height=0.56, color=GRAY, zorder=1)
-    ax.barh(list(ys), shares, height=0.56, color=BLUE, zorder=2)
-    for y, r, share in zip(ys, rows, shares):
-        ax.text(102, y, f"{r['before']:g} → {r['after']:g} {r['unit']}", va="center", fontsize=11, color=INK)
-        ax.text(share - 1.5, y, f"−{100 - share:.0f} %", va="center", ha="right", fontsize=11,
-                color="white", weight="bold")  # fmt: skip
-    ax.set_yticks(list(ys), [r["label"] for r in rows], fontsize=11, color=INK)
-    ax.set_xlim(0, 100)
-    ax.set_xticks([0, 25, 50, 75, 100], ["0", "25 %", "50 %", "75 %", "before = 100 %"])
-    ax.tick_params(length=0)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    save(fig, "component-gains", "Horizontal bars of the time remaining after each "
-         "optimization relative to before, from 42 percent to 94 percent.", preview_dir)  # fmt: skip
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
     args = parser.parse_args()
-    for figure in (frontier, benchmark_gains, serving_layouts, fused_boundary, monokernel, interval_rule, component_gains):
+    for figure in (frontier, serving_layouts, fused_boundary, monokernel, interval_rule):
         figure(args.preview_dir)
 
 

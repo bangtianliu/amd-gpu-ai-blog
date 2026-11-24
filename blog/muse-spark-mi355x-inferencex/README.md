@@ -35,8 +35,8 @@ a few percent.
 
 *Figure 1. Muse Spark Open on MI355X, AgentX: throughput per GPU against
 per-user speed, TokenSpeed and SGLang at the same GPU count and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s per user at concurrency 6
-(SGLang: 500) and 491 at concurrency 10 (SGLang: 373). The exact values and the
-per-point differences are in the [appendix](#benchmark-results-in-full).¹*
+(SGLang: 500) and 491 at concurrency 10 (SGLang: 373). The exact values are in the
+[appendix](#benchmark-results-in-full).¹*
 
 ¹ *Source: SemiAnalysis InferenceX™, AgentX benchmark, Muse Spark Open MXFP4
 on AMD Instinct MI355X. SemiAnalysis independently measured and published
@@ -289,7 +289,7 @@ between tested recipes at matched GPU count and concurrency. The benchmark's
 throughput runs use synthetic draft acceptance from its reference curve.
 
 ² TokenSpeed team measurement on AMD Instinct MI355X; setup for each number
-in [Under the hood](#appendix-under-the-hood). Kernel and decode-step
+in the [appendix](#how-each-number-in-the-article-was-measured). Kernel and decode-step
 measurements are not end-to-end results, and each change was measured against
 its own baseline.
 
@@ -300,8 +300,9 @@ before publication.]*
 
 ## Appendix: Under the hood
 
-This appendix gives the mechanism and the measurement setup behind each claim
-above, with links to the pull requests. All numbers here are TokenSpeed team
+Everything below is detail the main text leaves out: the exact benchmark
+values, how each quoted number was measured, further kernel work, and the
+configuration. Numbers other than the benchmark table are TokenSpeed team
 measurements (endnote 2).
 
 ### Benchmark results in full
@@ -315,138 +316,65 @@ measurements (endnote 2).
 | 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
 | 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
 
-![Paired bars of TokenSpeed's change in interactivity and in throughput per GPU relative to SGLang at six matched points on MI355X.](figures/benchmark-gains.svg)
+Source: endnote 1.
 
-*Figure A1. The same six points as differences: TokenSpeed relative to SGLang
-on each axis. Source: endnote 1.*
+### How each number in the article was measured
 
-### The model and its two placements
+| Number | Setup | Source |
+|---|---|---|
+| Expert placement: decode 3–5 % faster per token | Eight GPUs, concurrency 1–8, 8k input and 1k output tokens, against splitting the experts eight ways. Time to first token is about 35 % higher. | [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561) |
+| Pre-expert boundary: 22.5 → 13.1 µs | One layer, eight GPUs, eight decode rows. Router logits agree within a small relative tolerance. | [#3120](https://github.com/lightseekorg/tokenspeed/pull/3120) |
+| Post-expert projection: 15.39 → 7.57 µs | One layer, eight GPUs, one decode row, graph replay. Same output bits, except that a negative zero reaches the norms as zero. | [#2633](https://github.com/lightseekorg/tokenspeed/pull/2633) |
+| Monokernel: 2.485 → 2.081 ms per output token | Eight GPUs, concurrency 1, recorded multi-turn agentic workload, 1,800 s, same build with only the switch different. Decode step 7.82 → 6.43 ms. Accuracy the same (AIME26 28.0 of 30, NIAH 9 of 9). | [#3233](https://github.com/lightseekorg/tokenspeed/pull/3233) |
+| Scheduling: +11 % interactivity, −1.1 % throughput | Eight GPUs, concurrency 28, one hour per arm; the cap on consecutive prefill rounds and the threshold added together. Interactivity 206.2 → 228.8; longest decode stall 25.2 → 1.9 s; p90 time to first token 9.43 → 12.50 s. | [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763) |
+| Scheduling: +2.1 % throughput | Four GPUs, concurrency 36, one hour per arm. Interactivity 99.8 → 99.7. | [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763) |
 
-Muse Spark Open has 62 decoder layers, each with attention and 256 routed
-experts, eight of which run per token, and a native context of 1,048,576
-tokens. [[2]](#reference-2) The checkpoint quantizes the routed experts of
-layers 1–60 to MXFP4; the experts of the first and last layer, the attention
-weights and the dense projections are BF16. The KV cache is FP8. With the
-DFlash2 draft, a full verification pass carries eight rows per request (the
-current token plus seven candidates). On the first 200 GSM8K questions at 16
-concurrent requests, accuracy is 96.5 % with and without the draft, at 4.94
-accepted tokens per step. [[3]](#reference-3)
+### More about the monokernel
 
-*Tensor parallelism* (TP) splits each weight across GPUs; each participating
-GPU process is a *rank*. *Expert parallelism* (EP) gives each GPU a subset of
-whole experts.
-
-On eight GPUs (Figure 2) every expert is sharded across all GPUs: each holds a 512-wide
-slice of each expert's 4,096-wide intermediate dimension, nothing is
-dispatched between GPUs for the experts, and the partial outputs are summed
-before the per-route RMSNorm. Against splitting the experts eight ways, decode
-time per token is 3–5 % lower at concurrency 1–8 with about 35 % more time to
-first token (8k input, 1k output tokens). [[4]](#reference-4) On four GPUs
-each GPU holds 64 whole experts, evaluates the routes that land on them, and
-the GPUs combine their contributions.
-
-### Communication inside the kernels
-
-Iris, AMD's open-source Triton-based multi-GPU library, allocates a symmetric
-heap on every GPU. The one-shot exchanges TokenSpeed builds on it mark an
-empty mailbox slot with a reserved bit pattern, so a consumer knows a value
-has arrived without a separate flag; the one payload that could collide with
-it, a negative zero, is sent as zero.
-
-- **Post-expert tail.** 15.39 → 7.57 µs for that region of a layer at one row
-  on eight GPUs, in graph replay, with the same output bits apart from the
-  negative-zero case. In a fixed 8k-input, 1k-output serving test, throughput
-  at concurrency 1 rose 8.8 %. [[1]](#reference-1)
-- **Pre-expert boundary** (Figure 3). Four launches become two: 22.5 →
-  13.1 µs per layer at eight rows on eight GPUs; the BF16 layers' gather and
-  RMSNorm, 17.1 → 7.2 µs. [[5]](#reference-5) The fused
-  gather-normalize-quantize launch later grew from 172 to 320 rows, tested
-  equal to the separate gather and quantize. [[6]](#reference-6)
-- **Prefill attention output** (opt-in). Each rank sends its attention heads
-  to the GPU that owns the row, and the owner runs one full projection. On
-  four GPUs with 16 uncached prompts of 98k–216k tokens, time to first token
-  per 24,576 prompt tokens fell from 842.2 to 763.6 ms. It costs about
-  7.75 GiB per GPU and changes the summation order. [[7]](#reference-7)
-
-Several of these reproduce the bits of the kernels they replace and are
-tested with exact equality. Others move a rounding point or a summation order
-within a stated bound (one BF16 unit in the last place for the fused BF16
-gather and norm) and were checked with accuracy evals.
-
-### Kernels for decode shapes
-
-- **Dense projections on eight GPUs.** The QKV (query, key, value), output,
-  pre-expert and router projections moved from library GEMM chains to Gluon
-  kernels. For 1–16 rows the router's summation order depends only on the
-  reduction dimension, so routing does not change with the batch size in that
-  window. [[8]](#reference-8)
-- **A skinny GEMM on four GPUs.** For 33–128 rows it streams each slab of the
-  weight through shared memory once for all rows and rounds once at the end:
-  8.06 µs against 10.91 µs for the default hipBLASLt path at 33 rows, in
-  graph replay over cold weights. [[9]](#reference-9)
-- **FP8 QKV in decode.** The QKV and output-gate projection of 33–128 decode
-  rows runs in FP8 with per-row activation and per-channel weight scales.
-  With dummy weights the decode step is 0.39–0.86 ms shorter at 48–128 rows.
-  In a separate real-weight test on MI350X, GSM8K (1,319 questions, 16
-  concurrent) scored 1,253 correct against 1,252 for BF16 (95 % interval of
-  the difference: −0.64 to +0.79 points). [[10]](#reference-10)
-- **Expert tiles.** Grouping an expert's routes into tiles cut a deferred MoE
-  decode call from 281 to 197 µs at 32 rows and from 333 to 272 µs at 128,
-  with byte-equal outputs. [[11]](#reference-11) The 96–256-row schedule then
-  moved to 32-route tiles: 3–12 µs less per call at 96–128 rows, and 70.0 →
-  72.3 tokens/s per user in a serving comparison at concurrency 40.
-  [[12]](#reference-12)
-- **Attention.** For 64-wide heads with BF16 output, the output gate runs in
-  the store that writes the attention output. [[6]](#reference-6) For FP8
-  full-attention extend, the launcher allows two work-groups per compute unit
-  once the grid supplies at least four per unit: 7.3–10.2 % less kernel time
-  in the measured cases, bit-identical output. [[13]](#reference-13)
-
-![Horizontal bars of the time remaining after each change relative to before, from 42 % to 94 %, with the measured before and after values.](figures/component-gains.svg)
-
-*Figure A2. Individual changes, each measured in isolation. Units, shapes and
-baselines differ per row: the bars compare each change with its own baseline
-and cannot be added up. Values are in
-[`data/components.json`](data/components.json).*
-
-### The decode monokernel
-
-[[14]](#reference-14) Three rules keep one launch per layer safe:
+Three rules keep one launch per layer safe:
 
 - **Tags instead of clearing.** Small hand-offs are (payload, tag) pairs
   stored as one atomic 64-bit word; bulk hand-offs store plain words and then
   raise one tagged flag. The tag encodes the step and the layer, so a stale
   value can never satisfy a poll, and the scratch is never cleared.
-- **Deadlock freedom from the plan.** Every work-group is resident and runs
-  its tasks in plan order, and a stage only waits on regions an earlier stage
-  writes.
+- **Deadlock freedom from the plan.** Every group of threads is resident and
+  runs its tasks in plan order, and a stage only waits on regions an earlier
+  stage writes.
 - **Two copies across GPUs.** Regions shared between GPUs hold two copies
   that alternate every launch, so a GPU one launch ahead cannot overwrite
   what a slower one still reads.
 
-It covers layers 1–60 for decode steps of one request, or two of equal width;
-larger batches, unequal widths and prefill use the regular kernels, which
-share the layer interface and cache layouts. It follows the regular path's
-numerics stage by stage but does not reproduce its bits: some FP32 partial
-sums add in a different order, so greedy text can diverge after a few dozen
-tokens. At concurrency 1 on a recorded multi-turn agentic workload (1,800 s,
-same build, only the switch different), time per output token was 2.485 ms on
-the regular path and 2.081 ms with the monokernel, the decode step 7.82 and
-6.43 ms, and accuracy the same on both (AIME26 28.0 of 30, NIAH 9 of 9).
-[[14]](#reference-14) The two-request
-numbers (9.394 → 8.869 ms at 8k context, 9.720 → 9.323 ms at 200k) compare a
-build where a two-request step fell back with one where it launches.
-[[15]](#reference-15)
+It covers layers 1–60 for decode steps of one request, or two of equal width
+([#3280](https://github.com/lightseekorg/tokenspeed/pull/3280)); larger batches, unequal widths and prompt processing use the
+regular kernels, which share the layer interface and cache layouts. It follows
+the regular kernels' numerics stage by stage but does not reproduce their
+bits: some FP32 partial sums add in a different order, so greedy text can
+diverge after a few dozen tokens, with the same task accuracy.
 
-### Scheduling
+### Further kernel work
 
-The threshold counts requests ready to decode; below it the interval is
-waived, and the cap on consecutive prefill rounds still forces a decode
-round. [[16]](#reference-16) The concurrency-28 comparison (one hour per arm,
-eight GPUs) added the cap and the threshold together: throughput −1.1 %,
-interactivity 206.2 → 228.8 tokens/s per user, longest decode stall 25.2 →
-1.9 s, p90 time to first token 9.43 → 12.50 s. At concurrency 36 on four GPUs:
-throughput +2.1 %, interactivity 99.8 → 99.7.
+Changes the main text does not cover, each with its own measurement:
+
+- **Dense projections on eight GPUs** moved from library GEMM chains to Gluon
+  kernels; for 1–16 rows the router's summation order no longer depends on
+  the batch size. [#2567](https://github.com/lightseekorg/tokenspeed/pull/2567)
+- **A weight-streaming GEMM on four GPUs** for 33–128 rows: 8.06 µs against
+  10.91 µs for the default hipBLASLt path at 33 rows, cold weights. [#3711](https://github.com/lightseekorg/tokenspeed/pull/3711)
+- **FP8 for one projection in decode** (query, key, value and output gate,
+  33–128 rows): the decode step is 0.39–0.86 ms shorter at 48–128 rows with
+  dummy weights. On MI350X with real weights, GSM8K scored 1,253 of 1,319
+  against 1,252 for BF16. [#3712](https://github.com/lightseekorg/tokenspeed/pull/3712)
+- **Expert tiles sized to their routes:** a four-GPU expert call went from
+  281 to 197 µs at 32 rows and from 333 to 272 µs at 128, byte-equal
+  ([#3678](https://github.com/lightseekorg/tokenspeed/pull/3678)); 32-route tiles then moved interactivity at concurrency 40
+  from 70.0 to 72.3 tokens/s per user ([#3777](https://github.com/lightseekorg/tokenspeed/pull/3777)).
+- **Attention on unequal requests:** extending cached prompts of different
+  lengths in one batch takes 7.3–10.2 % less kernel time, bit-identical.
+  [#3759](https://github.com/lightseekorg/tokenspeed/pull/3759)
+- **Prompt-processing attention output** (opt-in): time to first token per
+  24,576 prompt tokens fell from 842.2 to 763.6 ms on four GPUs with 98k–216k
+  token prompts, for about 7.75 GiB more memory per GPU. [#3693](https://github.com/lightseekorg/tokenspeed/pull/3693)
+- **Larger fused gather and in-kernel output gate.** [#3683](https://github.com/lightseekorg/tokenspeed/pull/3683), [#3675](https://github.com/lightseekorg/tokenspeed/pull/3675)
 
 ### System configuration
 
@@ -456,9 +384,14 @@ throughput +2.1 %, interactivity 99.8 → 99.7.
   `0.1.1.post20261125`, built from upstream
   [`974777a4`](https://github.com/lightseekorg/tokenspeed/commit/974777a431c317bfcf3b6e6d4929e0ac6869d9cf);
   `tokenspeed-scheduler` `0.1.58`.
-- **Models:** `amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4` with the
-  `RadixArk/Muse-Spark-Open-DFlash2` draft (seven draft tokens, BF16), FP8 KV
-  cache, 1M context.
+- **Model:** [`amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4`](https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4#model-overview):
+  62 layers, 256 routed experts per layer with eight active per token,
+  1,048,576-token context. The routed experts of layers 1–60 are MXFP4; the
+  first and last layers' experts, attention and the dense projections are
+  BF16; the KV cache is FP8.
+- **Draft:** `RadixArk/Muse-Spark-Open-DFlash2`, seven draft tokens, BF16. On
+  the first 200 GSM8K questions at 16 concurrent requests, accuracy is 96.5 %
+  with and without it, at 4.94 accepted tokens per step. [#2891](https://github.com/lightseekorg/tokenspeed/pull/2891)
 - **Workload:** InferenceX AgentX. Throughput runs use synthetic draft
   acceptance with the greedy sampler; accuracy evals use real speculative
   sampling and verification.
@@ -474,39 +407,6 @@ throughput +2.1 %, interactivity 99.8 → 99.7.
 | 4 GPUs, TP4 / EP4 | 36 | 20 | 80 | 1 | 6 | 20 | off | 360 GB per GPU |
 | 4 GPUs, TP4 / EP4 | 40 | 80 | 48 | 1 | 2 | 20 | off | 360 GB per GPU |
 
-`figures/render.py` regenerates every figure; Figures 1, A1 and A2 read their
-values from `data/`, and the others are schematics defined in the script.
-
-### References
-
-<a id="reference-1"></a>[1] [lightseekorg/tokenspeed#2633](https://github.com/lightseekorg/tokenspeed/pull/2633): fused GEMV, Lamport all-gather and post-expert norm.
-
-<a id="reference-2"></a>[2] [AMD model card](https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4#model-overview) for `amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4`.
-
-<a id="reference-3"></a>[3] [lightseekorg/tokenspeed#2891](https://github.com/lightseekorg/tokenspeed/pull/2891): serving Muse Spark with a DFlash2 draft.
-
-<a id="reference-4"></a>[4] [lightseekorg/tokenspeed#2561](https://github.com/lightseekorg/tokenspeed/pull/2561): tensor-parallel experts (TP8 with EP1) on Iris collectives.
-
-<a id="reference-5"></a>[5] [lightseekorg/tokenspeed#3120](https://github.com/lightseekorg/tokenspeed/pull/3120): fused decode layer boundaries.
-
-<a id="reference-6"></a>[6] [lightseekorg/tokenspeed#3683](https://github.com/lightseekorg/tokenspeed/pull/3683) and [#3675](https://github.com/lightseekorg/tokenspeed/pull/3675): fused gather to 320 rows; in-kernel output gate and the TP4 Lamport two-shot all-reduce.
-
-<a id="reference-7"></a>[7] [lightseekorg/tokenspeed#3693](https://github.com/lightseekorg/tokenspeed/pull/3693): owned attention output by all-to-all.
-
-<a id="reference-8"></a>[8] [lightseekorg/tokenspeed#2567](https://github.com/lightseekorg/tokenspeed/pull/2567): Gluon decode GEMMs for TP8.
-
-<a id="reference-9"></a>[9] [lightseekorg/tokenspeed#3711](https://github.com/lightseekorg/tokenspeed/pull/3711): BF16 skinny GEMM for the pre-expert projection.
-
-<a id="reference-10"></a>[10] [lightseekorg/tokenspeed#3712](https://github.com/lightseekorg/tokenspeed/pull/3712): FP8 QKV projection in decode.
-
-<a id="reference-11"></a>[11] [lightseekorg/tokenspeed#3678](https://github.com/lightseekorg/tokenspeed/pull/3678): MXFP4 route tiles.
-
-<a id="reference-12"></a>[12] [lightseekorg/tokenspeed#3777](https://github.com/lightseekorg/tokenspeed/pull/3777): 32-route expert tiles.
-
-<a id="reference-13"></a>[13] [lightseekorg/tokenspeed#3759](https://github.com/lightseekorg/tokenspeed/pull/3759): multi-request FP8 extend launches.
-
-<a id="reference-14"></a>[14] [lightseekorg/tokenspeed#3233](https://github.com/lightseekorg/tokenspeed/pull/3233): Muse Spark decode monokernels.
-
-<a id="reference-15"></a>[15] [lightseekorg/tokenspeed#3280](https://github.com/lightseekorg/tokenspeed/pull/3280): two requests a launch.
-
-<a id="reference-16"></a>[16] [lightseekorg/tokenspeed#3763](https://github.com/lightseekorg/tokenspeed/pull/3763): `--prefill-interval-min-decoding`.
+TP is tensor parallelism (each weight split across GPUs) and EP is expert
+parallelism (whole experts per GPU). `figures/render.py` regenerates every
+figure; Figure 1 reads its values from `data/results.json`.
