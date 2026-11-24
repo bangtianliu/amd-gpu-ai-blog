@@ -226,8 +226,7 @@ options, not code changes.
 
 - **The benchmark recipe.** The benchmark's settings differ from that launch:
   they add `--decode-monokernel`, serve the draft in BF16, and set the
-  running-request cap and prefill interval per concurrency (see the
-  [settings table](#system-configuration)). The exact recipe, with the pinned
+  running-request cap and prefill interval per concurrency. The exact recipe, with the pinned
   nightly packages by URL and SHA256, is in
   [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211).
 
@@ -276,8 +275,7 @@ before publication.]*
 ## Appendix: Under the hood
 
 Everything below is detail the main text leaves out: the exact benchmark
-values, how each quoted number was measured, further kernel work, and the
-configuration. Numbers other than the benchmark table are TokenSpeed team
+values, how each quoted number was measured, and further kernel work. Numbers other than the benchmark table are TokenSpeed team
 measurements (endnote 2).
 
 ### Benchmark results in full
@@ -350,38 +348,3 @@ Changes the main text does not cover, each with its own measurement:
   24,576 prompt tokens fell from 842.2 to 763.6 ms on four GPUs with 98k–216k
   token prompts, for about 7.75 GiB more memory per GPU. [#3693](https://github.com/lightseekorg/tokenspeed/pull/3693)
 - **Larger fused gather and in-kernel output gate.** [#3683](https://github.com/lightseekorg/tokenspeed/pull/3683), [#3675](https://github.com/lightseekorg/tokenspeed/pull/3675)
-
-### System configuration
-
-- **Hardware:** AMD Instinct MI355X; eight or four GPUs per server.
-- **Software:** TokenSpeed `0.1.1.post20261125` with kernel
-  `0.1.5.post20261125` (ROCm 7.2), kernel-amd `0.1.4.post20261125` and engine
-  `0.1.1.post20261125`, built from upstream
-  [`974777a4`](https://github.com/lightseekorg/tokenspeed/commit/974777a431c317bfcf3b6e6d4929e0ac6869d9cf);
-  `tokenspeed-scheduler` `0.1.58`.
-- **Model:** [`amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4`](https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4#model-overview):
-  62 layers, 256 routed experts per layer with eight active per token,
-  1,048,576-token context. The routed experts of layers 1–60 are MXFP4; the
-  first and last layers' experts, attention and the dense projections are
-  BF16; the KV cache is FP8.
-- **Draft:** `RadixArk/Muse-Spark-Open-DFlash2`, seven draft tokens, BF16. On
-  the first 200 GSM8K questions at 16 concurrent requests, accuracy is 96.5 %
-  with and without it, at 4.94 accepted tokens per step. [#2891](https://github.com/lightseekorg/tokenspeed/pull/2891)
-- **Workload:** InferenceX AgentX. Throughput runs use synthetic draft
-  acceptance with the greedy sampler; accuracy evals use real speculative
-  sampling and verification.
-
-| Layout | Concurrency | Running-request cap | Prefill/decode interval | Max consecutive prefill rounds | Decode threshold | Stream interval | Decode monokernel | Host KV store |
-|---|---|---:|---:|---:|---:|---:|---|---|
-| 8 GPUs, TP8 / EP1 | 1 | 1 | 0 | – | – | default | on | off |
-| 8 GPUs, TP8 / EP1 | 2, 4, 8, 16 | 2 | 384 | – | – | default | on | off |
-| 8 GPUs, TP8 / EP1 | 6 | 1 | 384 | – | – | 50 | on | off |
-| 8 GPUs, TP8 / EP1 | 10 | 2 | 384 | – | – | 40 | on | off |
-| 8 GPUs, TP8 / EP1 | 28 | 8 | 256 | 1 | 5 | 20 | on (1–2 running) | off |
-| 4 GPUs, TP4 / EP4 | 28 | 13 | 96 | 1 | 7 | 20 | off | 360 GB per GPU |
-| 4 GPUs, TP4 / EP4 | 36 | 20 | 80 | 1 | 6 | 20 | off | 360 GB per GPU |
-| 4 GPUs, TP4 / EP4 | 40 | 80 | 48 | 1 | 2 | 20 | off | 360 GB per GPU |
-
-TP is tensor parallelism (each weight split across GPUs) and EP is expert
-parallelism (whole experts per GPU). `figures/render.py` regenerates every
-figure; Figure 1 reads its values from `data/results.json`.
