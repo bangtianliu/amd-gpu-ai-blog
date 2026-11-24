@@ -59,6 +59,10 @@ values are in the [appendix](#benchmark-results-in-full).*
   [Triton](https://triton-lang.org) and AMD's open-source
   [Iris](https://github.com/ROCm/iris) library.
 
+*Benchmark numbers in these highlights: SemiAnalysis InferenceX™, AgentX.
+They are SemiAnalysis's own testing, separate from AMD internal
+measurements.¹*
+
 ## Why agentic serving is hard
 
 Each agent conversation is a session, and the benchmark's *concurrency* is
