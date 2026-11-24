@@ -6,14 +6,21 @@
 > ([`data/results.json`](data/results.json)). This note must not reach
 > production; see [`PUBLISH-PLAN.md`](PUBLISH-PLAN.md).
 
-On SemiAnalysis InferenceX's AgentX benchmark, which replays real coding-agent
-sessions, Muse Spark Open on AMD Instinct™ MI355X GPUs with TokenSpeed
-delivers **up to 31 % faster per-user generation** than SGLang on the same
-GPUs. It is ahead at all six matched concurrency points, with higher throughput
-per GPU at four points and within 0.5 % at the other two.¹ The largest gains
-are on eight GPUs at low concurrency; on four GPUs the two engines are within
-a few percent. (Source: SemiAnalysis InferenceX; SemiAnalysis's own testing,
-not AMD internal measurements.)
+**642 output tokens/s per user at concurrency 6, and 48,190 total tokens/s per
+GPU at concurrency 40, on the InferenceX AgentX workload.**
+
+On SemiAnalysis InferenceX's
+[AgentX](https://inferencex.semianalysis.com/infx/agentx) benchmark, which
+replays real coding-agent sessions, TokenSpeed extends the measured
+throughput–interactivity frontier for Muse Spark Open on AMD Instinct™ MI355X
+GPUs. Interactivity is the benchmark's measure of per-user speed: output
+tokens per second per user. The frontier moves most at the high-interactivity
+operating points. On eight GPUs at concurrency 6 and 10, per-user speed is
+28–31 % above the best other published result at the same concurrency, with
+higher throughput per GPU. At the throughput-first points on four GPUs,
+interactivity is 2–6 % higher and throughput per GPU is within 0.5 % or
+better.¹ (Source: SemiAnalysis InferenceX; SemiAnalysis's own testing, not AMD
+internal measurements.)
 
 **How**
 
