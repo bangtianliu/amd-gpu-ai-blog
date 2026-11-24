@@ -217,7 +217,7 @@ the others were. That work is under way upstream.
 ## Acknowledgements
 
 This work is by AMD engineers, contributed upstream to TokenSpeed. Thanks to
-the AMD Triton team for Gluon, AMD Research and Advanced Development for Iris,
+the AMD Triton team for Gluon, AMD RAD for Iris,
 the AMD Quark team for the MXFP4 checkpoint, the TokenSpeed maintainers for
 their reviews, the authors of Muse Spark Open and of the DFlash2 draft model,
 and SemiAnalysis for building and running InferenceX.
