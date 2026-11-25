@@ -1,5 +1,5 @@
 {
-  "note": "x = 1000 / p90 full-response inter-token latency in ms (tokens/s per user); y = total input + output tokens/s per GPU. InferenceX AgentX, Muse Spark Open MXFP4, MI355X; SGLang rows from the published snapshot of 2026-11-11.",
+  "note": "x = P90 interactivity as displayed by InferenceX (p90_intvty: 1000 / p90 full-response inter-token latency, latency rounded to 0.01 ms; tokens/s per user); y = total input + output tokens/s per GPU. InferenceX AgentX, Muse Spark Open MXFP4, MI355X; SGLang rows from the published snapshot of 2026-11-11.",
   "status": "Published: InferenceX#5211 merged on 2026-11-25 and the eleven TokenSpeed MI355X points are in the InferenceX API with date 2026-11-25. The values equal the sweep's (run 45482286727), with the four-GPU concurrency-28 point from the run's second attempt.",
   "sources": {
     "sglang": "SemiAnalysis InferenceX, published MI355X SGLang results (snapshot of 2026-11-11)",
@@ -10,11 +10,11 @@
       "layout": "TP8",
       "concurrency": 6,
       "sglang": [
-        500.91,
+        500,
         5274.7
       ],
       "tokenspeed": [
-        643.51,
+        645.16,
         5975.5
       ]
     },
@@ -22,11 +22,11 @@
       "layout": "TP8",
       "concurrency": 10,
       "sglang": [
-        373.3,
+        373.13,
         8773.6
       ],
       "tokenspeed": [
-        484.55,
+        485.44,
         9034.0
       ]
     },
@@ -34,11 +34,11 @@
       "layout": "TP8",
       "concurrency": 28,
       "sglang": [
-        219.67,
+        219.78,
         21793.2
       ],
       "tokenspeed": [
-        225.21,
+        225.23,
         22372.7
       ]
     },
@@ -46,11 +46,11 @@
       "layout": "TP4",
       "concurrency": 28,
       "sglang": [
-        122.75,
+        122.7,
         40945.8
       ],
       "tokenspeed": [
-        125.86,
+        125.79,
         41140.0
       ]
     },
@@ -62,7 +62,7 @@
         44513.5
       ],
       "tokenspeed": [
-        101.43,
+        101.42,
         45880.2
       ]
     },
@@ -70,11 +70,11 @@
       "layout": "TP4",
       "concurrency": 40,
       "sglang": [
-        72.5,
+        72.52,
         48417.8
       ],
       "tokenspeed": [
-        78.52,
+        78.49,
         48867.9
       ]
     }
@@ -84,23 +84,22 @@
       "layout": "TP8",
       "concurrency": 1,
       "tokenspeed": [
-        600.39823,
-        3809.62985
+        598.8,
+        3809.6
       ],
       "source": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/45482286727/artifacts/14970130385"
     }
   ],
   "tokenspeed_sweep": {
     "source": "All eleven published TokenSpeed MI355X points (InferenceX API, date 2026-11-25). The extra fields (time to first token, request counts, attempt) are from the bmk_agentic artifacts of the source run 45482286727 (InferenceX#5211).",
-    "fields": "interactivity = published full_response_intvty p90 (tokens/s per user); interactivity_from_itl = 1 / p90 full-response ITL as rounded in the artifact; throughput_per_gpu = total input + output tokens/s per GPU; requests = successful / total records, where total includes the benchmark's warm-up records; profiling_errors = measured-phase responses with no content (turns with an output budget of 1-3 tokens).",
+    "fields": "interactivity = published p90_intvty, the value the InferenceX site displays (tokens/s per user); interactivity_full_response = published p90_full_response_intvty, the same quantity before the latency is rounded; throughput_per_gpu = total input + output tokens/s per GPU; requests = successful / total records, where total includes the benchmark's warm-up records; profiling_errors = measured-phase responses with no content (turns with an output budget of 1-3 tokens).",
     "points": [
       {
         "layout": "TP8",
         "concurrency": 1,
         "gpus": 8,
-        "interactivity": 600.4,
+        "interactivity": 598.8,
         "throughput_per_gpu": 3809.6,
-        "interactivity_from_itl": 598.8,
         "itl_p90_ms": 1.67,
         "output_per_gpu": 23.0,
         "ttft_p50_s": 0.2,
@@ -108,15 +107,15 @@
         "requests_successful": 332,
         "requests_total": 345,
         "profiling_errors": 2,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 600.4
       },
       {
         "layout": "TP8",
         "concurrency": 2,
         "gpus": 8,
-        "interactivity": 532.21,
+        "interactivity": 531.91,
         "throughput_per_gpu": 3988.8,
-        "interactivity_from_itl": 531.9,
         "itl_p90_ms": 1.88,
         "output_per_gpu": 27.9,
         "ttft_p50_s": 0.23,
@@ -124,15 +123,15 @@
         "requests_successful": 539,
         "requests_total": 562,
         "profiling_errors": 1,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 532.21
       },
       {
         "layout": "TP8",
         "concurrency": 4,
         "gpus": 8,
-        "interactivity": 496.12,
+        "interactivity": 495.05,
         "throughput_per_gpu": 4990.6,
-        "interactivity_from_itl": 495.0,
         "itl_p90_ms": 2.02,
         "output_per_gpu": 33.8,
         "ttft_p50_s": 0.17,
@@ -140,15 +139,15 @@
         "requests_successful": 728,
         "requests_total": 777,
         "profiling_errors": 5,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 496.12
       },
       {
         "layout": "TP8",
         "concurrency": 6,
         "gpus": 8,
-        "interactivity": 643.51,
+        "interactivity": 645.16,
         "throughput_per_gpu": 5975.5,
-        "interactivity_from_itl": 645.2,
         "itl_p90_ms": 1.55,
         "output_per_gpu": 43.3,
         "ttft_p50_s": 0.31,
@@ -156,15 +155,15 @@
         "requests_successful": 1047,
         "requests_total": 1118,
         "profiling_errors": 6,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 643.51
       },
       {
         "layout": "TP8",
         "concurrency": 8,
         "gpus": 8,
-        "interactivity": 468.74,
+        "interactivity": 469.48,
         "throughput_per_gpu": 7818.1,
-        "interactivity_from_itl": 469.5,
         "itl_p90_ms": 2.13,
         "output_per_gpu": 55.7,
         "ttft_p50_s": 0.62,
@@ -172,15 +171,15 @@
         "requests_successful": 1392,
         "requests_total": 1485,
         "profiling_errors": 6,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 468.74
       },
       {
         "layout": "TP8",
         "concurrency": 10,
         "gpus": 8,
-        "interactivity": 484.55,
+        "interactivity": 485.44,
         "throughput_per_gpu": 9034.0,
-        "interactivity_from_itl": 485.4,
         "itl_p90_ms": 2.06,
         "output_per_gpu": 66.7,
         "ttft_p50_s": 1.67,
@@ -189,15 +188,15 @@
         "requests_total": 1690,
         "profiling_errors": 7,
         "attempt": 1,
-        "note": "The measured hour crossed 00:00 UTC (about minute 17); not re-run."
+        "note": "The measured hour crossed 00:00 UTC (about minute 17); not re-run.",
+        "interactivity_full_response": 484.55
       },
       {
         "layout": "TP8",
         "concurrency": 16,
         "gpus": 8,
-        "interactivity": 439.67,
+        "interactivity": 440.53,
         "throughput_per_gpu": 12475.1,
-        "interactivity_from_itl": 440.5,
         "itl_p90_ms": 2.27,
         "output_per_gpu": 81.9,
         "ttft_p50_s": 4.54,
@@ -205,15 +204,15 @@
         "requests_successful": 2391,
         "requests_total": 2575,
         "profiling_errors": 7,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 439.67
       },
       {
         "layout": "TP8",
         "concurrency": 28,
         "gpus": 8,
-        "interactivity": 225.21,
+        "interactivity": 225.23,
         "throughput_per_gpu": 22372.7,
-        "interactivity_from_itl": 225.2,
         "itl_p90_ms": 4.44,
         "output_per_gpu": 139.5,
         "ttft_p50_s": 2.7,
@@ -221,15 +220,15 @@
         "requests_successful": 4018,
         "requests_total": 4341,
         "profiling_errors": 14,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 225.21
       },
       {
         "layout": "TP4",
         "concurrency": 28,
         "gpus": 4,
-        "interactivity": 125.86,
+        "interactivity": 125.79,
         "throughput_per_gpu": 41140.0,
-        "interactivity_from_itl": 125.8,
         "itl_p90_ms": 7.95,
         "output_per_gpu": 264.6,
         "ttft_p50_s": 1.57,
@@ -238,15 +237,15 @@
         "requests_total": 4194,
         "profiling_errors": 12,
         "attempt": 2,
-        "note": "Attempt 2 of the run (measured 01:57-02:57 UTC). Attempt 1's hour crossed 00:00 UTC and measured 124.32 / 38,819."
+        "note": "Attempt 2 of the run (measured 01:57-02:57 UTC). Attempt 1's hour crossed 00:00 UTC and measured 124.32 / 38,819.",
+        "interactivity_full_response": 125.86
       },
       {
         "layout": "TP4",
         "concurrency": 36,
         "gpus": 4,
-        "interactivity": 101.43,
+        "interactivity": 101.42,
         "throughput_per_gpu": 45880.2,
-        "interactivity_from_itl": 101.4,
         "itl_p90_ms": 9.86,
         "output_per_gpu": 311.9,
         "ttft_p50_s": 2.31,
@@ -254,15 +253,15 @@
         "requests_successful": 4260,
         "requests_total": 4674,
         "profiling_errors": 13,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 101.43
       },
       {
         "layout": "TP4",
         "concurrency": 40,
         "gpus": 4,
-        "interactivity": 78.52,
+        "interactivity": 78.49,
         "throughput_per_gpu": 48867.9,
-        "interactivity_from_itl": 78.5,
         "itl_p90_ms": 12.74,
         "output_per_gpu": 341.1,
         "ttft_p50_s": 1.84,
@@ -270,7 +269,8 @@
         "requests_successful": 4592,
         "requests_total": 5049,
         "profiling_errors": 13,
-        "attempt": 1
+        "attempt": 1,
+        "interactivity_full_response": 78.52
       }
     ]
   },

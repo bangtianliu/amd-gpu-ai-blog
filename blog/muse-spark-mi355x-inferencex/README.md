@@ -6,7 +6,7 @@
 > merged. Figure 1 compares hardware from several vendors and needs legal
 > review before external publication. See `PUBLISH-PLAN.md`.
 
-*644 output tokens/s per user at concurrency 6 on eight MI355X GPUs and
+*645 output tokens/s per user at concurrency 6 on eight MI355X GPUs and
 48,868 total tokens/s per GPU at concurrency 40 on four MI355X GPUs on the
 InferenceX AgentX workload.¹*
 
@@ -59,7 +59,7 @@ external publication.¹*
   the published results.¹
 
 - **High interactivity at low concurrency.** On eight MI355X GPUs, TokenSpeed
-  reaches 644 output tokens/s per user at concurrency 6 and 485 at concurrency
+  reaches 645 output tokens/s per user at concurrency 6 and 485 at concurrency
   10.¹
 
 - **High throughput with more interactivity.** On four GPUs at concurrency 40,
@@ -445,8 +445,8 @@ recipe in [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/52
 (merged 2026-11-25), source run 45482286727; the four-GPU concurrency-28 point is the run's second
 attempt, because the first attempt's measured hour crossed 00:00 UTC, which
 changes the date in the model's system prompt and invalidates cached contexts.
-Interactivity is 1000 / p90 full-response inter-token latency in
-milliseconds; throughput counts input and output tokens. Results are as
+Interactivity is the P90 interactivity InferenceX displays: 1000 / p90
+full-response inter-token latency, with the latency rounded to 0.01 ms; throughput counts input and output tokens. Results are as
 published on the snapshot date and may change as either recipe is updated. The two recipes differ in more than the engine
 (on eight GPUs they place the experts differently), so the comparison is
 between tested recipes at matched GPU count and concurrency. The benchmark's
@@ -486,27 +486,27 @@ the tokens per $1 of TCO that Figure 1 plots.¹*
 
 | GPUs | Concurrency | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
 |---:|---:|---:|---:|
-| 8 | 6 | **643.5** vs 500.9 (+28.5 %) | **5,976** vs 5,275 (+13.3 %) |
-| 8 | 10 | **484.6** vs 373.3 (+29.8 %) | **9,034** vs 8,774 (+3.0 %) |
-| 8 | 28 | **225.2** vs 219.7 (+2.5 %) | **22,373** vs 21,793 (+2.7 %) |
-| 4 | 28 | **125.9** vs 122.8 (+2.5 %) | **41,140** vs 40,946 (+0.5 %) |
+| 8 | 6 | **645.2** vs 500.0 (+29.0 %) | **5,976** vs 5,275 (+13.3 %) |
+| 8 | 10 | **485.4** vs 373.1 (+30.1 %) | **9,034** vs 8,774 (+3.0 %) |
+| 8 | 28 | **225.2** vs 219.8 (+2.5 %) | **22,373** vs 21,793 (+2.7 %) |
+| 4 | 28 | **125.8** vs 122.7 (+2.5 %) | **41,140** vs 40,946 (+0.5 %) |
 | 4 | 36 | **101.4** vs 97.1 (+4.5 %) | **45,880** vs 44,513 (+3.1 %) |
-| 4 | 40 | **78.5** vs 72.5 (+8.3 %) | **48,868** vs 48,418 (+0.9 %) |
+| 4 | 40 | **78.5** vs 72.5 (+8.2 %) | **48,868** vs 48,418 (+0.9 %) |
 
 All eleven published TokenSpeed points (\* marks the seven that no other
 TokenSpeed point beats on both axes):
 
 | GPUs | Concurrency | Interactivity (tokens/s per user) | Throughput (tokens/s per GPU) | Time to first token, p50 / p90 (s) | Requests measured |
 |---:|---:|---:|---:|---:|---:|
-| 8 | 1 | 600.4 | 3,810 | 0.20 / 0.4 | 332 |
-| 8 | 2 | 532.2 | 3,989 | 0.23 / 0.8 | 539 |
-| 8 | 4 | 496.1 | 4,991 | 0.17 / 1.7 | 728 |
-| 8 | 6* | 643.5 | 5,976 | 0.31 / 5.8 | 1,047 |
-| 8 | 8 | 468.7 | 7,818 | 0.62 / 4.0 | 1,392 |
-| 8 | 10* | 484.6 | 9,034 | 1.67 / 5.4 | 1,574 |
-| 8 | 16* | 439.7 | 12,475 | 4.54 / 12.7 | 2,391 |
+| 8 | 1 | 598.8 | 3,810 | 0.20 / 0.4 | 332 |
+| 8 | 2 | 531.9 | 3,989 | 0.23 / 0.8 | 539 |
+| 8 | 4 | 495.0 | 4,991 | 0.17 / 1.7 | 728 |
+| 8 | 6* | 645.2 | 5,976 | 0.31 / 5.8 | 1,047 |
+| 8 | 8 | 469.5 | 7,818 | 0.62 / 4.0 | 1,392 |
+| 8 | 10* | 485.4 | 9,034 | 1.67 / 5.4 | 1,574 |
+| 8 | 16* | 440.5 | 12,475 | 4.54 / 12.7 | 2,391 |
 | 8 | 28* | 225.2 | 22,373 | 2.70 / 12.9 | 4,018 |
-| 4 | 28* | 125.9 | 41,140 | 1.57 / 6.9 | 3,873 |
+| 4 | 28* | 125.8 | 41,140 | 1.57 / 6.9 | 3,873 |
 | 4 | 36* | 101.4 | 45,880 | 2.31 / 9.9 | 4,260 |
 | 4 | 40* | 78.5 | 48,868 | 1.84 / 6.5 | 4,592 |
 
