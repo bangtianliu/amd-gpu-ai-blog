@@ -1,42 +1,21 @@
 # Publish plan for the Muse Spark article
 
-The article's benchmark table and Figure 1 must show only results that
-SemiAnalysis has published for the TokenSpeed recipe. The TokenSpeed values
-now come from the sweep of InferenceX#5211 (run 45482286727), which InferenceX
-shows as an unofficial run until the pull request merges. All six compared
-points are ahead on both axes in that run. The draft carries a "results
-pending publication" note that must never reach production.
+InferenceX#5211 merged on 2026-11-25 and SemiAnalysis published its results the
+same day: eleven TokenSpeed MI355X points, with all six points that have an
+SGLang match ahead on both interactivity and throughput per GPU. The article's
+numbers are those published values, and Figure 1 is the chart downloaded from
+the InferenceX dashboard on that date.
 
-## When InferenceX#5211's results publish (the normal path)
+## Before publication
 
-1. Replace the six TokenSpeed rows in `data/results.json` with the published
-   values (same metric as SGLang: 1000 / p90 full-response ITL; total tokens/s
-   per GPU) and record the snapshot date and link.
-2. Refresh the benchmark figure from the final data. The draft Figure 1 uses
-   `python figures/render.py --figure frontier-hardware`, which reads
-   `data/results.json` and `data/nvidia-agentx.json`.
-3. Recompute the table and recheck every claim against the numbers: the
-   headline line (644 and 48,868), "ahead on both ... at all six", "29–30 %",
-   "3–13 %", "8 %", the Figure 1 caption, and the title. If a 4-GPU point is behind on
-   throughput, say "within X %"; do not say "beats".
-4. Delete the note at the top of the article; add the snapshot date to
-   endnote 1; add the AMD endnotes and disclaimer in legal's format.
-
-## If the results have not published by the publication date
-
-- **Option A: publish with official numbers only.** Keep only the points
-  SemiAnalysis has already published for TokenSpeed on this model and
-  hardware; show the other rows as "submitted, results pending" with no
-  values, and drop them from Figure 1. The headline is rewritten around
-  the published points. Check first which TokenSpeed points are on the public
-  dashboard: results from a pull request's own test sweep (#5191, #5211) are
-  not published results and cannot be credited to SemiAnalysis.
-- **Option B: slip the article by a day** (or until the results publish).
-  Nothing in the article changes.
-
-Recommendation: Option B, unless the date is fixed. Option A weakens the
-headline (the eight-GPU low-concurrency points carry it) and needs a second
-edit when the remaining points publish.
+1. Legal review of Figure 1. It is InferenceX's own chart and shows hardware
+   from several vendors (AMD, NVIDIA, Google), so it is a cross-hardware
+   comparison. Allow a few business days.
+2. Remove the draft note at the top of the article.
+3. If the publication date is later than a new InferenceX update, download the
+   chart again and recheck the numbers against the API
+   (`data/results.json` records the source).
+4. Add the AMD endnotes and disclaimer in legal's format.
 
 ## Third-party data rules (from the publication guidance)
 

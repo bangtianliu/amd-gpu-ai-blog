@@ -1,13 +1,12 @@
 # Advancing Muse Spark Open Agentic Inference on AMD Instinct MI355X GPUs with TokenSpeed
 
-> **Draft: results pending publication.** The TokenSpeed benchmark values are
-> from the sweep of [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)
-> ([run 45482286727](https://inferencex.semianalysis.com/inference?unofficialRun=45482286727)),
-> which InferenceX shows as an unofficial run until the pull request merges.
-> Figure 1's cross-hardware comparison is for legal review before external
-> publication. See `PUBLISH-PLAN.md`.
+> **Draft.** The benchmark results are the ones SemiAnalysis published on
+> InferenceX on November 25, 2026, after
+> [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)
+> merged. Figure 1 compares hardware from several vendors and needs legal
+> review before external publication. See `PUBLISH-PLAN.md`.
 
-*600 output tokens/s per user at concurrency 1 on eight MI355X GPUs and
+*644 output tokens/s per user at concurrency 6 on eight MI355X GPUs and
 48,868 total tokens/s per GPU at concurrency 40 on four MI355X GPUs on the
 InferenceX AgentX workload.¹*
 
@@ -29,34 +28,31 @@ the trade-off by plotting total token throughput against interactivity: output
 tokens per second per user, calculated as the reciprocal of the 90th-percentile
 full-response inter-token latency.
 
-![AgentX interactivity and throughput per GPU for TokenSpeed on MI355X and published B200, B300, GB200 and GB300 results. A separate diamond marks MI355X at concurrency 1.](figures/frontier-hardware.svg)
+![The InferenceX chart for Muse Spark Open: agentic total tokens per dollar of total cost of ownership against P90 interactivity, with one curve per hardware and serving engine, including MI355X with TokenSpeed.](figures/inferencex-muse-spark-open-agentx-2026-11-25.png)
 
-*Figure 1. Total throughput per GPU and interactivity for tested Muse Spark
-Open FP4 serving configurations. The diamond marks TokenSpeed on eight MI355X
-GPUs at concurrency 1. The MI355X curve connects the leading points of the
-#5211 sweep: the seven that no other point of the sweep beats on both axes
-(concurrency 6, 10, 16 and 28 on eight GPUs; 28, 36 and 40 on four). Each
-NVIDIA curve connects the leading published points for its hardware the same
-way, across the available recipes. B200, B300 and GB200
-points use SGLang. GB300 points come from SGLang, Dynamo-SGLang and TensorRT-LLM
-configurations. GPU count, concurrency and other settings can differ between
-points.*
+*Figure 1. Muse Spark Open agentic total tokens per $1 of total cost of
+ownership (TCO) versus P90 interactivity, as charted by InferenceX and updated
+November 25, 2026. The MI355X curve is TokenSpeed. The InferenceX TCO model
+assumes, per chip-hour at large hyperscaler volume, $1.50 for MI355X, $1.73
+for B200, $2.26 for B300, $1.86 for GB200, $2.31 for GB300, $1.22 for H200,
+$3.61 for Vera Rubin and $1.03 for TPU7x. InferenceX marks the Vera Rubin
+NVL72 and TPU7x curves as official previews whose results may change. GPU
+count, concurrency and other settings differ between points.*
 
-*Source: SemiAnalysis InferenceX™, AgentX. The NVIDIA points are from the
-[November 24 benchmark snapshot](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-24&exact=false).
-The MI355X points are from the [unofficial #5211 sweep](https://inferencex.semianalysis.com/inference?unofficialRun=45482286727).
-SemiAnalysis ran the benchmarks. Draft cross-hardware comparison for legal
-review before external publication.¹*
+*Source: [SemiAnalysis InferenceX™](https://inferencex.semianalysis.com/infx/inference?g_model=Muse-Spark-Open),
+AgentX, chart downloaded on November 25, 2026. SemiAnalysis ran and published
+these benchmarks; they are separate from AMD internal measurements.
+Cross-hardware comparison: for legal review before external publication.¹*
 
 **Highlights**
 
 - **A new MI355X frontier.** TokenSpeed is ahead of the published baseline on both
   interactivity and total throughput per GPU at all six matched operating points in
-  the #5211 sweep.¹
+  the published results.¹
 
 - **High interactivity at low concurrency.** On eight MI355X GPUs, TokenSpeed
-  reaches 600 output tokens/s per user at concurrency 1, 644 at concurrency 6,
-  and 485 at concurrency 10.¹
+  reaches 644 output tokens/s per user at concurrency 6 and 485 at concurrency
+  10.¹
 
 - **High throughput with more interactivity.** On four GPUs at concurrency 40,
   TokenSpeed processes 48,868 total tokens/s per GPU at 79 output tokens/s per user,
@@ -446,12 +442,10 @@ published on the snapshot date and may change as either recipe is updated. The t
 between tested recipes at matched GPU count and concurrency. The benchmark's
 throughput runs use synthetic draft acceptance from its reference curve.
 
-Figure 1 uses the leading points for each NVIDIA platform from the
-[November 24 InferenceX AgentX snapshot](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-24&exact=false).
-For each platform, a point is included when no other point is at least as high
-on both axes and higher on one. Source row IDs, recipes and run links are
-recorded in [the figure data](data/nvidia-agentx.json). The MI355X concurrency-1
-measurement is also available in the [#5211 run artifact](https://github.com/SemiAnalysisAI/InferenceX/actions/runs/45482286727/artifacts/14970130385).
+Figure 1 is InferenceX's own chart for this model, downloaded from the
+[dashboard](https://inferencex.semianalysis.com/infx/inference?g_model=Muse-Spark-Open)
+on November 25, 2026 with its default settings. The published rows behind it
+are in the [InferenceX API](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-25&exact=false).
 
 ² TokenSpeed team measurement on AMD Instinct MI355X; setup for each number in the
 [appendix](#how-each-number-in-the-article-was-measured). Kernel and decode-step
@@ -484,11 +478,8 @@ internal measurements.¹*
 | 4 | 36 | **101.4** vs 97.1 (+4.5 %) | **45,880** vs 44,513 (+3.1 %) |
 | 4 | 40 | **78.5** vs 72.5 (+8.3 %) | **48,868** vs 48,418 (+0.9 %) |
 
-At concurrency 1 on eight MI355X GPUs, the TokenSpeed sweep measured
-**600.4 output tokens/s per user** and **3,810 total tokens/s per GPU**.¹
-
-All eleven TokenSpeed points of the #5211 sweep (\* marks the points no other
-point beats on both axes, which Figure 1 connects):
+All eleven published TokenSpeed points (\* marks the seven that no other
+TokenSpeed point beats on both axes):
 
 | GPUs | Concurrency | Interactivity (tokens/s per user) | Throughput (tokens/s per GPU) | Time to first token, p50 / p90 (s) | Requests measured |
 |---:|---:|---:|---:|---:|---:|

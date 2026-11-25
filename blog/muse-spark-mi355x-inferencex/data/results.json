@@ -1,9 +1,9 @@
 {
   "note": "x = 1000 / p90 full-response inter-token latency in ms (tokens/s per user); y = total input + output tokens/s per GPU. InferenceX AgentX, Muse Spark Open MXFP4, MI355X; SGLang rows from the published snapshot of 2026-11-11.",
-  "status": "TokenSpeed values are from the sweep of InferenceX#5211 (run 45482286727): the PR's own run, shown by InferenceX as an unofficial run until the PR merges. Replace them with the published values if they differ.",
+  "status": "Published: InferenceX#5211 merged on 2026-11-25 and the eleven TokenSpeed MI355X points are in the InferenceX API with date 2026-11-25. The values equal the sweep's (run 45482286727), with the four-GPU concurrency-28 point from the run's second attempt.",
   "sources": {
     "sglang": "SemiAnalysis InferenceX, published MI355X SGLang results (snapshot of 2026-11-11)",
-    "tokenspeed": "SemiAnalysis InferenceX sweep run 45482286727 of InferenceX#5211, https://inferencex.semianalysis.com/inference?unofficialRun=45482286727. TP4 concurrency 28 is attempt 2 of that run: attempt 1's measured hour crossed 00:00 UTC, which changes the date in the model's system prompt and invalidates cached contexts."
+    "tokenspeed": "SemiAnalysis InferenceX, published 2026-11-25: https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-25&exact=false (source run 45482286727 of InferenceX#5211)."
   },
   "points": [
     {
@@ -273,5 +273,10 @@
         "attempt": 1
       }
     ]
+  },
+  "figure_1": {
+    "file": "figures/inferencex-muse-spark-open-agentx-2026-11-25.png",
+    "source": "https://inferencex.semianalysis.com/infx/inference?g_model=Muse-Spark-Open",
+    "how": "The dashboard's own 'Download chart' > 'Download PNG' export, default view (interactivity against total tokens per $1 TCO), downloaded 2026-11-25."
   }
 }
