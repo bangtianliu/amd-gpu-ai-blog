@@ -24,9 +24,13 @@ Agentic inference is not a single throughput number. A coding agent returns to a
 long conversation again and again, adds a tool result, and waits for the next
 action. A useful serving system has to process that combined workload efficiently
 without making each user wait through long gaps between tokens. InferenceX captures
-the trade-off by plotting total token throughput against interactivity: output
-tokens per second per user, calculated as the reciprocal of the 90th-percentile
-full-response inter-token latency.
+the trade-off by plotting how much work the hardware delivers against
+interactivity: output tokens per second per user, calculated as the reciprocal of
+the 90th-percentile full-response inter-token latency. Figure 1 is its chart for
+Muse Spark Open. Its vertical axis is total tokens per $1 of total cost of
+ownership (TCO), which is total token throughput divided by InferenceX's
+estimate of what the hardware costs to own and run, and its horizontal axis is
+P90 interactivity.
 
 ![InferenceX chart for Muse Spark Open: agentic total tokens per $1 of external total cost of ownership against P90 interactivity, with curves for MI355X with TokenSpeed, B200, B300, GB200 NVL72, GB300 NVL72, H200 and TPU7x.](figures/inferencex-muse-spark-open-agentx-external-tco-2026-11-25.png)
 
