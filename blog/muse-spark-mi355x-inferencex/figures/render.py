@@ -260,7 +260,7 @@ def frontier(preview_dir):
                 bbox=dict(boxstyle="round,pad=0.38,rounding_size=0.25", facecolor=color, edgecolor="none"))  # fmt: skip
     fig.text(0.03, 0.075, "Source: SemiAnalysis InferenceX, AgentX: SemiAnalysis's own testing, not AMD internal measurements.\n"
              "Labels: interactivity / throughput. Interactivity is 1000 / p90 full-response inter-token latency in ms.\n"
-             "PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=9, color=MUTED, va="top", linespacing=1.35)  # fmt: skip
+             "TokenSpeed: sweep of InferenceX#5211, shown as an unofficial run until the pull request merges.", fontsize=9, color=MUTED, va="top", linespacing=1.35)  # fmt: skip
     save(fig, "frontier", "Throughput per GPU against interactivity for TokenSpeed and "
          "SGLang on MI355X, one curve per engine through six matched points.", preview_dir)  # fmt: skip
 

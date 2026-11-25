@@ -1,10 +1,9 @@
 {
   "note": "x = 1000 / p90 full-response inter-token latency in ms (tokens/s per user); y = total input + output tokens/s per GPU. InferenceX AgentX, Muse Spark Open MXFP4, MI355X; SGLang rows from the published snapshot of 2026-11-11.",
-  "status": "Stand-ins: the best results we know today for the InferenceX#5211 recipe. The article is written as if #5211 has landed; replace the 'tokenspeed' values with the published InferenceX results when it does.",
+  "status": "TokenSpeed values are from the sweep of InferenceX#5211 (run 45482286727): the PR's own run, shown by InferenceX as an unofficial run until the PR merges. Replace them with the published values if they differ.",
   "sources": {
-    "sglang": "SemiAnalysis InferenceX, published MI355X SGLang results",
-    "tokenspeed TP8 C28, TP4 C28 / C36 / C40": "our one-hour runs at the submitted recipe (TP4 C28 is the mean of two)",
-    "tokenspeed TP8 C6, C10": "no local hour at this recipe; values from the last InferenceX pull-request sweep of the same, unchanged recipe"
+    "sglang": "SemiAnalysis InferenceX, published MI355X SGLang results (snapshot of 2026-11-11)",
+    "tokenspeed": "SemiAnalysis InferenceX sweep run 45482286727 of InferenceX#5211, https://inferencex.semianalysis.com/inference?unofficialRun=45482286727. TP4 concurrency 28 is attempt 2 of that run: attempt 1's measured hour crossed 00:00 UTC, which changes the date in the model's system prompt and invalidates cached contexts."
   },
   "points": [
     {
@@ -15,8 +14,8 @@
         5275
       ],
       "tokenspeed": [
-        642.3,
-        5815
+        643.51,
+        5975.5
       ]
     },
     {
@@ -27,8 +26,8 @@
         8774
       ],
       "tokenspeed": [
-        490.7,
-        9132
+        484.55,
+        9034.0
       ]
     },
     {
@@ -39,8 +38,8 @@
         21793
       ],
       "tokenspeed": [
-        228.8,
-        22299
+        225.21,
+        22372.7
       ]
     },
     {
@@ -51,8 +50,8 @@
         40946
       ],
       "tokenspeed": [
-        125.65,
-        40939
+        125.86,
+        41140.0
       ]
     },
     {
@@ -63,8 +62,8 @@
         44513.49
       ],
       "tokenspeed": [
-        99.7,
-        46486
+        101.43,
+        45880.2
       ]
     },
     {
@@ -75,8 +74,8 @@
         48418
       ],
       "tokenspeed": [
-        77.16,
-        48190
+        78.52,
+        48867.9
       ]
     }
   ]
