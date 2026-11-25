@@ -145,7 +145,8 @@ def legend_comm(ax, x, y):
 
 def save(fig, name, description, preview_dir):
     path = ROOT / f"{name}.svg"
-    fig.savefig(path, format="svg", metadata={"Date": None})
+    background = fig.get_facecolor()
+    fig.savefig(path, format="svg", metadata={"Date": None}, facecolor=background)
     # Give the standalone asset an accessible name and description.
     ns = "http://www.w3.org/2000/svg"
     ET.register_namespace("", ns)
@@ -164,13 +165,14 @@ def save(fig, name, description, preview_dir):
     tree.write(path, encoding="utf-8", xml_declaration=True)
     if preview_dir:
         preview_dir.mkdir(parents=True, exist_ok=True)
-        fig.savefig(preview_dir / f"{name}.png", dpi=PREVIEW_DPI[0])
+        fig.savefig(preview_dir / f"{name}.png", dpi=PREVIEW_DPI[0], facecolor=background)
     if WORD[0]:
         word = ROOT / "word"
         word.mkdir(exist_ok=True)
-        fig.savefig(word / f"{name}.svg", format="svg", metadata={"Date": None})
-        fig.savefig(word / f"{name}.png", dpi=WORD_DPI)
-        fig.savefig(word / f"{name}.jpg", dpi=WORD_DPI, pil_kwargs={"quality": 95, "subsampling": 0})
+        fig.savefig(word / f"{name}.svg", format="svg", metadata={"Date": None}, facecolor=background)
+        fig.savefig(word / f"{name}.png", dpi=WORD_DPI, facecolor=background)
+        fig.savefig(word / f"{name}.jpg", dpi=WORD_DPI, facecolor=background,
+                    pil_kwargs={"quality": 95, "subsampling": 0})  # fmt: skip
     plt.close(fig)
 
 
@@ -269,47 +271,54 @@ def frontier(preview_dir):
 def frontier_hardware(preview_dir):
     results = json.loads((DATA / "results.json").read_text())
     nvidia = json.loads((DATA / "nvidia-agentx.json").read_text())
-    fig, ax = plt.subplots(figsize=(WIDTH, 5.8))
-    fig.subplots_adjust(left=0.105, right=0.976, top=0.80, bottom=0.22)
-    fig.text(0.03, 0.947, "Muse Spark Open FP4 on InferenceX AgentX",
-             fontsize=18, weight="bold")  # fmt: skip
-    fig.text(0.03, 0.893, "P90 interactivity and total throughput per GPU across measured serving configurations.",
-             fontsize=10.5, color=MUTED)  # fmt: skip
+    background = "#eceff1"
+    fig, ax = plt.subplots(figsize=(WIDTH, 6.35), facecolor=background)
+    fig.subplots_adjust(left=0.09, right=0.977, top=0.875, bottom=0.205)
+    fig.text(0.035, 0.952, "Muse Spark Open FP4 Agentic Total Throughput per GPU",
+             fontsize=16, weight="bold")  # fmt: skip
+    fig.text(0.035, 0.912, "vs. P90 Interactivity", fontsize=13)
 
     styles = {
-        "b200": ("#006b52", "s", "--"),
-        "b300": ("#4b7c2c", "^", "-"),
-        "gb200": ("#387c76", "v", "-."),
-        "gb300": ("#6b7a16", "P", ":"),
+        "b200": ("#096548", "B200 (SGLang)", 3, (-8, -14), "right"),
+        "b300": ("#457e2b", "B300 (SGLang)", 7, (3, 23), "left"),
+        "gb200": ("#007c3c", "GB200 (SGLang)", 6, (-9, -16), "right"),
+        "gb300": ("#6e881e", "GB300 (multiple recipes)", 5, (5, 12), "left"),
     }
+
+    def draw_series(interactivity, throughput, color):
+        ax.plot(*_smooth(interactivity, throughput), color=color, linewidth=2, zorder=2)
+        ax.plot(interactivity, throughput, color=color, marker="o", linestyle="none",
+                markersize=4.5, zorder=3)  # fmt: skip
+
+    def badge(text, point, color, offset, alignment):
+        ax.annotate(
+            text, point, xytext=offset, textcoords="offset points", ha=alignment,
+            va="center", color="white", fontsize=10, weight="bold", zorder=5,
+            bbox={"boxstyle": "round,pad=0.32,rounding_size=0.25",
+                  "facecolor": color, "edgecolor": "none"},
+            arrowprops={"arrowstyle": "-", "color": color, "linewidth": 1, "shrinkA": 2},
+        )  # fmt: skip
+
     for series in nvidia["lines"]:
         rows = series["points"]
-        color, marker, line = styles[series["hardware"]]
-        ax.plot(
-            [p["interactivity"] for p in rows],
-            [p["throughput_per_gpu"] for p in rows],
-            label=f"NVIDIA {series['label']}",
-            color=color,
-            marker=marker,
-            linestyle=line,
-            markersize=4.5,
-            linewidth=1.7,
-        )
+        color, title, anchor, offset, alignment = styles[series["hardware"]]
+        interactivity = [p["interactivity"] for p in rows]
+        throughput = [p["throughput_per_gpu"] for p in rows]
+        draw_series(interactivity, throughput, color)
+        badge(title, (interactivity[anchor], throughput[anchor]), color, offset, alignment)
 
-    amd_color = "#bc352f"
+    amd_color = "#bd3833"
     points = sorted(p["tokenspeed"] for p in results["points"])
     x, y = zip(*points)
-    ax.plot(
-        x, y, label="AMD MI355X (TokenSpeed)", color=amd_color, marker="o",
-        markersize=6, linewidth=2.5, zorder=3,
-    )
+    draw_series(x, y, amd_color)
+    badge("MI355X (TokenSpeed)", points[-2], amd_color, (13, 22), "left")
     c1, = results["additional_tokenspeed_points"]
     x1, y1 = c1["tokenspeed"]
     # C6 is higher on both axes, so C1 is shown as a separate measurement.
-    ax.scatter([x1], [y1], marker="D", s=32, facecolor=SURFACE, edgecolor=amd_color,
+    ax.scatter([x1], [y1], marker="D", s=32, facecolor=background, edgecolor=amd_color,
                linewidth=1.5, zorder=4)  # fmt: skip
     ax.annotate(
-        f"MI355X C1 · {x1:.0f} tok/s/user",
+        f"C1 · {x1:.0f} tok/s/user",
         (x1, y1),
         xytext=(12, 26),
         textcoords="offset points",
@@ -319,27 +328,33 @@ def frontier_hardware(preview_dir):
         weight="bold",
         arrowprops={"arrowstyle": "-", "color": amd_color},
     )
-    ax.legend(loc="upper right", fontsize=10, frameon=False)
-    ax.set(xlim=(0, 800), ylim=(0, 80000), facecolor=PLOT)
-    ax.set_xlabel("P90 interactivity (output tokens/s per user)")
-    ax.set_ylabel("Total throughput per GPU (tokens/s)")
-    ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:,.0f}"))
-    ax.grid(color=LINE, linewidth=0.7)
+    ax.set(xlim=(0, 800), ylim=(0, 80000), facecolor=background)
+    ax.set_xlabel("P90 Interactivity (output tok/s/user)", labelpad=12, color=INK)
+    ax.set_ylabel("Total Throughput per GPU (tok/s)", labelpad=10, color=INK)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(
+        lambda value, _: f"{value / 1000:g}k" if value else "0"
+    ))
+    ax.tick_params(colors=INK, labelsize=9.5, length=4)
+    ax.grid(color="#d5dce4", linewidth=0.8)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(INK)
 
     fig.text(
-        0.03, 0.103,
-        f"Source: SemiAnalysis InferenceX™, AgentX. NVIDIA snapshot: {nvidia['as_of']}. "
-        "MI355X: unofficial InferenceX #5211 sweep.\n"
-        "Lines connect measured points. NVIDIA lines show the leading points per hardware across tested configurations.\n"
+        0.03, 0.107,
+        "MI355X: unofficial InferenceX #5211 sweep. Curves guide the eye between measured points.\n"
         "Draft for legal review before external use.",
         fontsize=9,
         color=MUTED,
         va="top",
         linespacing=1.5,
     )
+    fig.text(0.971, 0.093, f"NVIDIA snapshot: {nvidia['as_of']}  ·  SemiAnalysis InferenceX™",
+             fontsize=9, color=MUTED, ha="right")  # fmt: skip
+    fig.text(0.5, 0.032, "inferencex.semianalysis.com/infx/inference",
+             fontsize=12, color=INK, weight="bold", ha="center")  # fmt: skip
     save(fig, "frontier-hardware", "Measured AgentX interactivity and total throughput per GPU for "
          "TokenSpeed on MI355X and published B200, B300, GB200 and GB300 results. "
          "The separate MI355X diamond marks concurrency 1.", preview_dir)  # fmt: skip
