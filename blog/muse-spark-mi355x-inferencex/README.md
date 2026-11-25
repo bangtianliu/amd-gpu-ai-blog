@@ -49,8 +49,8 @@ values are in the [appendix](#benchmark-results-in-full).*
   40, TokenSpeed processes 48,190 total tokens/s per GPU at 77 output tokens/s
   per user, 6 % more interactive than the best other published result at that
   concurrency.¹
-- **Optimizations span the stack.** Experts placed so nothing has to travel
-  between GPUs, communication moved inside the kernels that compute, a whole
+- **Optimizations span the stack.** The right mix of tensor and expert
+  parallelism for each goal, communication moved inside the kernels that compute, a whole
   decoder layer run as one kernel launch, and prompt processing scheduled
   around what agents actually do.
 - **Open source.** AMD engineers developed these optimizations and
@@ -92,22 +92,30 @@ which the main model verifies in one pass. A decode step is therefore small
 and frequent: eight rows per request against weights of tens of megabytes. At
 that size, much of the time is not arithmetic.
 
-## Idea 1: place the experts so nothing has to travel
+## Idea 1: choose the right parallelism
 
-A mixture-of-experts model is usually spread over GPUs by giving each GPU a
-subset of whole experts. The experts' inputs and results then have to move
-between GPUs. With a handful of sessions that exchange is pure latency.
+There are two ways to spread a mixture-of-experts layer over GPUs. *Tensor
+parallelism* (TP) splits each weight across GPUs, so every GPU computes a
+slice of the same operation. *Expert parallelism* (EP) gives each GPU a
+subset of whole experts, so a token's work goes to the GPUs that hold its
+experts. We use a different combination for each goal:
 
-On eight GPUs TokenSpeed instead shards *every* expert across all of them:
-each GPU holds one eighth of each expert, nothing is dispatched for the
-experts, and the eight partial results are summed. Against splitting the
-experts eight ways, decode is **3–5 % faster per token** at concurrency 1–8.²
-On four GPUs each GPU keeps 64 whole experts, evaluates the routes that land
-on them, and the GPUs combine their results.
+| | GPUs | Attention | MoE | Each GPU holds |
+|---|---:|---|---|---|
+| Latency | 8 | TP8 | TP8 / EP1 | a one-eighth slice of all 256 experts |
+| Throughput | 4 | TP4 | TP1 / EP4 | 64 whole experts |
 
-![The eight-GPU latency layout shards every expert across all GPUs; the four-GPU throughput layout keeps 64 whole experts on each GPU.](figures/serving-layouts.svg)
+With MoE TP8 / EP1, sharding the experts removes the MoE token dispatch
+between GPUs. It does not remove all communication: the eight partial outputs
+still have to be reduced (summed) across the GPUs. On eight GPUs, against MoE
+TP1 / EP8 on the same eight GPUs, decode time per output token is **3–5 %
+lower** at concurrency 1–8.² That comparison is between two eight-GPU
+placements; it is not a comparison with the four-GPU layout.
 
-*Figure 2. The two serving layouts (schematic).*
+![The eight-GPU latency layout, attention TP8 with MoE TP8 / EP1, shards every expert across all GPUs; the four-GPU throughput layout, attention TP4 with MoE TP1 / EP4, keeps 64 whole experts on each GPU.](figures/serving-layouts.svg)
+
+*Figure 2. The two tested placements (schematic): attention TP8 with MoE
+TP8 / EP1 on eight GPUs, and attention TP4 with MoE TP1 / EP4 on four.*
 
 ## Idea 2: put the communication inside the kernels
 
@@ -323,7 +331,7 @@ measurements (endnote 2).
 
 | Number | Setup | Source |
 |---|---|---|
-| Expert placement: decode 3–5 % faster per token | Eight GPUs, concurrency 1–8, 8k input and 1k output tokens, against splitting the experts eight ways. Time to first token is about 35 % higher. | [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561) |
+| Parallelism: decode time per output token 3–5 % lower | Eight GPUs, MoE TP8 / EP1 against MoE TP1 / EP8 (attention TP8 in both), concurrency 1–8, 8k input and 1k output tokens. Time to first token is about 35 % higher. | [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561) |
 | Pre-expert boundary: 22.5 → 13.1 µs | One layer, eight GPUs, eight decode rows. Router logits agree within a small relative tolerance. | [#3120](https://github.com/lightseekorg/tokenspeed/pull/3120) |
 | Post-expert projection: 15.39 → 7.57 µs | One layer, eight GPUs, one decode row, graph replay. Same output bits, except that a negative zero reaches the norms as zero. | [#2633](https://github.com/lightseekorg/tokenspeed/pull/2633) |
 | Monokernel: 2.485 → 2.081 ms per output token | Eight GPUs, concurrency 1, recorded multi-turn agentic workload, 1,800 s, same build with only the switch different. Decode step 7.82 → 6.43 ms. Accuracy the same (AIME26 28.0 of 30, NIAH 9 of 9). | [#3233](https://github.com/lightseekorg/tokenspeed/pull/3233) |

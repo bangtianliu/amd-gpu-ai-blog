@@ -268,11 +268,11 @@ def frontier(preview_dir):
 def serving_layouts(preview_dir):
     fig, ax = canvas(
         "Two ways to place Muse Spark on MI355X",
-        "Eight GPUs hold a slice of every expert; four GPUs hold whole experts.",
+        "The two tested placements of tensor parallelism (TP) and expert parallelism (EP).",
         height=66,
     )
     # Latency path.
-    label(ax, 3, 47.5, "Latency path: 8 GPUs", size=13, weight="bold")
+    label(ax, 3, 47.5, "Latency: 8 GPUs\nAttention TP8, MoE TP8 / EP1", size=12.5, weight="bold")
     for g in range(8):
         x = 3 + g * 5.55
         region(ax, x, 28, 4.9, 16.5)
@@ -280,12 +280,12 @@ def serving_layouts(preview_dir):
         for e in range(4):
             box(ax, x + 0.6, 29 + e * 2.9, 3.7, 2.1, kind="solid")
     label(ax, 3, 25, "All 256 experts on every GPU, one eighth of\n"
-          "each. Nothing is dispatched between GPUs for\nthe experts; partial outputs are summed.",
+          "each. No MoE token dispatch between GPUs;\nthe partial outputs are reduced (summed).",
           color=MUTED, va="top")  # fmt: skip
     label(ax, 3, 11.5, "Decode: one launch per layer (1-2 requests)\n"
           "Running-request cap: 1-2 (8 at concurrency 28)\nPrefill: 8K chunks", va="top")  # fmt: skip
     # Throughput path.
-    label(ax, 53, 47.5, "Throughput path: 4 GPUs", size=13, weight="bold")
+    label(ax, 53, 47.5, "Throughput: 4 GPUs\nAttention TP4, MoE TP1 / EP4", size=12.5, weight="bold")
     for g in range(4):
         x = 53 + g * 11.1
         region(ax, x, 28, 9.8, 16.5)
