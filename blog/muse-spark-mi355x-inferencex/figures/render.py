@@ -160,6 +160,7 @@ def save(fig, name, description, preview_dir):
     desc.text = description
     root.insert(0, title)
     root.insert(1, desc)
+    ET.indent(tree, space=" ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
     if preview_dir:
         preview_dir.mkdir(parents=True, exist_ok=True)
@@ -263,6 +264,85 @@ def frontier(preview_dir):
              "TokenSpeed: sweep of InferenceX#5211, shown as an unofficial run until the pull request merges.", fontsize=9, color=MUTED, va="top", linespacing=1.35)  # fmt: skip
     save(fig, "frontier", "Throughput per GPU against interactivity for TokenSpeed and "
          "SGLang on MI355X, one curve per engine through six matched points.", preview_dir)  # fmt: skip
+
+
+def frontier_hardware(preview_dir):
+    results = json.loads((DATA / "results.json").read_text())
+    nvidia = json.loads((DATA / "nvidia-agentx.json").read_text())
+    fig, ax = plt.subplots(figsize=(WIDTH, 5.8))
+    fig.subplots_adjust(left=0.105, right=0.976, top=0.80, bottom=0.22)
+    fig.text(0.03, 0.947, "Muse Spark Open FP4 on InferenceX AgentX",
+             fontsize=18, weight="bold")  # fmt: skip
+    fig.text(0.03, 0.893, "P90 interactivity and total throughput per GPU across measured serving configurations.",
+             fontsize=10.5, color=MUTED)  # fmt: skip
+
+    styles = {
+        "b200": ("#006b52", "s", "--"),
+        "b300": ("#4b7c2c", "^", "-"),
+        "gb200": ("#387c76", "v", "-."),
+        "gb300": ("#6b7a16", "P", ":"),
+    }
+    for series in nvidia["lines"]:
+        rows = series["points"]
+        color, marker, line = styles[series["hardware"]]
+        ax.plot(
+            [p["interactivity"] for p in rows],
+            [p["throughput_per_gpu"] for p in rows],
+            label=f"NVIDIA {series['label']}",
+            color=color,
+            marker=marker,
+            linestyle=line,
+            markersize=4.5,
+            linewidth=1.7,
+        )
+
+    amd_color = "#bc352f"
+    points = sorted(p["tokenspeed"] for p in results["points"])
+    x, y = zip(*points)
+    ax.plot(
+        x, y, label="AMD MI355X (TokenSpeed)", color=amd_color, marker="o",
+        markersize=6, linewidth=2.5, zorder=3,
+    )
+    c1, = results["additional_tokenspeed_points"]
+    x1, y1 = c1["tokenspeed"]
+    # C6 is higher on both axes, so C1 is shown as a separate measurement.
+    ax.scatter([x1], [y1], marker="D", s=32, facecolor=SURFACE, edgecolor=amd_color,
+               linewidth=1.5, zorder=4)  # fmt: skip
+    ax.annotate(
+        f"MI355X C1 · {x1:.0f} tok/s/user",
+        (x1, y1),
+        xytext=(12, 26),
+        textcoords="offset points",
+        ha="left",
+        color=amd_color,
+        fontsize=9.5,
+        weight="bold",
+        arrowprops={"arrowstyle": "-", "color": amd_color},
+    )
+    ax.legend(loc="upper right", fontsize=10, frameon=False)
+    ax.set(xlim=(0, 800), ylim=(0, 80000), facecolor=PLOT)
+    ax.set_xlabel("P90 interactivity (output tokens/s per user)")
+    ax.set_ylabel("Total throughput per GPU (tokens/s)")
+    ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:,.0f}"))
+    ax.grid(color=LINE, linewidth=0.7)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+    fig.text(
+        0.03, 0.103,
+        f"Source: SemiAnalysis InferenceX™, AgentX. NVIDIA snapshot: {nvidia['as_of']}. "
+        "MI355X: unofficial InferenceX #5211 sweep.\n"
+        "Lines connect measured points. NVIDIA lines show the leading points per hardware across tested configurations.\n"
+        "Draft for legal review before external use.",
+        fontsize=9,
+        color=MUTED,
+        va="top",
+        linespacing=1.5,
+    )
+    save(fig, "frontier-hardware", "Measured AgentX interactivity and total throughput per GPU for "
+         "TokenSpeed on MI355X and published B200, B300, GB200 and GB300 results. "
+         "The separate MI355X diamond marks concurrency 1.", preview_dir)  # fmt: skip
 
 
 def serving_layouts(preview_dir):
@@ -403,6 +483,15 @@ def interval_rule(preview_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    figures = {
+        "frontier": frontier,
+        "frontier-hardware": frontier_hardware,
+        "serving-layouts": serving_layouts,
+        "fused-boundary": fused_boundary,
+        "monokernel": monokernel,
+        "interval-rule": interval_rule,
+    }
+    parser.add_argument("--figure", action="append", choices=figures, help="render only the named figure")
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
     parser.add_argument("--preview-dpi", type=int, default=110, help="resolution of the PNG previews")
     parser.add_argument("--word", action="store_true",
@@ -410,8 +499,8 @@ def main():
     args = parser.parse_args()
     PREVIEW_DPI[0] = args.preview_dpi
     WORD[0] = args.word
-    for figure in (frontier, serving_layouts, fused_boundary, monokernel, interval_rule):
-        figure(args.preview_dir)
+    for name in args.figure or figures:
+        figures[name](args.preview_dir)
 
 
 if __name__ == "__main__":

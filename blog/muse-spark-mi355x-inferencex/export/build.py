@@ -182,13 +182,27 @@ def finish_docx(path):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        subprocess.run(
-            [sys.executable, str(ARTICLE / "figures" / "render.py"), "--preview-dir", str(tmp),
-             "--preview-dpi", str(FIGURE_DPI)],
-            check=True,
-        )  # fmt: skip
         text = (ARTICLE / "README.md").read_text()
-        text = re.sub(r"\(figures/([\w-]+)\.svg\)", lambda m: f"({tmp / (m.group(1) + '.png')})", text)
+        svg_figure = r"\(figures/([\w-]+)\.svg\)"
+        figures = list(dict.fromkeys(re.findall(svg_figure, text)))
+        if figures:
+            command = [
+                sys.executable,
+                str(ARTICLE / "figures" / "render.py"),
+                "--preview-dir",
+                str(tmp),
+                "--preview-dpi",
+                str(FIGURE_DPI),
+            ]
+            for figure in figures:
+                command.extend(("--figure", figure))
+            subprocess.run(command, check=True)
+            text = re.sub(svg_figure, lambda match: f"({tmp / (match[1] + '.png')})", text)
+        text = re.sub(
+            r"\((figures/[\w/-]+\.png)\)",
+            lambda match: f"({ARTICLE / match[1]})",
+            text,
+        )
         # A collapsible block has no meaning on paper: keep its content.
         text = re.sub(r"\s*<details>\s*<summary>.*?</summary>", "", text, flags=re.S).replace("</details>", "")
         # Repository-relative links point at files the reader does not have.

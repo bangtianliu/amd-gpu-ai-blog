@@ -78,5 +78,16 @@
         48867.9
       ]
     }
+  ],
+  "additional_tokenspeed_points": [
+    {
+      "layout": "TP8",
+      "concurrency": 1,
+      "tokenspeed": [
+        600.39823,
+        3809.62985
+      ],
+      "source": "https://github.com/SemiAnalysisAI/InferenceX/actions/runs/45482286727/artifacts/14970130385"
+    }
   ]
 }
