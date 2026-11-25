@@ -1,7 +1,10 @@
-"""Render the article's SVG figures; optionally save PNG review previews.
+"""Render the article's SVG figures; optionally save PNG review previews and
+copies for Word.
 
-Requires matplotlib. All computation is on the CPU. Run from any directory:
+Requires matplotlib (and Pillow for the JPEG copies). All computation is on
+the CPU. Run from any directory:
     python path/to/figures/render.py --preview-dir previews
+    python path/to/figures/render.py --word      # also writes figures/word/
 """
 
 import argparse
@@ -18,33 +21,56 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 ROOT = Path(__file__).resolve().parent
 # Resolution of the optional PNG copies; --preview-dpi overrides it.
 PREVIEW_DPI = [110]
+# --word also writes figures/word/<name>.svg, .png and .jpg for inserting
+# into Word: the SVG is sharp at any size, and the PNG (lossless) and JPEG are
+# 300-dpi fallbacks.
+WORD = [False]
+WORD_DPI = 300
+# Figures are drawn this wide, in inches. An article places them about 6.5
+# inches wide, so a 10.5-point label prints at about 7 points.
+WIDTH = 9.5
 DATA = ROOT.parent / "data"
 
 # Text and chrome.
-INK = "#0b0b0b"
-MUTED = "#52514e"
-LINE = "#d8d6cf"
-SURFACE = "#fcfcfb"
-# Series: TokenSpeed is slot 1 (blue), SGLang slot 2 (orange), everywhere.
+INK = "#1f2328"
+MUTED = "#57606a"
+LINE = "#d0d7de"
+SURFACE = "#ffffff"
+# Series: TokenSpeed is blue and SGLang orange, everywhere.
 BLUE = "#2a78d6"
 ORANGE = "#eb6834"
-# Fills for schematic boxes.
-PALE_BLUE = "#e3eefb"
-PALE_ORANGE = "#fdeadf"
-PALE_GREEN = "#dff3ea"
-GREEN = "#1baf7a"
-GRAY = "#f0efec"
+# Diagram strokes: compute stages, communication between GPUs, and things
+# outside the subject of the figure.
+STAGE = "#0b62e0"
+COMM = "#d9541e"
+OUTSIDE = "#4b5563"
+# The shaded region that groups what one launch holds.
+REGION = "#eef2f6"
+PLOT = "#f3f4f6"
+
+# Roboto when the font package is installed (the export environment has it);
+# text is always drawn as outlines, so the SVGs look the same on every
+# machine and in Word.
+try:
+    import font_roboto
+    from matplotlib import font_manager
+
+    for _font in (Path(font_roboto.__file__).parent / "files").glob("Roboto-*.ttf"):
+        font_manager.fontManager.addfont(str(_font))
+    FAMILY = "Roboto"
+except ImportError:
+    FAMILY = "DejaVu Sans"
 
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",
-        "font.size": 12,
+        "font.family": FAMILY,
+        "font.size": 11,
         "text.color": INK,
         "axes.labelcolor": MUTED,
         "axes.edgecolor": LINE,
         "xtick.color": MUTED,
         "ytick.color": MUTED,
-        "svg.fonttype": "none",
+        "svg.fonttype": "path",
         "svg.hashsalt": "muse-spark-mi355x-article",
         "figure.facecolor": SURFACE,
         "savefig.facecolor": SURFACE,
@@ -54,46 +80,73 @@ plt.rcParams.update(
 
 
 def canvas(title, subtitle, height=58):
-    fig, ax = plt.subplots(figsize=(14, height * 0.14))
-    fig.subplots_adjust(left=0.015, right=0.985, top=0.99, bottom=0.01)
+    """Axes of 100 x ``height`` units on a WIDTH-inch figure, with a title,
+    one or two subtitle lines and a rule under them."""
+    fig, ax = plt.subplots(figsize=(WIDTH, height * WIDTH / 100))
+    fig.subplots_adjust(left=0.0, right=1.0, top=1.0, bottom=0.0)
     ax.set(xlim=(0, 100), ylim=(0, height))
     ax.axis("off")
-    label(ax, 3, height - 3.5, title, size=21, weight="bold")
-    label(ax, 3, height - 7.5, subtitle, size=12, color=MUTED)
+    label(ax, 3, height - 4, title, size=18, weight="bold")
+    label(ax, 3, height - 8.3, subtitle, size=11, color=MUTED, va="top")
+    lines = subtitle.count("\n") + 1
+    ax.plot([3, 97], [height - 10.3 - 2.6 * lines] * 2, color=LINE, linewidth=1.2)
     return fig, ax
 
 
-def label(ax, x, y, text, size=12, color=INK, weight="normal", ha="left", **kw):
+def label(ax, x, y, text, size=11, color=INK, weight="normal", ha="left", va="center", **kw):
     return ax.text(
-        x, y, text, fontsize=size, color=color, weight=weight, ha=ha, va="center",
-        linespacing=1.4, **kw
+        x, y, text, fontsize=size, color=color, weight=weight, ha=ha, va=va,
+        linespacing=1.35, **kw
     )  # fmt: skip
 
 
-def box(ax, x, y, w, h, text="", fill=PALE_BLUE, edge=LINE, size=11, weight="normal"):
+def region(ax, x, y, w, h, text=""):
+    """The shaded area that groups the stages of one launch."""
     ax.add_patch(
         FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0.15,rounding_size=0.6",
-            facecolor=fill, edgecolor=edge, linewidth=1,
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.8", facecolor=REGION,
+            edgecolor="none",
         )  # fmt: skip
     )
     if text:
-        label(ax, x + w / 2, y + h / 2, text, size=size, ha="center", weight=weight)
+        label(ax, x + 1.6, y + h - 2.6, text, size=11.5, color=STAGE, weight="bold")
 
 
-def arrow(ax, x1, y1, x2, y2, color=MUTED):
+def box(ax, x, y, w, h, text="", kind="stage", size=11):
+    """A stage: white with a blue outline; ``comm`` marks communication
+    between GPUs, ``outside`` what the figure is not about, ``solid`` a filled
+    block."""
+    edge = {"stage": STAGE, "comm": COMM, "outside": OUTSIDE, "solid": BLUE}[kind]
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.7",
+            facecolor=BLUE if kind == "solid" else "white", edgecolor=edge, linewidth=2,
+        )  # fmt: skip
+    )
+    if text:
+        label(ax, x + w / 2, y + h / 2, text, size=size, ha="center",
+              color="white" if kind == "solid" else INK)  # fmt: skip
+
+
+def arrow(ax, x1, y1, x2, y2, color=STAGE):
     ax.add_patch(
         FancyArrowPatch(
             (x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=13, color=color,
-            linewidth=1.4,
+            linewidth=1.8, shrinkA=0, shrinkB=0,
         )  # fmt: skip
     )
+
+
+def legend_comm(ax, x, y):
+    """The key for the orange outline."""
+    box(ax, x, y - 1.1, 3.2, 2.2, kind="comm")
+    label(ax, x + 4.3, y, "communication between GPUs", size=10.5, color=MUTED)
 
 
 def save(fig, name, description, preview_dir):
     path = ROOT / f"{name}.svg"
     fig.savefig(path, format="svg", metadata={"Date": None})
-    # Keep searchable SVG text and give the standalone asset an accessible name.
+    # Give the standalone asset an accessible name and description.
     ns = "http://www.w3.org/2000/svg"
     ET.register_namespace("", ns)
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
@@ -111,6 +164,12 @@ def save(fig, name, description, preview_dir):
     if preview_dir:
         preview_dir.mkdir(parents=True, exist_ok=True)
         fig.savefig(preview_dir / f"{name}.png", dpi=PREVIEW_DPI[0])
+    if WORD[0]:
+        word = ROOT / "word"
+        word.mkdir(exist_ok=True)
+        fig.savefig(word / f"{name}.svg", format="svg", metadata={"Date": None})
+        fig.savefig(word / f"{name}.png", dpi=WORD_DPI)
+        fig.savefig(word / f"{name}.jpg", dpi=WORD_DPI, pil_kwargs={"quality": 95, "subsampling": 0})
     plt.close(fig)
 
 
@@ -137,58 +196,71 @@ def _smooth(xs, ys, samples=200):
 
 def frontier(preview_dir):
     points = json.loads((DATA / "results.json").read_text())["points"]
-    fig, ax = plt.subplots(figsize=(14, 8))
-    fig.subplots_adjust(left=0.08, right=0.975, top=0.84, bottom=0.13)
-    fig.text(0.03, 0.945, "Muse Spark Open (MXFP4) on AMD Instinct MI355X: AgentX", fontsize=21, weight="bold")
-    fig.text(0.03, 0.9, "Throughput per GPU against per-user speed at matched GPU count and concurrency. "
-             "Up and to the right is better.", fontsize=12, color=MUTED)  # fmt: skip
+    fig, ax = plt.subplots(figsize=(WIDTH, 6.6))
+    fig.subplots_adjust(left=0.095, right=0.975, top=0.83, bottom=0.17)
+    fig.text(0.03, 0.945, "Muse Spark Open (MXFP4) on AMD Instinct MI355X: AgentX", fontsize=18, weight="bold")
+    fig.text(0.03, 0.9, "Total token throughput per GPU vs. P90 interactivity, at matched GPU count and concurrency.\n"
+             "Up and to the right is better.", fontsize=11, color=MUTED, va="top", linespacing=1.35)  # fmt: skip
+    ax.set_facecolor(PLOT)
     # The four-GPU points sit close together against the axis, so the main
     # axes label only the eight-GPU points and an inset magnifies the rest.
-    inset = fig.add_axes([0.46, 0.50, 0.36, 0.30])
+    inset = fig.add_axes([0.52, 0.52, 0.44, 0.29])
     series = (("sglang", ORANGE, "SGLang", "s"), ("tokenspeed", BLUE, "TokenSpeed", "o"))
     for key, color, name, marker in series:
         rows = sorted(points, key=lambda p: p[key][0])
         xs = [p[key][0] for p in rows]
         ys = [p[key][1] for p in rows]
         curve = _smooth(xs, ys)
-        for axes, size in ((ax, 10), (inset, 9)):
-            axes.plot(*curve, color=color, linewidth=3, zorder=2)
+        for axes, size in ((ax, 9), (inset, 8)):
+            axes.plot(*curve, color=color, linewidth=2.6, zorder=2)
             axes.plot(xs, ys, linestyle="none", marker=marker, markersize=size, color=color,
-                      markeredgecolor=SURFACE, markeredgewidth=2, label=name, zorder=3)  # fmt: skip
+                      markeredgecolor=SURFACE, markeredgewidth=1.8, label=name, zorder=3)  # fmt: skip
         ours = key == "tokenspeed"
         for p in rows:
             x, y = p[key]
-            text = f"concurrency {p['concurrency']}   {x:.0f} / {y / 1000:.1f}k"
+            text = f"concurrency {p['concurrency']}\n{x:.0f} / {y / 1000:.1f}k"
             axes = ax if p["layout"] == "TP8" else inset
-            # The right-most point's label goes above it to stay inside the axes.
-            last = ours and x == max(xs)
-            axes.annotate(text, (x, y), xytext=(0, 18) if last else (12, 10) if ours else (-12, -14),
-                          textcoords="offset points", fontsize=11 if axes is ax else 10,
-                          color=INK if ours else MUTED,
-                          ha="center" if last else "left" if ours else "right", va="center")  # fmt: skip
-    inset.set_xlim(-10, 230)
-    inset.set_ylim(39000, 50500)
-    inset.set_title("4 GPUs (magnified)", fontsize=11, loc="left", color=INK, pad=6)
+            # In the inset the upper two TokenSpeed labels would stack on each other.
+            offset = (10, 14) if ours else (-10, -16)
+            if ours and axes is inset:
+                offset = {40: (2, 22), 36: (12, 2)}.get(p["concurrency"], (12, 10))
+            axes.annotate(text, (x, y), xytext=offset, textcoords="offset points",
+                          fontsize=10.5 if axes is ax else 9.5, color=INK if ours else MUTED,
+                          ha="left" if ours else "right", va="center", linespacing=1.25)  # fmt: skip
+    # Room on both sides for the labels; only real interactivity values get ticks.
+    inset.set_xlim(10, 200)
+    inset.set_xticks([50, 100, 150])
+    inset.set_ylim(38500, 53500)
+    inset.set_yticks([40000, 44000, 48000, 52000])
+    inset.set_title("4 GPUs (magnified)", fontsize=10.5, loc="left", color=INK, pad=5)
     inset.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
     inset.tick_params(labelsize=9, length=0)
-    inset.grid(color=LINE, linewidth=0.6)
+    inset.set_facecolor("white")
+    inset.grid(color="#e5e7eb", linewidth=0.8)
     inset.set_axisbelow(True)
     for side in ("top", "right", "left", "bottom"):
         inset.spines[side].set_color(LINE)
-    label(ax, 150, 46500, "4 GPUs", size=12, color=MUTED)
-    label(ax, 560, 14000, "8 GPUs", size=12, color=MUTED)
-    ax.set_xlabel("Interactivity (tokens/s per user) = 1000 / p90 full-response inter-token latency in ms", fontsize=12)
-    ax.set_ylabel("Total token throughput per GPU (tokens/s)", fontsize=12)
+    label(ax, 150, 46500, "4 GPUs", size=11, color=MUTED)
+    label(ax, 250, 28500, "8 GPUs", size=11, color=MUTED)
+    ax.set_xlabel("Interactivity (output tokens/s per user)", fontsize=11)
+    ax.set_ylabel("Total token throughput per GPU (tokens/s)", fontsize=11)
     ax.set_xlim(0, 760)
     ax.set_ylim(0, 54000)
+    ax.tick_params(labelsize=10)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
-    ax.grid(color=LINE, linewidth=0.6)
+    ax.grid(color="#dfe3e8", linewidth=0.9)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.legend(frameon=False, loc="upper right", fontsize=13)
-    fig.text(0.03, 0.02, "Source: SemiAnalysis InferenceX, AgentX: SemiAnalysis's own testing, not AMD internal measurements. "
-             "Labels: interactivity / throughput. PROVISIONAL: TokenSpeed values are stand-ins.", fontsize=10, color=MUTED)  # fmt: skip
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(INK)
+    # Each curve is named by a badge on it, as on the InferenceX dashboard.
+    for text, color, xy in (("MI355X (TokenSpeed)", BLUE, (400, 15300)), ("MI355X (SGLang)", ORANGE, (118, 6500))):
+        ax.text(*xy, text, fontsize=11, weight="bold", color="white", va="center",
+                bbox=dict(boxstyle="round,pad=0.38,rounding_size=0.25", facecolor=color, edgecolor="none"))  # fmt: skip
+    fig.text(0.03, 0.075, "Source: SemiAnalysis InferenceX, AgentX: SemiAnalysis's own testing, not AMD internal measurements.\n"
+             "Labels: interactivity / throughput. Interactivity is 1000 / p90 full-response inter-token latency in ms.\n"
+             "TokenSpeed: sweep of InferenceX#5211, shown as an unofficial run until the pull request merges.", fontsize=9, color=MUTED, va="top", linespacing=1.35)  # fmt: skip
     save(fig, "frontier", "Throughput per GPU against interactivity for TokenSpeed and "
          "SGLang on MI355X, one curve per engine through six matched points.", preview_dir)  # fmt: skip
 
@@ -196,34 +268,35 @@ def frontier(preview_dir):
 def serving_layouts(preview_dir):
     fig, ax = canvas(
         "Two ways to place Muse Spark on MI355X",
-        "The latency path keeps every expert on every GPU; the throughput path keeps whole experts on each GPU.",
-        height=50,
+        "The two tested placements of tensor parallelism (TP) and expert parallelism (EP).",
+        height=66,
     )
     # Latency path.
-    label(ax, 3, 37.5, "Latency path: 8 GPUs, TP8 / EP1", size=14, weight="bold")
+    label(ax, 3, 47.5, "Latency: 8 GPUs\nAttention TP8, MoE TP8 / EP1", size=12.5, weight="bold")
     for g in range(8):
         x = 3 + g * 5.55
-        box(ax, x, 22, 4.9, 12, fill=PALE_BLUE)
-        label(ax, x + 2.45, 32, f"GPU {g}", size=10, ha="center", color=MUTED)
+        region(ax, x, 28, 4.9, 16.5)
+        label(ax, x + 2.45, 42.3, f"GPU {g}", size=9.5, ha="center", color=MUTED)
         for e in range(4):
-            box(ax, x + 0.5, 23 + e * 1.9, 3.9, 1.4, fill=BLUE, edge=BLUE)
-    label(ax, 3, 18.5, "All 256 experts on every GPU, one eighth of each (512 of 4,096 columns).\n"
-          "No expert dispatch between GPUs; partial outputs are summed.", size=11, color=MUTED)  # fmt: skip
-    label(ax, 3, 12, "Decode: one launch per layer for 1-2 requests (layers 1-60)\nRunning-request cap: 1-2 (8 at concurrency 28)\n"
-          "Prefill: 8K chunks", size=11)  # fmt: skip
+            box(ax, x + 0.6, 29 + e * 2.9, 3.7, 2.1, kind="solid")
+    label(ax, 3, 25, "All 256 experts on every GPU, one eighth of\n"
+          "each. No MoE token dispatch between GPUs;\nthe partial outputs are reduced (summed).",
+          color=MUTED, va="top")  # fmt: skip
+    label(ax, 3, 11.5, "Decode: one launch per layer (1-2 requests)\n"
+          "Running-request cap: 1-2 (8 at concurrency 28)\nPrefill: 8K chunks", va="top")  # fmt: skip
     # Throughput path.
-    label(ax, 53, 37.5, "Throughput path: 4 GPUs, TP4 / EP4", size=14, weight="bold")
+    label(ax, 53, 47.5, "Throughput: 4 GPUs\nAttention TP4, MoE TP1 / EP4", size=12.5, weight="bold")
     for g in range(4):
         x = 53 + g * 11.1
-        box(ax, x, 22, 9.8, 12, fill=GRAY)
-        label(ax, x + 4.9, 32, f"GPU {g}", size=10, ha="center", color=MUTED)
-        box(ax, x + 1, 23.2, 7.8, 6.6, fill=BLUE, edge=BLUE)
-        label(ax, x + 4.9, 26.5, f"experts\n{g * 64}-{g * 64 + 63}", size=10, ha="center", color="white")
-    label(ax, 53, 18.5, "64 whole experts per GPU; attention is tensor-parallel.\n"
-          "Each GPU runs the routes of its own experts; contributions are combined.", size=11, color=MUTED)  # fmt: skip
-    label(ax, 53, 12, "Decode: regular kernels, FP8 QKV at 33-128 rows\nRunning-request cap: 13-80\n"
-          "Prefill: 24K chunks, owned rows, host KV store", size=11)  # fmt: skip
-    ax.plot([50, 50], [6, 39], color=LINE, linewidth=1)
+        region(ax, x, 28, 9.8, 16.5)
+        label(ax, x + 4.9, 42.3, f"GPU {g}", size=9.5, ha="center", color=MUTED)
+        box(ax, x + 1, 29, 7.8, 10.8, f"experts\n{g * 64}-{g * 64 + 63}", kind="solid", size=10.5)
+    label(ax, 53, 25, "64 whole experts per GPU. Each GPU runs the\n"
+          "routes of its own experts, and the GPUs\ncombine their contributions.",
+          color=MUTED, va="top")  # fmt: skip
+    label(ax, 53, 11.5, "Decode: regular kernels, FP8 QKV at 33-128 rows\n"
+          "Running-request cap: 13-80\nPrefill: 24K chunks, host KV store", va="top")  # fmt: skip
+    ax.plot([50, 50], [2, 49.5], color=LINE, linewidth=1.2)
     save(fig, "serving-layouts", "Schematic of the eight-GPU latency layout with every "
          "expert sharded across GPUs and the four-GPU throughput layout with 64 whole "
          "experts per GPU.", preview_dir)  # fmt: skip
@@ -232,33 +305,33 @@ def serving_layouts(preview_dir):
 def fused_boundary(preview_dir):
     fig, ax = canvas(
         "Fusing communication into the kernels around it",
-        "The pre-expert boundary of one layer on eight GPUs, 8-16 decode rows (schematic). "
+        "The pre-expert boundary of one layer on eight GPUs at 8-16 decode rows (schematic).\n"
         "Measured at 8 rows: 22.5 to 13.1 microseconds per layer.",
-        height=50,
+        height=70,
     )
-    label(ax, 3, 37.5, "Before: four launches, two independent chains", size=13, weight="bold")
-    box(ax, 3, 30, 16, 5, "router GEMM", fill=PALE_BLUE)
-    arrow(ax, 19.4, 32.5, 23.6, 32.5)
-    box(ax, 24, 30, 16, 5, "top-k", fill=PALE_BLUE)
-    box(ax, 3, 23, 16, 5, "pre-expert GEMM", fill=PALE_BLUE)
-    arrow(ax, 19.4, 25.5, 23.6, 25.5)
-    box(ax, 24, 23, 44, 5, "all-gather + RMSNorm + MXFP4 quantize", fill=PALE_ORANGE)
-    label(ax, 3, 18, "After: two launches", size=13, weight="bold")
-    box(ax, 3, 3, 20, 13, fill=PALE_BLUE)
-    label(ax, 13, 14.4, "launch 1", size=10, ha="center", color=MUTED)
-    box(ax, 4.2, 9, 17.6, 4, "router split-K GEMM", fill="white")
-    box(ax, 4.2, 4, 17.6, 4, "pre-expert GEMM", fill="white")
-    box(ax, 28, 3, 69, 13, fill=PALE_GREEN)
-    label(ax, 62.5, 14.4, "launch 2: one program per row for each chain", size=10, ha="center", color=MUTED)
-    arrow(ax, 22.2, 11, 29, 11)
-    box(ax, 29.4, 9, 14, 4, "top-k", fill="white")
-    arrow(ax, 22.2, 6, 29, 6)
-    stages = ("push shard\nto peers", "poll\nmailbox", "RMSNorm", "MXFP4\nquantize")
-    for i, name in enumerate(stages):
-        box(ax, 29.4 + i * 16.7, 4, 14, 4, name, fill=PALE_ORANGE if i < 2 else "white", size=10)
+    label(ax, 3, 49.5, "Before: four launches, two independent chains", size=13, weight="bold")
+    box(ax, 3, 40, 19, 6, "router GEMM")
+    arrow(ax, 22.6, 43, 26.4, 43)
+    box(ax, 27, 40, 19, 6, "top-k")
+    box(ax, 3, 31.5, 19, 6, "pre-expert GEMM")
+    arrow(ax, 22.6, 34.5, 26.4, 34.5)
+    box(ax, 27, 31.5, 50, 6, "all-gather + RMSNorm + MXFP4 quantize", kind="comm")
+    label(ax, 3, 26, "After: two launches", size=13, weight="bold")
+    region(ax, 3, 5.5, 23, 18, "launch 1")
+    box(ax, 4.6, 13.6, 19.8, 5.4, "router GEMM")
+    box(ax, 4.6, 7, 19.8, 5.4, "pre-expert GEMM")
+    region(ax, 29.5, 5.5, 67.5, 18, "launch 2: one program per row for each chain")
+    arrow(ax, 24.8, 16.3, 30.8, 16.3)
+    box(ax, 31.2, 13.6, 14.6, 5.4, "top-k")
+    arrow(ax, 24.8, 9.7, 30.8, 9.7)
+    stages = (("push to\npeers", "comm"), ("poll\nmailbox", "comm"), ("RMSNorm", "stage"),
+              ("MXFP4\nquantize", "stage"))  # fmt: skip
+    for i, (name, kind) in enumerate(stages):
+        x = 31.2 + i * 16.4
+        box(ax, x, 7, 14.6, 5.4, name, kind=kind)
         if i:
-            arrow(ax, 29.4 + i * 16.7 - 2.5, 6, 29.4 + i * 16.7 - 0.2, 6)
-    label(ax, 97, 1.2, "orange: communication between GPUs", size=10, color=MUTED, ha="right")
+            arrow(ax, x - 1.5, 9.7, x - 0.3, 9.7)
+    legend_comm(ax, 63, 2.6)
     save(fig, "fused-boundary", "Four launches in two independent chains, routing and "
          "the pre-expert activations, become two launches that each hold a stage of "
          "both chains.", preview_dir)  # fmt: skip
@@ -267,29 +340,32 @@ def fused_boundary(preview_dir):
 def monokernel(preview_dir):
     fig, ax = canvas(
         "One decoder layer's decode step: about twenty launches, or one",
-        "Illustrative. A decode monokernel keeps every stage of an eligible layer in one persistent launch; stages hand off through mailboxes.",
-        height=50,
+        "Illustrative. A decode monokernel keeps every stage of an eligible layer in one\n"
+        "persistent launch; stages hand off through mailboxes.",
+        height=76,
     )
-    label(ax, 3, 37.5, "Regular path", size=13, weight="bold")
-    names = ("norm", "QKV", "RoPE\n+KV", "attn", "gate", "o_proj", "reduce", "norm", "router",
-             "pre-\nexpert", "gather", "quant", "top-k", "experts", "sum", "reduce", "post-\nexpert", "norm")  # fmt: skip
-    w = 4.75
+    label(ax, 3, 55.5, "Regular path: an illustrative launch sequence", size=13, weight="bold")
+    names = ("norm", "QKV", "RoPE\n+ KV", "attention", "gate", "output", "reduce", "norm", "router",
+             "pre-\nexpert", "gather", "quantize", "top-k", "experts", "sum", "reduce", "post-\nexpert", "norm")  # fmt: skip
+    w = 9.5
     for i, name in enumerate(names):
-        x = 3 + i * (w + 0.5)
-        box(ax, x, 28, w, 6, name, fill=PALE_ORANGE if name in ("reduce", "gather") else PALE_BLUE, size=9)
-    label(ax, 3, 24.5, "An illustrative launch sequence: values cross every boundary through memory, and the next launch waits for the last.", size=11, color=MUTED)
-    label(ax, 3, 19, "Monokernel", size=13, weight="bold")
-    box(ax, 3, 4, 94, 12, fill=PALE_GREEN)
-    stages = ("norm", "QKV + gate", "attention", "output", "reduce", "router", "experts", "reduce", "boundary")
+        x = 3 + (i % 9) * (w + 0.94)
+        y = 46 - (i // 9) * 8.2
+        box(ax, x, y, w, 6.2, name, kind="comm" if name in ("reduce", "gather") else "stage", size=10.5)
+    label(ax, 3, 34, "Values cross every boundary through memory, and the next launch waits for the last.",
+          color=MUTED)  # fmt: skip
+    label(ax, 3, 28, "Monokernel", size=13, weight="bold")
+    region(ax, 3, 6, 94, 19.5, "One persistent launch per layer")
+    stages = ("norm", "QKV +\ngate", "attention", "output", "reduce", "router", "experts", "reduce", "boundary")
     sw = 8.9
     for i, name in enumerate(stages):
-        x = 4.2 + i * (sw + 1.35)
-        box(ax, x, 6.2, sw, 5, name, fill=PALE_ORANGE if name == "reduce" else "white", size=10)
+        x = 4.6 + i * (sw + 1.36)
+        box(ax, x, 12.6, sw, 6.2, name, kind="comm" if name == "reduce" else "stage", size=10.5)
         if i:
-            arrow(ax, x - 1.35, 8.7, x - 0.1, 8.7, color=GREEN)
-    label(ax, 50, 13.6, "one persistent launch: stages run as tasks on fixed work-groups, and each polls a mailbox "
-          "tagged with the step and layer for its inputs", size=10, ha="center", color=MUTED)  # fmt: skip
-    label(ax, 97, 1.5, "orange: communication between GPUs", size=10, color=MUTED, ha="right")
+            arrow(ax, x - 1.36, 15.7, x - 0.2, 15.7)
+    label(ax, 50, 9.2, "Stages run as tasks on fixed groups of threads; each polls a mailbox "
+          "tagged with the step and layer.", ha="center", color=STAGE, size=10.5)  # fmt: skip
+    legend_comm(ax, 63, 2.8)
     save(fig, "monokernel", "The regular decode path runs a layer as about twenty "
          "kernel launches; the monokernel runs the same stages in one launch.", preview_dir)  # fmt: skip
 
@@ -297,26 +373,30 @@ def monokernel(preview_dir):
 def interval_rule(preview_dir):
     fig, ax = canvas(
         "When should the scheduler stop decoding and prefill?",
-        "Schematic. Interval 256, at most one prefill round in a row, threshold 5. Three requests are decoding when prompts A, B and C arrive.",
-        height=40,
+        "Schematic. Interval 256, at most one prefill round in a row, threshold 5.\n"
+        "Three requests are decoding when prompts A, B and C arrive.",
+        height=62,
     )
 
     def lane(y, title, segments):
-        label(ax, 3, y + 6.3, title, size=13, weight="bold")
+        label(ax, 3, y + 8.3, title, size=13, weight="bold")
         x = 3
         for kind, text, width in segments:
-            fill = {"P": PALE_ORANGE, "D": PALE_BLUE, "d": PALE_BLUE}[kind]
-            box(ax, x, y, width, 4, text, fill=fill, size=10)
-            x += width + 0.6
+            box(ax, x, y, width, 5.6, text, kind={"P": "comm", "D": "stage"}[kind], size=10.5)
+            x += width + 0.9
 
-    lane(20, "Without the threshold: 256 decode rounds between prefills",
-         (("P", "prefill A", 9), ("D", "256 decode rounds", 26), ("P", "prefill B", 9),
-          ("D", "256 decode rounds", 26), ("P", "prefill C", 9), ("D", "...", 8)))  # fmt: skip
-    lane(7, "With the threshold: below 5 decoding requests, prompts prefill at once",
-         (("P", "prefill A", 9), ("d", "1 decode\nround", 7), ("P", "prefill B", 9),
-          ("D", "256 decode rounds (5 requests now decode)", 37), ("P", "prefill C", 9), ("D", "...", 8)))  # fmt: skip
-    label(ax, 3, 2.5, "Our one-hour comparison at concurrency 28 on 8 GPUs (cap and threshold together): 206.2 to 228.8 tokens/s per user; "
-          "longest decode stall 25.2 s to 1.9 s.", size=11, color=MUTED)  # fmt: skip
+    lane(31, "Without the threshold: 256 decode rounds between prefills",
+         (("P", "prefill A", 11), ("D", "256 decode rounds", 25.5), ("P", "prefill B", 11),
+          ("D", "256 decode rounds", 25.5), ("P", "prefill C", 11), ("D", "...", 5)))  # fmt: skip
+    lane(15.5, "With the threshold: below 5 decoding requests, prompts prefill at once",
+         (("P", "prefill A", 11), ("D", "1 decode\nround", 10.5), ("P", "prefill B", 11),
+          ("D", "256 decode rounds\n(5 requests now decode)", 30), ("P", "prefill C", 11), ("D", "...", 5)))  # fmt: skip
+    box(ax, 3, 9.2, 3.2, 2.2, kind="comm")
+    label(ax, 7.3, 10.3, "prefill round", size=10.5, color=MUTED)
+    box(ax, 22, 9.2, 3.2, 2.2, kind="stage")
+    label(ax, 26.3, 10.3, "decode rounds", size=10.5, color=MUTED)
+    label(ax, 3, 4.6, "Our one-hour comparison at concurrency 28 on 8 GPUs (cap and threshold together):\n"
+          "206.2 to 228.8 tokens/s per user; longest decode stall 25.2 s to 1.9 s.", color=MUTED, size=10.5)  # fmt: skip
     save(fig, "interval-rule", "Timelines of prefill and decode rounds with and "
          "without the decode-count threshold on the prefill interval.", preview_dir)  # fmt: skip
 
@@ -325,8 +405,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path, help="also write PNG previews here")
     parser.add_argument("--preview-dpi", type=int, default=110, help="resolution of the PNG previews")
+    parser.add_argument("--word", action="store_true",
+                        help="also write outlined SVG, PNG and JPEG copies to figures/word/")  # fmt: skip
     args = parser.parse_args()
     PREVIEW_DPI[0] = args.preview_dpi
+    WORD[0] = args.word
     for figure in (frontier, serving_layouts, fused_boundary, monokernel, interval_rule):
         figure(args.preview_dir)
 

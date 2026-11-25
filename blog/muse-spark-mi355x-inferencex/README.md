@@ -1,19 +1,19 @@
 # Muse Spark on AMD Instinct MI355X: Faster Agentic Inference with TokenSpeed
 
-> **Draft only: provisional results.** The benchmark values for TokenSpeed in
-> Figure 1 and the appendix table are stand-ins until SemiAnalysis publishes the
-> results of [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)
-> ([`data/results.json`](data/results.json)). This note must not reach
-> production; see [`PUBLISH-PLAN.md`](PUBLISH-PLAN.md).
+> **Draft: results pending publication.** The TokenSpeed benchmark values are
+> from the sweep of [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)
+> ([run 45482286727](https://inferencex.semianalysis.com/inference?unofficialRun=45482286727)),
+> which InferenceX shows as an unofficial run until the pull request merges.
+> This note must not reach production; see `PUBLISH-PLAN.md`.
 
 On SemiAnalysis InferenceX's AgentX benchmark, which replays real coding-agent
 sessions, Muse Spark Open on AMD Instinct™ MI355X GPUs with TokenSpeed
-delivers **up to 31 % faster per-user generation** than SGLang on the same
-GPUs. It is ahead at all six matched concurrency points, with higher throughput
-per GPU at four points and within 0.5 % at the other two.¹ The largest gains
-are on eight GPUs at low concurrency; on four GPUs the two engines are within
-a few percent. (Source: SemiAnalysis InferenceX; SemiAnalysis's own testing,
-not AMD internal measurements.)
+delivers **up to 30 % faster per-user generation** than SGLang on the same
+GPUs. It is ahead on both per-user speed and throughput per GPU at all six
+matched concurrency points.¹ The largest gains are on eight GPUs at low
+concurrency; on four GPUs the two engines are within a few percent. (Source:
+SemiAnalysis InferenceX; SemiAnalysis's own testing, not AMD internal
+measurements.)
 
 **How**
 
@@ -29,8 +29,8 @@ not AMD internal measurements.)
 ![Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points, with the four-GPU points magnified in an inset.](figures/frontier.svg)
 
 *Figure 1. Throughput per GPU against per-user speed, at the same GPU count
-and concurrency. On eight GPUs TokenSpeed reaches 642 tokens/s per user at
-concurrency 6 (SGLang: 500) and 491 at concurrency 10 (SGLang: 373). Exact
+and concurrency. On eight GPUs TokenSpeed reaches 644 tokens/s per user at
+concurrency 6 (SGLang: 500) and 485 at concurrency 10 (SGLang: 373). Exact
 values are in the [appendix](#benchmark-results-in-full).*
 
 *Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD internal measurements.¹*
@@ -157,9 +157,8 @@ rose from 9.4 to 12.5 s.²
 
 ## The four-GPU throughput path
 
-On four GPUs the two engines are close: TokenSpeed is 2–6 % ahead on per-user
-speed, and on throughput it is 4 % ahead at one point and within half a
-percent at the other two (SemiAnalysis InferenceX results¹). The limits are
+On four GPUs the two engines are close: TokenSpeed is 3–8 % ahead on per-user
+speed and 0.5–3 % ahead on throughput (SemiAnalysis InferenceX results¹). The limits are
 different there. With
 dozens of requests in a batch, launch count matters less than memory
 bandwidth: each step reads the weights of every expert the batch touches. So
@@ -256,7 +255,10 @@ Instinct MI355X. SGLang:
 image `lmsysorg/sglang-rocm:muse-spark-open-mi355-1106`, recipe in
 [InferenceX#4983](https://github.com/SemiAnalysisAI/InferenceX/pull/4983).
 TokenSpeed: recipe in
-[InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211).
+[InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211),
+sweep run 45482286727; the four-GPU concurrency-28 point is the run's second
+attempt, because the first attempt's measured hour crossed 00:00 UTC, which
+changes the date in the model's system prompt and invalidates cached contexts.
 Interactivity is 1000 / p90 full-response inter-token latency in
 milliseconds; throughput counts input and output tokens. Results are as
 published on the snapshot date and may change as either recipe is updated. The two recipes differ in more than the engine
@@ -286,12 +288,12 @@ measurements (endnote 2).
 
 | GPUs | Concurrency | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
 |---:|---:|---:|---:|
-| 8 | 6 | **642.3** vs 500.0 (+28.5 %) | **5,815** vs 5,275 (+10.2 %) |
-| 8 | 10 | **490.7** vs 373.1 (+31.5 %) | **9,132** vs 8,774 (+4.1 %) |
-| 8 | 28 | **228.8** vs 219.8 (+4.1 %) | **22,299** vs 21,793 (+2.3 %) |
-| 4 | 28 | **125.7** vs 122.7 (+2.4 %) | 40,939 vs 40,946 (−0.02 %) |
-| 4 | 36 | **99.7** vs 97.1 (+2.7 %) | **46,486** vs 44,513 (+4.4 %) |
-| 4 | 40 | **77.2** vs 72.5 (+6.4 %) | 48,190 vs 48,418 (−0.5 %) |
+| 8 | 6 | **643.5** vs 500.0 (+28.7 %) | **5,976** vs 5,275 (+13.3 %) |
+| 8 | 10 | **484.6** vs 373.1 (+29.9 %) | **9,034** vs 8,774 (+3.0 %) |
+| 8 | 28 | **225.2** vs 219.8 (+2.5 %) | **22,373** vs 21,793 (+2.7 %) |
+| 4 | 28 | **125.9** vs 122.7 (+2.6 %) | **41,140** vs 40,946 (+0.5 %) |
+| 4 | 36 | **101.4** vs 97.1 (+4.5 %) | **45,880** vs 44,513 (+3.1 %) |
+| 4 | 40 | **78.5** vs 72.5 (+8.3 %) | **48,868** vs 48,418 (+0.9 %) |
 
 ### How each number in the article was measured
 

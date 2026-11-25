@@ -1,20 +1,22 @@
 # Publish plan for the Muse Spark article
 
 The article's benchmark table and Figure 1 must show only results that
-SemiAnalysis has published for the TokenSpeed recipe. Today the TokenSpeed
-values are stand-ins, and the draft carries a "provisional" note that must
-never reach production.
+SemiAnalysis has published for the TokenSpeed recipe. The TokenSpeed values
+now come from the sweep of InferenceX#5211 (run 45482286727), which InferenceX
+shows as an unofficial run until the pull request merges. All six compared
+points are ahead on both axes in that run. The draft carries a "results
+pending publication" note that must never reach production.
 
 ## When InferenceX#5211's results publish (the normal path)
 
 1. Replace the six TokenSpeed rows in `data/results.json` with the published
    values (same metric as SGLang: 1000 / p90 full-response ITL; total tokens/s
    per GPU) and record the snapshot date and link.
-2. Run `python figures/render.py`; remove "PROVISIONAL" from the source
-   line in `figures/render.py`.
-3. Recompute the table and recheck every claim against the numbers: "up to
-   31 %", "ahead at all six", "higher at four, within 0.5 % at the other two",
-   the Figure 1 caption, and the title. If a 4-GPU point is behind on
+2. Run `python figures/render.py`; remove the "unofficial run" wording from the
+   source line in `figures/render.py`.
+3. Recompute the table and recheck every claim against the numbers: the
+   headline line (644 and 48,868), "ahead on both ... at all six", "29–30 %",
+   "3–13 %", "8 %", the Figure 1 caption, and the title. If a 4-GPU point is behind on
    throughput, say "within X %"; do not say "beats".
 4. Delete the note at the top of the article; add the snapshot date to
    endnote 1; add the AMD endnotes and disclaimer in legal's format.

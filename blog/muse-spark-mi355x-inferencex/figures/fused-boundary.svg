@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1008pt" height="504pt" viewBox="0 0 1008 504" version="1.1" role="img" aria-labelledby="figure-title figure-description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" width="684pt" height="478.8pt" viewBox="0 0 684 478.8" version="1.1" role="img" aria-labelledby="figure-title figure-description">
  <title id="figure-title">Fused boundary</title><desc id="figure-description">Four launches in two independent chains, routing and the pre-expert activations, become two launches that each hold a stage of both chains.</desc><metadata>
   <rdf:RDF>
    <ns2:Work>
@@ -18,138 +18,755 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 504  L 1008 504  L 1008 0  L 0 0  z " style="fill: #fcfcfb" />
+   <path d="M 0 478.8  L 684 478.8  L 684 0  L 0 0  z " style="fill: #ffffff" />
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 48.85272 204.08976  L 196.49448 204.08976  Q 202.36104 204.08976 202.36104 198.16272  L 202.36104 157.66128  Q 202.36104 151.73424 196.49448 151.73424  L 48.85272 151.73424  Q 42.98616 151.73424 42.98616 157.66128  L 42.98616 198.16272  Q 42.98616 204.08976 48.85272 204.08976  z " clip-path="url(#pbd74be27c8)" style="fill: #e3eefb; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 25.308 205.2  L 145.692 205.2  Q 150.48 205.2 150.48 200.412  L 150.48 168.948  Q 150.48 164.16 145.692 164.16  L 25.308 164.16  Q 20.52 164.16 20.52 168.948  L 20.52 200.412  Q 20.52 205.2 25.308 205.2  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_3">
-    <path d="M 206.803092 177.912  Q 225.338105 177.912 242.30787 177.912  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 237.10787 175.312  L 242.30787 177.912  L 237.10787 180.512  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 154.584 184.68  Q 167.58 184.68 178.563539 184.68  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 173.363539 182.08  L 178.563539 184.68  L 173.363539 187.28  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
    </g>
    <g id="patch_4">
-    <path d="M 254.18232 204.08976  L 401.82408 204.08976  Q 407.69064 204.08976 407.69064 198.16272  L 407.69064 157.66128  Q 407.69064 151.73424 401.82408 151.73424  L 254.18232 151.73424  Q 248.31576 151.73424 248.31576 157.66128  L 248.31576 198.16272  Q 248.31576 204.08976 254.18232 204.08976  z " clip-path="url(#pbd74be27c8)" style="fill: #e3eefb; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 189.468 205.2  L 309.852 205.2  Q 314.64 205.2 314.64 200.412  L 314.64 168.948  Q 314.64 164.16 309.852 164.16  L 189.468 164.16  Q 184.68 164.16 184.68 168.948  L 184.68 200.412  Q 184.68 205.2 189.468 205.2  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_5">
-    <path d="M 48.85272 273.23856  L 196.49448 273.23856  Q 202.36104 273.23856 202.36104 267.31152  L 202.36104 226.81008  Q 202.36104 220.88304 196.49448 220.88304  L 48.85272 220.88304  Q 42.98616 220.88304 42.98616 226.81008  L 42.98616 267.31152  Q 42.98616 273.23856 48.85272 273.23856  z " clip-path="url(#pbd74be27c8)" style="fill: #e3eefb; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 25.308 263.34  L 145.692 263.34  Q 150.48 263.34 150.48 258.552  L 150.48 227.088  Q 150.48 222.3 145.692 222.3  L 25.308 222.3  Q 20.52 222.3 20.52 227.088  L 20.52 258.552  Q 20.52 263.34 25.308 263.34  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_6">
-    <path d="M 206.803092 247.0608  Q 225.338105 247.0608 242.30787 247.0608  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 237.10787 244.4608  L 242.30787 247.0608  L 237.10787 249.6608  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 154.584 242.82  Q 167.58 242.82 178.563539 242.82  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 173.363539 240.22  L 178.563539 242.82  L 173.363539 245.42  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
    </g>
    <g id="patch_7">
-    <path d="M 254.18232 273.23856  L 675.59688 273.23856  Q 681.46344 273.23856 681.46344 267.31152  L 681.46344 226.81008  Q 681.46344 220.88304 675.59688 220.88304  L 254.18232 220.88304  Q 248.31576 220.88304 248.31576 226.81008  L 248.31576 267.31152  Q 248.31576 273.23856 254.18232 273.23856  z " clip-path="url(#pbd74be27c8)" style="fill: #fdeadf; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 189.468 263.34  L 521.892 263.34  Q 526.68 263.34 526.68 258.552  L 526.68 227.088  Q 526.68 222.3 521.892 222.3  L 189.468 222.3  Q 184.68 222.3 184.68 227.088  L 184.68 258.552  Q 184.68 263.34 189.468 263.34  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #d9541e; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_8">
-    <path d="M 48.85272 470.80656  L 235.60488 470.80656  Q 241.47144 470.80656 241.47144 464.87952  L 241.47144 345.35088  Q 241.47144 339.42384 235.60488 339.42384  L 48.85272 339.42384  Q 42.98616 339.42384 42.98616 345.35088  L 42.98616 464.87952  Q 42.98616 470.80656 48.85272 470.80656  z " clip-path="url(#pbd74be27c8)" style="fill: #e3eefb; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 25.992 441.18  L 172.368 441.18  Q 177.84 441.18 177.84 435.708  L 177.84 323.532  Q 177.84 318.06 172.368 318.06  L 25.992 318.06  Q 20.52 318.06 20.52 323.532  L 20.52 435.708  Q 20.52 441.18 25.992 441.18  z " clip-path="url(#pbe9573adc2)" style="fill: #eef2f6" />
    </g>
    <g id="patch_9">
-    <path d="M 60.58584 411.53616  L 223.87176 411.53616  Q 229.73832 411.53616 229.73832 405.60912  L 229.73832 374.98608  Q 229.73832 369.05904 223.87176 369.05904  L 60.58584 369.05904  Q 54.71928 369.05904 54.71928 374.98608  L 54.71928 405.60912  Q 54.71928 411.53616 60.58584 411.53616  z " clip-path="url(#pbd74be27c8)" style="fill: #ffffff; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 36.252 385.776  L 162.108 385.776  Q 166.896 385.776 166.896 380.988  L 166.896 353.628  Q 166.896 348.84 162.108 348.84  L 36.252 348.84  Q 31.464 348.84 31.464 353.628  L 31.464 380.988  Q 31.464 385.776 36.252 385.776  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_10">
-    <path d="M 60.58584 460.92816  L 223.87176 460.92816  Q 229.73832 460.92816 229.73832 455.00112  L 229.73832 424.37808  Q 229.73832 418.45104 223.87176 418.45104  L 60.58584 418.45104  Q 54.71928 418.45104 54.71928 424.37808  L 54.71928 455.00112  Q 54.71928 460.92816 60.58584 460.92816  z " clip-path="url(#pbd74be27c8)" style="fill: #ffffff; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 36.252 430.92  L 162.108 430.92  Q 166.896 430.92 166.896 426.132  L 166.896 398.772  Q 166.896 393.984 162.108 393.984  L 36.252 393.984  Q 31.464 393.984 31.464 398.772  L 31.464 426.132  Q 31.464 430.92 36.252 430.92  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_11">
-    <path d="M 293.29272 470.80656  L 959.14728 470.80656  Q 965.01384 470.80656 965.01384 464.87952  L 965.01384 345.35088  Q 965.01384 339.42384 959.14728 339.42384  L 293.29272 339.42384  Q 287.42616 339.42384 287.42616 345.35088  L 287.42616 464.87952  Q 287.42616 470.80656 293.29272 470.80656  z " clip-path="url(#pbd74be27c8)" style="fill: #dff3ea; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 207.252 441.18  L 658.008 441.18  Q 663.48 441.18 663.48 435.708  L 663.48 323.532  Q 663.48 318.06 658.008 318.06  L 207.252 318.06  Q 201.78 318.06 201.78 323.532  L 201.78 435.708  Q 201.78 441.18 207.252 441.18  z " clip-path="url(#pbe9573adc2)" style="fill: #eef2f6" />
    </g>
    <g id="patch_12">
-    <path d="M 234.183356 390.2976  Q 265.425172 390.2976 295.10174 390.2976  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 289.90174 387.6976  L 295.10174 390.2976  L 289.90174 392.8976  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 169.632 367.308  Q 190.152 367.308 208.659539 367.308  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 203.459539 364.708  L 208.659539 367.308  L 203.459539 369.908  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
    </g>
    <g id="patch_13">
-    <path d="M 306.98136 411.53616  L 435.06792 411.53616  Q 440.93448 411.53616 440.93448 405.60912  L 440.93448 374.98608  Q 440.93448 369.05904 435.06792 369.05904  L 306.98136 369.05904  Q 301.1148 369.05904 301.1148 374.98608  L 301.1148 405.60912  Q 301.1148 411.53616 306.98136 411.53616  z " clip-path="url(#pbd74be27c8)" style="fill: #ffffff; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 218.196 385.776  L 308.484 385.776  Q 313.272 385.776 313.272 380.988  L 313.272 353.628  Q 313.272 348.84 308.484 348.84  L 218.196 348.84  Q 213.408 348.84 213.408 353.628  L 213.408 380.988  Q 213.408 385.776 218.196 385.776  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_14">
-    <path d="M 234.183356 439.6896  Q 265.425172 439.6896 295.10174 439.6896  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 289.90174 437.0896  L 295.10174 439.6896  L 289.90174 442.2896  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 169.632 412.452  Q 190.152 412.452 208.659539 412.452  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 203.459539 409.852  L 208.659539 412.452  L 203.459539 415.052  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
    </g>
    <g id="patch_15">
-    <path d="M 306.98136 460.92816  L 435.06792 460.92816  Q 440.93448 460.92816 440.93448 455.00112  L 440.93448 424.37808  Q 440.93448 418.45104 435.06792 418.45104  L 306.98136 418.45104  Q 301.1148 418.45104 301.1148 424.37808  L 301.1148 455.00112  Q 301.1148 460.92816 306.98136 460.92816  z " clip-path="url(#pbd74be27c8)" style="fill: #fdeadf; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 218.196 430.92  L 308.484 430.92  Q 313.272 430.92 313.272 426.132  L 313.272 398.772  Q 313.272 393.984 308.484 393.984  L 218.196 393.984  Q 213.408 393.984 213.408 398.772  L 213.408 426.132  Q 213.408 430.92 218.196 430.92  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #d9541e; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_16">
-    <path d="M 470.26728 460.92816  L 598.35384 460.92816  Q 604.2204 460.92816 604.2204 455.00112  L 604.2204 424.37808  Q 604.2204 418.45104 598.35384 418.45104  L 470.26728 418.45104  Q 464.40072 418.45104 464.40072 424.37808  L 464.40072 455.00112  Q 464.40072 460.92816 470.26728 460.92816  z " clip-path="url(#pbd74be27c8)" style="fill: #fdeadf; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 330.372 430.92  L 420.66 430.92  Q 425.448 430.92 425.448 426.132  L 425.448 398.772  Q 425.448 393.984 420.66 393.984  L 330.372 393.984  Q 325.584 393.984 325.584 398.772  L 325.584 426.132  Q 325.584 430.92 330.372 430.92  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #d9541e; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_17">
-    <path d="M 443.424593 439.6896  Q 452.669113 439.6896 460.348386 439.6896  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 455.148386 437.0896  L 460.348386 439.6896  L 455.148386 442.2896  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 315.324 412.452  Q 319.428 412.452 321.519539 412.452  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 316.319539 409.852  L 321.519539 412.452  L 316.319539 415.052  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
    </g>
    <g id="patch_18">
-    <path d="M 633.5532 460.92816  L 761.63976 460.92816  Q 767.50632 460.92816 767.50632 455.00112  L 767.50632 424.37808  Q 767.50632 418.45104 761.63976 418.45104  L 633.5532 418.45104  Q 627.68664 418.45104 627.68664 424.37808  L 627.68664 455.00112  Q 627.68664 460.92816 633.5532 460.92816  z " clip-path="url(#pbd74be27c8)" style="fill: #ffffff; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 442.548 430.92  L 532.836 430.92  Q 537.624 430.92 537.624 426.132  L 537.624 398.772  Q 537.624 393.984 532.836 393.984  L 442.548 393.984  Q 437.76 393.984 437.76 398.772  L 437.76 426.132  Q 437.76 430.92 442.548 430.92  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_19">
-    <path d="M 606.710513 439.6896  Q 615.955033 439.6896 623.634306 439.6896  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 618.434306 437.0896  L 623.634306 439.6896  L 618.434306 442.2896  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 427.5 412.452  Q 431.604 412.452 433.695539 412.452  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 428.495539 409.852  L 433.695539 412.452  L 428.495539 415.052  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
    </g>
    <g id="patch_20">
-    <path d="M 796.83912 460.92816  L 924.92568 460.92816  Q 930.79224 460.92816 930.79224 455.00112  L 930.79224 424.37808  Q 930.79224 418.45104 924.92568 418.45104  L 796.83912 418.45104  Q 790.97256 418.45104 790.97256 424.37808  L 790.97256 455.00112  Q 790.97256 460.92816 796.83912 460.92816  z " clip-path="url(#pbd74be27c8)" style="fill: #ffffff; stroke: #d8d6cf; stroke-linejoin: miter" />
+    <path d="M 554.724 430.92  L 645.012 430.92  Q 649.8 430.92 649.8 426.132  L 649.8 398.772  Q 649.8 393.984 645.012 393.984  L 554.724 393.984  Q 549.936 393.984 549.936 398.772  L 549.936 426.132  Q 549.936 430.92 554.724 430.92  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #0b62e0; stroke-width: 2; stroke-linejoin: miter" />
    </g>
    <g id="patch_21">
-    <path d="M 769.996433 439.6896  Q 779.240953 439.6896 786.920226 439.6896  " clip-path="url(#pbd74be27c8)" style="fill: none; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
-    <path d="M 781.720226 437.0896  L 786.920226 439.6896  L 781.720226 442.2896  z " clip-path="url(#pbd74be27c8)" style="fill: #52514e; stroke: #52514e; stroke-width: 1.4; stroke-linecap: round" />
+    <path d="M 539.676 412.452  Q 543.78 412.452 545.871539 412.452  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+    <path d="M 540.671539 409.852  L 545.871539 412.452  L 540.671539 415.052  z " clip-path="url(#pbe9573adc2)" style="fill: #0b62e0; stroke: #0b62e0; stroke-width: 1.8; stroke-linecap: round" />
+   </g>
+   <g id="patch_22">
+    <path d="M 435.708 468.54  L 448.02 468.54  Q 452.808 468.54 452.808 463.752  L 452.808 458.28  Q 452.808 453.492 448.02 453.492  L 435.708 453.492  Q 430.92 453.492 430.92 458.28  L 430.92 463.752  Q 430.92 468.54 435.708 468.54  z " clip-path="url(#pbe9573adc2)" style="fill: #ffffff; stroke: #d9541e; stroke-width: 2; stroke-linejoin: miter" />
+   </g>
+   <g id="line2d_1">
+    <path d="M 20.52 106.02  L 663.48 106.02  " clip-path="url(#pbe9573adc2)" style="fill: none; stroke: #d0d7de; stroke-width: 1.2; stroke-linecap: square" />
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="44.4528" y="45.327056" transform="rotate(-0 44.4528 45.327056)">Fusing communication into the kernels around it</text>
+    
+    <g style="fill: #1f2328" transform="translate(20.52 32.2425) scale(0.18 -0.18)">
+     <defs>
+      <path id="Roboto-Bold-46" d="M 406 0  L 406 4550  L 3372 4550  L 3372 3791  L 1347 3791  L 1347 2616  L 3147 2616  L 3147 1859  L 1347 1859  L 1347 0  L 406 0  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-75" d="M 2400 0  L 2375 347  Q 2044 -63 1450 -63  Q 953 -63 642 228  Q 331 519 328 1181  L 328 3381  L 1231 3381  L 1231 1188  Q 1231 906 1365 789  Q 1500 672 1709 672  Q 2169 672 2344 994  L 2344 3381  L 3250 3381  L 3250 0  L 2400 0  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-73" d="M 2178 938  Q 2178 1081 2045 1179  Q 1913 1278 1475 1372  Q 953 1484 618 1721  Q 284 1959 284 2394  Q 284 2816 642 3130  Q 1000 3444 1631 3444  Q 2291 3444 2669 3134  Q 3047 2825 3047 2353  L 2144 2353  Q 2144 2547 2019 2675  Q 1894 2803 1628 2803  Q 1403 2803 1276 2698  Q 1150 2594 1150 2438  Q 1150 2294 1284 2200  Q 1419 2106 1781 2034  Q 2331 1925 2693 1700  Q 3056 1475 3056 972  Q 3056 525 2672 231  Q 2288 -63 1634 -63  Q 925 -63 550 301  Q 175 666 175 1078  L 1034 1078  Q 1047 813 1230 697  Q 1413 581 1653 581  Q 2178 581 2178 938  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-69" d="M 341 4256  Q 341 4459 478 4592  Q 616 4725 847 4725  Q 1078 4725 1215 4592  Q 1353 4459 1353 4256  Q 1353 4056 1215 3923  Q 1078 3791 847 3791  Q 616 3791 478 3923  Q 341 4056 341 4256  z M 1303 3381  L 1303 0  L 397 0  L 397 3381  L 1303 3381  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-6e" d="M 1806 2713  Q 1422 2713 1234 2388  L 1234 0  L 331 0  L 331 3381  L 1178 3381  L 1209 2994  Q 1572 3444 2181 3444  Q 2659 3444 2953 3159  Q 3247 2875 3250 2169  L 3250 0  L 2344 0  L 2344 2156  Q 2344 2481 2205 2597  Q 2066 2713 1806 2713  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-67" d="M 1681 -1331  Q 1375 -1331 1008 -1203  Q 641 -1075 422 -803  L 822 -253  Q 1156 -628 1644 -628  Q 2003 -628 2203 -436  Q 2403 -244 2403 113  L 2403 294  Q 2084 -63 1581 -63  Q 953 -63 587 418  Q 222 900 216 1625  L 216 1716  Q 216 2488 583 2966  Q 950 3444 1588 3444  Q 2147 3444 2456 3063  L 2491 3381  L 3309 3381  L 3309 116  Q 3309 -581 2857 -956  Q 2406 -1331 1681 -1331  z M 1119 1650  Q 1119 1244 1286 958  Q 1453 672 1809 672  Q 2222 672 2403 984  L 2403 2403  Q 2225 2713 1816 2713  Q 1463 2713 1291 2423  Q 1119 2134 1119 1716  L 1119 1650  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-20" transform="scale(0.015625)" />
+      <path id="Roboto-Bold-63" d="M 1753 666  Q 2000 666 2159 802  Q 2319 938 2322 1169  L 3172 1169  Q 3166 631 2761 284  Q 2356 -63 1769 -63  Q 984 -63 595 432  Q 206 928 206 1647  L 206 1734  Q 206 2450 593 2947  Q 981 3444 1766 3444  Q 2388 3444 2777 3087  Q 3166 2731 3172 2122  L 2322 2122  Q 2319 2369 2172 2542  Q 2025 2716 1750 2716  Q 1356 2716 1234 2420  Q 1113 2125 1113 1647  Q 1113 1256 1233 961  Q 1353 666 1753 666  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-6f" d="M 206 1722  Q 206 2459 625 2951  Q 1044 3444 1806 3444  Q 2578 3444 2993 2951  Q 3409 2459 3409 1722  L 3409 1656  Q 3409 919 2993 428  Q 2578 -63 1813 -63  Q 1053 -63 636 415  Q 219 894 206 1616  L 206 1722  z M 1113 1656  Q 1113 1244 1270 955  Q 1428 666 1813 666  Q 2191 666 2348 953  Q 2506 1241 2506 1722  Q 2506 2125 2348 2420  Q 2191 2716 1806 2716  Q 1425 2716 1269 2422  Q 1113 2128 1113 1656  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-6d" d="M 1806 2713  Q 1431 2713 1253 2394  L 1253 0  L 347 0  L 347 3381  L 1197 3381  L 1228 3009  Q 1581 3444 2197 3444  Q 2850 3444 3094 2928  Q 3441 3444 4109 3444  Q 4597 3444 4894 3156  Q 5191 2869 5194 2169  L 5194 0  L 4288 0  L 4288 2156  Q 4288 2494 4152 2603  Q 4016 2713 3781 2713  Q 3381 2713 3222 2334  L 3222 0  L 2319 0  L 2319 2150  Q 2319 2484 2181 2598  Q 2044 2713 1806 2713  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-61" d="M 2306 0  Q 2250 119 2216 303  Q 1888 -63 1363 -63  Q 878 -63 547 223  Q 216 509 216 950  Q 216 1481 609 1773  Q 1003 2066 1775 2066  L 2178 2066  L 2178 2263  Q 2178 2497 2058 2636  Q 1938 2775 1678 2775  Q 1194 2775 1194 2369  L 291 2369  Q 291 2809 681 3126  Q 1072 3444 1728 3444  Q 2313 3444 2698 3147  Q 3084 2850 3084 2256  L 3084 750  Q 3091 300 3219 53  L 3219 0  L 2306 0  z M 1559 628  Q 1788 628 1948 729  Q 2109 831 2178 953  L 2178 1541  L 1809 1541  Q 1450 1541 1284 1389  Q 1119 1238 1119 1016  Q 1119 847 1236 737  Q 1353 628 1559 628  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-74" d="M 2041 22  Q 1788 -63 1497 -63  Q 1053 -63 790 168  Q 528 400 528 938  L 528 2722  L 31 2722  L 31 3381  L 528 3381  L 528 4216  L 1431 4216  L 1431 3381  L 2006 3381  L 2006 2722  L 1431 2722  L 1431 1031  Q 1431 819 1518 750  Q 1606 681 1778 681  Q 1916 681 2041 706  L 2041 22  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-68" d="M 1803 2713  Q 1409 2713 1231 2409  L 1231 0  L 328 0  L 328 4800  L 1231 4800  L 1231 3016  Q 1584 3444 2134 3444  Q 2631 3444 2939 3150  Q 3247 2856 3250 2147  L 3250 0  L 2344 0  L 2344 2138  Q 2344 2466 2203 2589  Q 2063 2713 1803 2713  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-65" d="M 3225 550  Q 3063 319 2731 128  Q 2400 -63 1906 -63  Q 1119 -63 675 414  Q 231 891 228 1566  L 228 1697  Q 228 2463 654 2953  Q 1081 3444 1806 3444  Q 2534 3444 2915 2987  Q 3297 2531 3297 1781  L 3297 1397  L 1144 1397  Q 1191 1069 1403 867  Q 1616 666 1963 666  Q 2478 666 2778 1044  L 3225 550  z M 1800 2716  Q 1513 2716 1356 2522  Q 1200 2328 1153 2016  L 2409 2016  L 2409 2084  Q 2403 2356 2258 2536  Q 2113 2716 1800 2716  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-6b" d="M 2444 0  L 1575 1356  L 1253 1034  L 1253 0  L 350 0  L 350 4803  L 1253 4803  L 1253 2144  L 1428 2369  L 2291 3381  L 3375 3381  L 2156 1975  L 3484 0  L 2444 0  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-72" d="M 1922 2563  Q 1413 2563 1253 2216  L 1253 0  L 347 0  L 347 3381  L 1200 3381  L 1228 2978  Q 1494 3444 1981 3444  Q 2153 3444 2259 3403  L 2250 2538  L 1922 2563  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-6c" d="M 1303 4800  L 1303 0  L 397 0  L 397 4800  L 1303 4800  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-64" d="M 2438 0  L 2394 359  Q 2059 -63 1528 -63  Q 900 -63 553 425  Q 206 913 206 1650  L 206 1716  Q 206 2488 553 2966  Q 900 3444 1534 3444  Q 2028 3444 2347 3078  L 2347 4800  L 3253 4800  L 3253 0  L 2438 0  z M 1113 1650  Q 1113 1244 1256 958  Q 1400 672 1756 672  Q 2169 672 2347 1022  L 2347 2363  Q 2175 2713 1763 2713  Q 1409 2713 1261 2425  Q 1113 2138 1113 1650  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Bold-46" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(54.833984 0)" />
+     <use xlink:href="#Roboto-Bold-73" transform="translate(110.839844 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(162.304688 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(188.818359 0)" />
+     <use xlink:href="#Roboto-Bold-67" transform="translate(244.824219 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(301.953125 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(326.855469 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(379.052734 0)" />
+     <use xlink:href="#Roboto-Bold-6d" transform="translate(435.595703 0)" />
+     <use xlink:href="#Roboto-Bold-6d" transform="translate(522.167969 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(608.740234 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(664.746094 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(720.751953 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(747.265625 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(799.462891 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(853.076172 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(886.865234 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(913.378906 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(969.921875 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1025.927734 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(1050.830078 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1077.34375 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(1133.349609 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(1167.138672 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1223.681641 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(1248.583984 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(1282.373047 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1338.378906 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1392.431641 0)" />
+     <use xlink:href="#Roboto-Bold-6b" transform="translate(1417.333984 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1470.751953 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(1524.804688 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1561.328125 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1617.333984 0)" />
+     <use xlink:href="#Roboto-Bold-6c" transform="translate(1671.386719 0)" />
+     <use xlink:href="#Roboto-Bold-73" transform="translate(1697.900391 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1749.365234 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(1774.267578 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(1827.880859 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(1864.404297 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(1920.947266 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1976.953125 0)" />
+     <use xlink:href="#Roboto-Bold-64" transform="translate(2032.958984 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(2089.355469 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(2114.257812 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(2140.771484 0)" />
+    </g>
    </g>
    <g id="text_2">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="44.4528" y="82.43925" transform="rotate(-0 44.4528 82.43925)">The pre-expert boundary of one layer on eight GPUs, 8-16 decode rows (schematic). Measured at 8 rows: 22.5 to 13.1 microseconds per layer.</text>
+    
+    <g style="fill: #57606a" transform="translate(20.52 65.596063) scale(0.11 -0.11)">
+     <defs>
+      <path id="Roboto-Regular-54" d="M 156 4056  L 156 4550  L 3672 4550  L 3672 4056  L 2209 4056  L 2209 0  L 1616 0  L 1616 4056  L 156 4056  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-68" d="M 1844 2956  Q 1566 2956 1353 2806  Q 1141 2656 1019 2416  L 1019 0  L 441 0  L 441 4800  L 1019 4800  L 1019 2978  Q 1403 3444 2016 3444  Q 2513 3444 2805 3166  Q 3097 2888 3100 2231  L 3100 0  L 2519 0  L 2519 2222  Q 2519 2619 2345 2787  Q 2172 2956 1844 2956  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-65" d="M 3116 591  Q 2950 341 2647 139  Q 2344 -63 1844 -63  Q 1138 -63 714 396  Q 291 856 291 1572  L 291 1703  Q 291 2256 502 2645  Q 713 3034 1050 3239  Q 1388 3444 1769 3444  Q 2494 3444 2826 2970  Q 3159 2497 3159 1788  L 3159 1528  L 872 1528  Q 884 1063 1148 736  Q 1413 409 1875 409  Q 2181 409 2393 534  Q 2606 659 2766 869  L 3116 591  z M 1769 2969  Q 1425 2969 1187 2719  Q 950 2469 891 2000  L 2581 2000  L 2581 2044  Q 2559 2381 2386 2675  Q 2213 2969 1769 2969  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-20" transform="scale(0.015625)" />
+      <path id="Roboto-Regular-70" d="M 1984 -63  Q 1375 -63 1019 328  L 1019 -1300  L 438 -1300  L 438 3381  L 969 3381  L 997 3009  Q 1353 3444 1975 3444  Q 2616 3444 2956 2969  Q 3297 2494 3297 1719  L 3297 1653  Q 3297 913 2955 425  Q 2613 -63 1984 -63  z M 1806 2956  Q 1281 2956 1019 2491  L 1019 872  Q 1284 413 1813 413  Q 2281 413 2498 781  Q 2716 1150 2716 1653  L 2716 1719  Q 2716 2222 2498 2589  Q 2281 2956 1806 2956  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-72" d="M 1791 2888  Q 1225 2888 1019 2400  L 1019 0  L 441 0  L 441 3381  L 1003 3381  L 1016 2994  Q 1294 3444 1819 3444  Q 1981 3444 2075 3400  L 2072 2863  Q 1944 2888 1791 2888  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-2d" d="M 1644 2172  L 1644 1697  L 119 1697  L 119 2172  L 1644 2172  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-78" d="M 831 3381  L 1572 2150  L 2322 3381  L 3000 3381  L 1894 1713  L 3034 0  L 2366 0  L 1584 1269  L 803 0  L 131 0  L 1269 1713  L 166 3381  L 831 3381  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-74" d="M 1872 0  Q 1675 -63 1425 -63  Q 1103 -63 875 134  Q 647 331 647 841  L 647 2938  L 28 2938  L 28 3381  L 647 3381  L 647 4203  L 1225 4203  L 1225 3381  L 1856 3381  L 1856 2938  L 1225 2938  L 1225 838  Q 1225 578 1337 506  Q 1450 434 1597 434  Q 1706 434 1869 472  L 1872 0  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-62" d="M 3303 1653  Q 3303 913 2959 425  Q 2616 -63 1988 -63  Q 1347 -63 1000 391  L 969 0  L 438 0  L 438 4800  L 1019 4800  L 1019 3016  Q 1363 3444 1981 3444  Q 2619 3444 2961 2969  Q 3303 2494 3303 1719  L 3303 1653  z M 1838 2956  Q 1522 2956 1325 2804  Q 1128 2653 1019 2431  L 1019 959  Q 1131 734 1331 581  Q 1531 428 1844 428  Q 2313 428 2517 789  Q 2722 1150 2722 1653  L 2722 1719  Q 2722 2222 2526 2589  Q 2331 2956 1838 2956  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-6f" d="M 288 1725  Q 288 2459 700 2951  Q 1113 3444 1822 3444  Q 2531 3444 2943 2961  Q 3356 2478 3366 1756  L 3366 1653  Q 3366 919 2952 428  Q 2538 -63 1828 -63  Q 1116 -63 702 428  Q 288 919 288 1653  L 288 1725  z M 866 1653  Q 866 1150 1105 781  Q 1344 413 1828 413  Q 2300 413 2540 777  Q 2781 1141 2784 1644  L 2784 1725  Q 2784 2222 2543 2595  Q 2303 2969 1822 2969  Q 1344 2969 1105 2595  Q 866 2222 866 1725  L 866 1653  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-75" d="M 2538 0  L 2525 334  Q 2194 -63 1538 -63  Q 1041 -63 734 231  Q 428 525 428 1200  L 428 3381  L 1006 3381  L 1006 1194  Q 1006 738 1198 583  Q 1391 428 1628 428  Q 2281 428 2509 919  L 2509 3381  L 3091 3381  L 3091 0  L 2538 0  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-6e" d="M 1844 2956  Q 1566 2956 1353 2806  Q 1141 2656 1019 2416  L 1019 0  L 441 0  L 441 3381  L 988 3381  L 1006 2959  Q 1391 3444 2016 3444  Q 2513 3444 2805 3166  Q 3097 2888 3100 2231  L 3100 0  L 2519 0  L 2519 2222  Q 2519 2619 2345 2787  Q 2172 2956 1844 2956  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-64" d="M 2622 0  L 2594 363  Q 2247 -63 1628 -63  Q 1034 -63 668 418  Q 303 900 297 1628  L 297 1719  Q 297 2494 664 2969  Q 1031 3444 1634 3444  Q 2231 3444 2572 3044  L 2572 4800  L 3153 4800  L 3153 0  L 2622 0  z M 878 1653  Q 878 1150 1090 789  Q 1303 428 1772 428  Q 2309 428 2572 919  L 2572 2475  Q 2313 2956 1778 2956  Q 1306 2956 1092 2589  Q 878 2222 878 1719  L 878 1653  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-61" d="M 2528 0  Q 2472 122 2447 356  Q 2284 184 2040 60  Q 1797 -63 1484 -63  Q 966 -63 653 228  Q 341 519 341 941  Q 341 1484 753 1767  Q 1166 2050 1863 2050  L 2434 2050  L 2434 2319  Q 2434 2619 2254 2798  Q 2075 2978 1722 2978  Q 1394 2978 1192 2817  Q 991 2656 991 2444  L 413 2444  Q 413 2806 778 3125  Q 1144 3444 1756 3444  Q 2306 3444 2659 3162  Q 3013 2881 3013 2313  L 3013 794  Q 3013 325 3131 50  L 3131 0  L 2528 0  z M 1569 444  Q 1881 444 2111 600  Q 2341 756 2434 947  L 2434 1644  L 1897 1644  Q 922 1625 922 1019  Q 922 778 1084 611  Q 1247 444 1569 444  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-79" d="M 1594 -522  Q 1294 -1316 688 -1363  L 591 -1366  Q 406 -1366 266 -1316  L 263 -847  L 419 -859  Q 713 -859 878 -739  Q 1044 -619 1150 -306  L 1275 38  L 69 3381  L 700 3381  L 1547 850  L 2331 3381  L 2950 3381  L 1594 -522  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-66" d="M 2022 2938  L 1303 2938  L 1303 0  L 725 0  L 725 2938  L 191 2938  L 191 3381  L 725 3381  L 725 3759  Q 731 4297 1026 4581  Q 1322 4866 1834 4866  Q 2025 4866 2234 4816  L 2203 4344  Q 2072 4372 1891 4372  Q 1313 4372 1303 3756  L 1303 3381  L 2022 3381  L 2022 2938  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-6c" d="M 1069 4800  L 1069 0  L 488 0  L 488 4800  L 1069 4800  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-69" d="M 444 4278  Q 444 4419 530 4516  Q 616 4613 784 4613  Q 950 4613 1039 4516  Q 1128 4419 1128 4278  Q 1128 4144 1039 4048  Q 950 3953 784 3953  Q 616 3953 530 4048  Q 444 4144 444 4278  z M 1069 3381  L 1069 0  L 488 0  L 488 3381  L 1069 3381  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-67" d="M 1725 -1334  Q 1463 -1334 1081 -1206  Q 700 -1078 472 -747  L 775 -403  Q 1150 -859 1681 -859  Q 2091 -859 2334 -629  Q 2578 -400 2578 44  L 2578 341  Q 2234 -63 1631 -63  Q 1022 -63 662 425  Q 303 913 303 1653  L 303 1719  Q 303 2494 661 2969  Q 1019 3444 1638 3444  Q 2259 3444 2603 3006  L 2631 3381  L 3156 3381  L 3156 72  Q 3156 -600 2756 -967  Q 2356 -1334 1725 -1334  z M 881 1653  Q 881 1150 1092 789  Q 1303 428 1772 428  Q 2322 428 2578 928  L 2578 2469  Q 2469 2678 2275 2817  Q 2081 2956 1778 2956  Q 1306 2956 1093 2589  Q 881 2222 881 1719  L 881 1653  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-47" d="M 3891 2266  L 3891 600  Q 3763 413 3403 175  Q 3044 -63 2281 -63  Q 1450 -63 915 507  Q 381 1078 381 2100  L 381 2453  Q 381 3469 856 4041  Q 1331 4613 2213 4613  Q 2994 4613 3398 4219  Q 3803 3825 3891 3219  L 3288 3219  Q 3225 3588 2979 3853  Q 2734 4119 2213 4119  Q 1584 4119 1287 3676  Q 991 3234 988 2475  L 988 2100  Q 988 1313 1344 870  Q 1700 428 2284 428  Q 2769 428 2984 542  Q 3200 656 3291 759  L 3291 1778  L 2238 1778  L 2238 2266  L 3891 2266  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-50" d="M 1131 1784  L 1131 0  L 528 0  L 528 4550  L 2206 4550  Q 2981 4550 3392 4159  Q 3803 3769 3803 3163  Q 3803 2503 3392 2143  Q 2981 1784 2206 1784  L 1131 1784  z M 1131 4056  L 1131 2275  L 2206 2275  Q 2738 2275 2969 2522  Q 3200 2769 3200 3156  Q 3200 3506 2969 3781  Q 2738 4056 2206 4056  L 1131 4056  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-55" d="M 3131 4550  L 3731 4550  L 3731 1472  Q 3731 703 3237 320  Q 2744 -63 2081 -63  Q 1384 -63 911 320  Q 438 703 438 1472  L 438 4550  L 1034 4550  L 1034 1472  Q 1034 938 1323 683  Q 1613 428 2081 428  Q 2556 428 2843 683  Q 3131 938 3131 1472  L 3131 4550  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-73" d="M 2409 897  Q 2409 1081 2273 1229  Q 2138 1378 1647 1478  Q 1081 1594 747 1814  Q 413 2034 413 2456  Q 413 2856 755 3150  Q 1097 3444 1666 3444  Q 2272 3444 2612 3134  Q 2953 2825 2953 2388  L 2375 2388  Q 2375 2597 2190 2783  Q 2006 2969 1666 2969  Q 1306 2969 1150 2812  Q 994 2656 994 2472  Q 994 2288 1139 2173  Q 1284 2059 1756 1953  Q 2378 1813 2683 1584  Q 2988 1356 2988 941  Q 2988 494 2630 215  Q 2272 -63 1681 -63  Q 1009 -63 653 281  Q 297 625 297 1044  L 878 1044  Q 897 684 1155 548  Q 1413 413 1681 413  Q 2034 413 2221 550  Q 2409 688 2409 897  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-38" d="M 3244 1231  Q 3244 606 2826 271  Q 2409 -63 1796 -63  Q 1184 -63 767 271  Q 350 606 350 1231  Q 350 1613 554 1905  Q 759 2197 1109 2347  Q 806 2494 629 2762  Q 453 3031 453 3366  Q 453 3963 833 4288  Q 1213 4613 1794 4613  Q 2378 4613 2758 4288  Q 3138 3963 3138 3366  Q 3138 3028 2956 2761  Q 2775 2494 2472 2347  Q 2825 2197 3034 1903  Q 3244 1609 3244 1231  z M 2559 3356  Q 2559 3697 2346 3917  Q 2134 4138 1793 4138  Q 1453 4138 1243 3927  Q 1034 3716 1034 3356  Q 1034 3003 1243 2790  Q 1453 2578 1797 2578  Q 2138 2578 2348 2790  Q 2559 3003 2559 3356  z M 2663 1244  Q 2663 1625 2420 1865  Q 2178 2106 1791 2106  Q 1394 2106 1161 1865  Q 928 1625 928 1244  Q 928 850 1161 631  Q 1394 413 1797 413  Q 2200 413 2431 631  Q 2663 850 2663 1244  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-31" d="M 2278 4575  L 2278 0  L 1700 0  L 1700 3853  L 534 3428  L 534 3950  L 2188 4575  L 2278 4575  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-36" d="M 3291 1484  Q 3291 838 2930 387  Q 2569 -63 1878 -63  Q 1388 -63 1063 198  Q 738 459 577 861  Q 416 1263 416 1684  L 416 1956  Q 416 2597 595 3194  Q 775 3791 1247 4173  Q 1719 4556 2597 4556  L 2647 4556  L 2647 4066  Q 2041 4066 1705 3853  Q 1369 3641 1205 3302  Q 1041 2963 1006 2575  Q 1369 2984 1984 2984  Q 2438 2984 2727 2765  Q 3016 2547 3153 2201  Q 3291 1856 3291 1484  z M 997 1666  Q 997 1059 1267 737  Q 1538 416 1878 416  Q 2278 416 2498 708  Q 2719 1000 2719 1456  Q 2719 1863 2516 2184  Q 2313 2506 1891 2506  Q 1588 2506 1341 2325  Q 1094 2144 997 1884  L 997 1666  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-63" d="M 1794 413  Q 2103 413 2336 597  Q 2569 781 2591 1069  L 3141 1069  Q 3119 616 2725 276  Q 2331 -63 1794 -63  Q 1031 -63 661 440  Q 291 944 291 1625  L 291 1756  Q 291 2438 661 2941  Q 1031 3444 1794 3444  Q 2388 3444 2753 3092  Q 3119 2741 3141 2219  L 2591 2219  Q 2569 2531 2355 2750  Q 2141 2969 1794 2969  Q 1438 2969 1236 2787  Q 1034 2606 951 2328  Q 869 2050 869 1756  L 869 1625  Q 869 1328 950 1050  Q 1031 772 1232 592  Q 1434 413 1794 413  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-77" d="M 4659 3381  L 3678 0  L 3209 0  L 2388 2559  L 1588 0  L 1116 0  L 134 3381  L 713 3381  L 1378 856  L 2166 3381  L 2631 3381  L 3431 803  L 4084 3381  L 4659 3381  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-28" d="M 419 1850  Q 419 2756 678 3434  Q 938 4113 1294 4541  Q 1650 4969 1947 5134  L 2069 4753  Q 1700 4475 1348 3761  Q 997 3047 997 1813  Q 997 625 1348 -97  Q 1700 -819 2069 -1119  L 1947 -1469  Q 1650 -1306 1294 -878  Q 938 -450 678 226  Q 419 903 419 1850  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-6d" d="M 1794 2956  Q 1225 2956 1016 2478  L 1016 0  L 434 0  L 434 3381  L 984 3381  L 1000 3013  Q 1366 3444 2000 3444  Q 2325 3444 2579 3314  Q 2834 3184 2969 2900  Q 3138 3144 3408 3294  Q 3678 3444 4044 3444  Q 4588 3444 4883 3153  Q 5178 2863 5178 2222  L 5178 0  L 4597 0  L 4597 2228  Q 4597 2653 4401 2804  Q 4206 2956 3875 2956  Q 3525 2956 3325 2748  Q 3125 2541 3094 2244  L 3094 0  L 2516 0  L 2516 2225  Q 2516 2622 2319 2789  Q 2122 2956 1794 2956  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-29" d="M 1772 1819  Q 1772 906 1512 228  Q 1253 -450 895 -878  Q 538 -1306 244 -1469  L 122 -1119  Q 488 -841 841 -109  Q 1194 622 1194 1856  Q 1194 2647 1019 3236  Q 844 3825 594 4212  Q 344 4600 122 4781  L 244 5134  Q 538 4969 895 4541  Q 1253 4113 1512 3436  Q 1772 2759 1772 1819  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-2e" d="M 450 306  Q 450 453 542 554  Q 634 656 809 656  Q 984 656 1076 554  Q 1169 453 1169 306  Q 1169 163 1076 62  Q 984 -38 809 -38  Q 634 -38 542 62  Q 450 163 450 306  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Regular-54" />
+     <use xlink:href="#Roboto-Regular-68" transform="translate(59.667969 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(114.746094 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(167.773438 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(192.578125 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(248.730469 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(282.617188 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(335.644531 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(363.28125 0)" />
+     <use xlink:href="#Roboto-Regular-78" transform="translate(416.308594 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(465.917969 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(522.070312 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(575.097656 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(608.984375 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(641.699219 0)" />
+     <use xlink:href="#Roboto-Regular-62" transform="translate(666.503906 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(722.65625 0)" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(779.6875 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(834.814453 0)" />
+     <use xlink:href="#Roboto-Regular-64" transform="translate(890.039062 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(946.435547 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(1000.830078 0)" />
+     <use xlink:href="#Roboto-Regular-79" transform="translate(1034.716797 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1082.03125 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(1106.835938 0)" />
+     <use xlink:href="#Roboto-Regular-66" transform="translate(1163.867188 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1198.632812 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(1223.4375 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(1280.46875 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(1335.693359 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1388.720703 0)" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(1413.525391 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(1437.841797 0)" />
+     <use xlink:href="#Roboto-Regular-79" transform="translate(1492.236328 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(1539.550781 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(1592.578125 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1626.464844 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(1651.269531 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(1708.300781 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1763.525391 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(1788.330078 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(1841.357422 0)" />
+     <use xlink:href="#Roboto-Regular-67" transform="translate(1865.673828 0)" />
+     <use xlink:href="#Roboto-Regular-68" transform="translate(1921.826172 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(1976.904297 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2009.619141 0)" />
+     <use xlink:href="#Roboto-Regular-47" transform="translate(2034.423828 0)" />
+     <use xlink:href="#Roboto-Regular-50" transform="translate(2102.539062 0)" />
+     <use xlink:href="#Roboto-Regular-55" transform="translate(2165.625 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(2230.46875 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2282.080078 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(2306.884766 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(2361.279297 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2393.994141 0)" />
+     <use xlink:href="#Roboto-Regular-38" transform="translate(2418.798828 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(2475 0)" />
+     <use xlink:href="#Roboto-Regular-31" transform="translate(2502.636719 0)" />
+     <use xlink:href="#Roboto-Regular-36" transform="translate(2558.837891 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2615.039062 0)" />
+     <use xlink:href="#Roboto-Regular-64" transform="translate(2639.84375 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(2696.240234 0)" />
+     <use xlink:href="#Roboto-Regular-63" transform="translate(2749.267578 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(2801.611328 0)" />
+     <use xlink:href="#Roboto-Regular-64" transform="translate(2858.642578 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(2915.039062 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2968.066406 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(2992.871094 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(3026.757812 0)" />
+     <use xlink:href="#Roboto-Regular-77" transform="translate(3083.789062 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(3158.935547 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(3210.546875 0)" />
+     <use xlink:href="#Roboto-Regular-28" transform="translate(3235.351562 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(3269.580078 0)" />
+     <use xlink:href="#Roboto-Regular-63" transform="translate(3321.191406 0)" />
+     <use xlink:href="#Roboto-Regular-68" transform="translate(3373.535156 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(3428.613281 0)" />
+     <use xlink:href="#Roboto-Regular-6d" transform="translate(3481.640625 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(3569.335938 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(3623.730469 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(3656.445312 0)" />
+     <use xlink:href="#Roboto-Regular-63" transform="translate(3680.761719 0)" />
+     <use xlink:href="#Roboto-Regular-29" transform="translate(3733.105469 0)" />
+     <use xlink:href="#Roboto-Regular-2e" transform="translate(3767.919922 0)" />
+    </g>
+    
+    <g style="fill: #57606a" transform="translate(20.52 79.258406) scale(0.11 -0.11)">
+     <defs>
+      <path id="Roboto-Regular-4d" d="M 2794 841  L 4281 4550  L 5056 4550  L 5056 0  L 4456 0  L 4456 1775  L 4516 3678  L 3019 0  L 2563 0  L 1069 3684  L 1128 1775  L 1128 0  L 528 0  L 528 4550  L 1303 4550  L 2794 841  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-3a" d="M 418 306  Q 418 453 510 554  Q 602 656 777 656  Q 952 656 1044 554  Q 1137 453 1137 306  Q 1137 163 1044 62  Q 952 -38 777 -38  Q 602 -38 510 62  Q 418 163 418 306  z M 418 3058  Q 418 3205 510 3306  Q 602 3408 777 3408  Q 952 3408 1044 3306  Q 1137 3205 1137 3058  Q 1137 2915 1044 2814  Q 952 2714 777 2714  Q 602 2714 510 2814  Q 418 2915 418 3058  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-32" d="M 3359 475  L 3359 0  L 381 0  L 381 416  L 1925 2134  Q 2306 2566 2439 2819  Q 2572 3072 2572 3328  Q 2572 3663 2364 3900  Q 2156 4138 1778 4138  Q 1322 4138 1097 3878  Q 872 3619 872 3213  L 294 3213  Q 294 3788 672 4200  Q 1050 4613 1778 4613  Q 2422 4613 2786 4278  Q 3150 3944 3150 3397  Q 3150 2997 2903 2592  Q 2656 2188 2297 1797  L 1078 475  L 3359 475  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-35" d="M 1109 2166  L 647 2284  L 875 4550  L 3209 4550  L 3209 4016  L 1366 4016  L 1228 2778  Q 1572 2975 1988 2975  Q 2616 2975 2980 2561  Q 3344 2147 3344 1450  Q 3344 797 2987 367  Q 2631 -63 1903 -63  Q 1350 -63 947 248  Q 544 559 481 1197  L 1031 1197  Q 1141 413 1903 413  Q 2313 413 2538 691  Q 2763 969 2763 1444  Q 2763 1872 2527 2164  Q 2291 2456 1853 2456  Q 1563 2456 1413 2378  Q 1263 2300 1109 2166  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-33" d="M 1222 2084  L 1222 2559  L 1647 2559  Q 2094 2563 2312 2784  Q 2531 3006 2531 3338  Q 2531 4138 1738 4138  Q 1369 4138 1141 3927  Q 913 3716 913 3359  L 334 3359  Q 334 3881 720 4247  Q 1106 4613 1738 4613  Q 2353 4613 2733 4286  Q 3113 3959 3113 3325  Q 3113 3072 2942 2784  Q 2772 2497 2397 2338  Q 2850 2191 3015 1884  Q 3181 1578 3181 1269  Q 3181 631 2768 284  Q 2356 -63 1741 -63  Q 1147 -63 722 267  Q 297 597 297 1203  L 875 1203  Q 875 844 1108 628  Q 1341 413 1741 413  Q 2138 413 2369 622  Q 2600 831 2600 1256  Q 2600 1681 2337 1882  Q 2075 2084 1634 2084  L 1222 2084  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Regular-4d" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(87.304688 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(140.332031 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(194.726562 0)" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(246.337891 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(301.464844 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(335.351562 0)" />
+     <use xlink:href="#Roboto-Regular-64" transform="translate(388.378906 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(444.775391 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(469.580078 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(523.974609 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(556.689453 0)" />
+     <use xlink:href="#Roboto-Regular-38" transform="translate(581.494141 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(637.695312 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(662.5 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(696.386719 0)" />
+     <use xlink:href="#Roboto-Regular-77" transform="translate(753.417969 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(828.564453 0)" />
+     <use xlink:href="#Roboto-Regular-3a" transform="translate(880.175781 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(904.394531 0)" />
+     <use xlink:href="#Roboto-Regular-32" transform="translate(929.199219 0)" />
+     <use xlink:href="#Roboto-Regular-32" transform="translate(985.400391 0)" />
+     <use xlink:href="#Roboto-Regular-2e" transform="translate(1041.601562 0)" />
+     <use xlink:href="#Roboto-Regular-35" transform="translate(1067.96875 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1124.169922 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(1148.974609 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(1181.689453 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1238.720703 0)" />
+     <use xlink:href="#Roboto-Regular-31" transform="translate(1263.525391 0)" />
+     <use xlink:href="#Roboto-Regular-33" transform="translate(1319.726562 0)" />
+     <use xlink:href="#Roboto-Regular-2e" transform="translate(1375.927734 0)" />
+     <use xlink:href="#Roboto-Regular-31" transform="translate(1402.294922 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1458.496094 0)" />
+     <use xlink:href="#Roboto-Regular-6d" transform="translate(1483.300781 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(1570.996094 0)" />
+     <use xlink:href="#Roboto-Regular-63" transform="translate(1595.3125 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(1647.65625 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(1681.542969 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(1738.574219 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(1790.185547 0)" />
+     <use xlink:href="#Roboto-Regular-63" transform="translate(1843.212891 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(1895.556641 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(1952.587891 0)" />
+     <use xlink:href="#Roboto-Regular-64" transform="translate(2007.8125 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(2064.208984 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2115.820312 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(2140.625 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(2196.777344 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(2249.804688 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(2283.691406 0)" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(2308.496094 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(2332.8125 0)" />
+     <use xlink:href="#Roboto-Regular-79" transform="translate(2387.207031 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(2434.521484 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(2487.548828 0)" />
+     <use xlink:href="#Roboto-Regular-2e" transform="translate(2521.435547 0)" />
+    </g>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="44.4528" y="132.107188" transform="rotate(-0 44.4528 132.107188)">Before: four launches, two independent chains</text>
+    
+    <g style="fill: #1f2328" transform="translate(20.52 143.841719) scale(0.13 -0.13)">
+     <defs>
+      <path id="Roboto-Bold-42" d="M 3788 1341  Q 3788 684 3369 345  Q 2950 6 2175 0  L 406 0  L 406 4550  L 2003 4550  Q 2794 4550 3241 4247  Q 3688 3944 3688 3306  Q 3688 2997 3531 2737  Q 3375 2478 3038 2344  Q 3438 2244 3613 1956  Q 3788 1669 3788 1341  z M 1347 3791  L 1347 2647  L 2003 2647  Q 2747 2647 2747 3209  Q 2747 3778 2034 3791  L 1347 3791  z M 2850 1350  Q 2850 1963 2231 1984  L 1347 1984  L 1347 756  L 2147 756  Q 2506 756 2678 925  Q 2850 1094 2850 1350  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-66" d="M 2172 2722  L 1500 2722  L 1500 0  L 594 0  L 594 2722  L 91 2722  L 91 3381  L 594 3381  L 594 3675  Q 594 4253 928 4559  Q 1263 4866 1834 4866  Q 2053 4866 2297 4803  L 2288 4103  Q 2169 4131 2009 4131  Q 1509 4131 1500 3691  L 1500 3381  L 2172 3381  L 2172 2722  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-3a" d="M 386 447  Q 386 653 525 792  Q 664 931 898 931  Q 1133 931 1270 792  Q 1408 653 1408 447  Q 1408 244 1270 105  Q 1133 -34 898 -34  Q 664 -34 525 105  Q 386 244 386 447  z M 386 3007  Q 386 3213 525 3352  Q 664 3491 898 3491  Q 1133 3491 1270 3352  Q 1408 3213 1408 3007  Q 1408 2804 1270 2665  Q 1133 2526 898 2526  Q 664 2526 525 2665  Q 386 2804 386 3007  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-2c" d="M 1200 769  L 1197 144  Q 1194 -209 1022 -561  Q 850 -913 581 -1144  L 113 -897  Q 234 -672 334 -453  Q 434 -234 438 88  L 438 769  L 1200 769  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-77" d="M 4603 3381  L 3744 0  L 2988 0  L 2344 2128  L 1703 0  L 950 0  L 88 3381  L 959 3381  L 1406 1231  L 2019 3381  L 2672 3381  L 3291 1234  L 3731 3381  L 4603 3381  z " transform="scale(0.015625)" />
+      <path id="Roboto-Bold-70" d="M 2081 -63  Q 1575 -63 1253 297  L 1253 -1300  L 347 -1300  L 347 3381  L 1188 3381  L 1222 3053  Q 1544 3444 2072 3444  Q 2716 3444 3055 2972  Q 3394 2500 3394 1728  L 3394 1663  Q 3394 925 3055 431  Q 2716 -63 2081 -63  z M 1838 2713  Q 1416 2713 1253 2384  L 1253 1000  Q 1422 666 1844 666  Q 2197 666 2344 958  Q 2491 1250 2491 1728  Q 2491 2147 2339 2430  Q 2188 2713 1838 2713  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Bold-42" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(63.818359 0)" />
+     <use xlink:href="#Roboto-Bold-66" transform="translate(117.871094 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(153.710938 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(210.253906 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(246.777344 0)" />
+     <use xlink:href="#Roboto-Bold-3a" transform="translate(300.830078 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(329.052734 0)" />
+     <use xlink:href="#Roboto-Bold-66" transform="translate(353.955078 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(389.794922 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(446.337891 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(502.34375 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(538.867188 0)" />
+     <use xlink:href="#Roboto-Bold-6c" transform="translate(563.769531 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(590.283203 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(643.896484 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(699.902344 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(755.908203 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(808.105469 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(864.111328 0)" />
+     <use xlink:href="#Roboto-Bold-73" transform="translate(918.164062 0)" />
+     <use xlink:href="#Roboto-Bold-2c" transform="translate(969.628906 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(994.091797 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(1018.994141 0)" />
+     <use xlink:href="#Roboto-Bold-77" transform="translate(1052.783203 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(1126.269531 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1182.8125 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(1207.714844 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1234.228516 0)" />
+     <use xlink:href="#Roboto-Bold-64" transform="translate(1290.234375 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1346.630859 0)" />
+     <use xlink:href="#Roboto-Bold-70" transform="translate(1400.683594 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1456.982422 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1511.035156 0)" />
+     <use xlink:href="#Roboto-Bold-64" transform="translate(1567.041016 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1623.4375 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1677.490234 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(1733.496094 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1767.285156 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(1792.1875 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(1844.384766 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(1900.390625 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(1954.003906 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1980.517578 0)" />
+     <use xlink:href="#Roboto-Bold-73" transform="translate(2036.523438 0)" />
+    </g>
    </g>
    <g id="text_4">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="122.6736" y="180.947312" transform="rotate(-0 122.6736 180.947312)">router GEMM</text>
+    
+    <g style="fill: #1f2328" transform="translate(53.045703 187.687813) scale(0.11 -0.11)">
+     <defs>
+      <path id="Roboto-Regular-45" d="M 528 0  L 528 4550  L 3388 4550  L 3388 4056  L 1131 4056  L 1131 2594  L 3100 2594  L 3100 2103  L 1131 2103  L 1131 491  L 3419 491  L 3419 0  L 528 0  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Regular-72" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(33.886719 0)" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(90.917969 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(146.044922 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(178.759766 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(231.787109 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(265.673828 0)" />
+     <use xlink:href="#Roboto-Regular-47" transform="translate(290.478516 0)" />
+     <use xlink:href="#Roboto-Regular-45" transform="translate(358.59375 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(415.429688 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(502.734375 0)" />
+    </g>
    </g>
    <g id="text_5">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="328.0032" y="180.947312" transform="rotate(-0 328.0032 180.947312)">top-k</text>
+    
+    <g style="fill: #1f2328" transform="translate(237.327109 187.687813) scale(0.11 -0.11)">
+     <defs>
+      <path id="Roboto-Regular-6b" d="M 2559 0  L 1388 1569  L 1022 1191  L 1022 0  L 441 0  L 441 4800  L 1022 4800  L 1022 1900  L 1331 2269  L 2381 3381  L 3088 3381  L 1769 1972  L 3241 0  L 2559 0  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Regular-74" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(32.714844 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(89.746094 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(145.898438 0)" />
+     <use xlink:href="#Roboto-Regular-6b" transform="translate(173.535156 0)" />
+    </g>
    </g>
    <g id="text_6">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="122.6736" y="250.096113" transform="rotate(-0 122.6736 250.096113)">pre-expert GEMM</text>
+    
+    <g style="fill: #1f2328" transform="translate(42.954922 245.827813) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-70" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(56.152344 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(90.039062 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(143.066406 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(170.703125 0)" />
+     <use xlink:href="#Roboto-Regular-78" transform="translate(223.730469 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(273.339844 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(329.492188 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(382.519531 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(416.40625 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(449.121094 0)" />
+     <use xlink:href="#Roboto-Regular-47" transform="translate(473.925781 0)" />
+     <use xlink:href="#Roboto-Regular-45" transform="translate(542.041016 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(598.876953 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(686.181641 0)" />
+    </g>
    </g>
    <g id="text_7">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="464.8896" y="250.096113" transform="rotate(-0 464.8896 250.096113)">all-gather + RMSNorm + MXFP4 quantize</text>
+    
+    <g style="fill: #1f2328" transform="translate(255.713203 245.798594) scale(0.11 -0.11)">
+     <defs>
+      <path id="Roboto-Regular-2b" d="M 3363 1897  L 2094 1897  L 2094 456  L 1516 456  L 1516 1897  L 244 1897  L 244 2441  L 1516 2441  L 1516 3769  L 2094 3769  L 2094 2441  L 3363 2441  L 3363 1897  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-52" d="M 3188 0  L 2200 1844  L 1131 1844  L 1131 0  L 528 0  L 528 4550  L 2034 4550  Q 2800 4550 3214 4200  Q 3628 3850 3628 3184  Q 3628 2759 3398 2442  Q 3169 2125 2763 1969  L 3831 38  L 3831 0  L 3188 0  z M 1131 4056  L 1131 2334  L 2053 2334  Q 2538 2334 2783 2582  Q 3028 2831 3028 3184  Q 3028 3578 2792 3817  Q 2556 4056 2034 4056  L 1131 4056  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-53" d="M 2953 1150  Q 2953 1463 2742 1650  Q 2531 1838 1856 2036  Q 1181 2234 789 2542  Q 397 2850 397 3375  Q 397 3906 820 4259  Q 1244 4613 1944 4613  Q 2713 4613 3130 4191  Q 3547 3769 3547 3238  L 2947 3238  Q 2947 3619 2700 3869  Q 2453 4119 1944 4119  Q 1463 4119 1231 3908  Q 1000 3697 1000 3381  Q 1000 3097 1245 2908  Q 1491 2719 2044 2563  Q 2834 2341 3196 2014  Q 3559 1688 3559 1156  Q 3559 600 3125 268  Q 2691 -63 1972 -63  Q 1553 -63 1158 93  Q 763 250 508 558  Q 253 866 253 1319  L 853 1319  Q 853 853 1193 640  Q 1534 428 1972 428  Q 2444 428 2698 623  Q 2953 819 2953 1150  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-4e" d="M 4028 4550  L 4028 0  L 3422 0  L 1131 3509  L 1131 0  L 528 0  L 528 4550  L 1131 4550  L 3431 1031  L 3431 4550  L 4028 4550  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-58" d="M 919 4550  L 2013 2806  L 3106 4550  L 3809 4550  L 2372 2297  L 3844 0  L 3134 0  L 2013 1778  L 891 0  L 181 0  L 1653 2297  L 216 4550  L 919 4550  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-46" d="M 528 0  L 528 4550  L 3347 4550  L 3347 4056  L 1131 4056  L 1131 2503  L 3038 2503  L 3038 2009  L 1131 2009  L 1131 0  L 528 0  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-34" d="M 166 1397  L 2203 4550  L 2819 4550  L 2819 1531  L 3453 1531  L 3453 1056  L 2819 1056  L 2819 0  L 2241 0  L 2241 1056  L 166 1056  L 166 1397  z M 822 1531  L 2241 1531  L 2241 3766  L 2169 3638  L 822 1531  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-71" d="M 3150 3381  L 3150 -1300  L 2569 -1300  L 2569 313  Q 2222 -63 1638 -63  Q 1013 -63 655 425  Q 297 913 297 1653  L 297 1719  Q 297 2494 653 2969  Q 1009 3444 1644 3444  Q 2244 3444 2594 3041  L 2619 3381  L 3150 3381  z M 878 1653  Q 878 1150 1095 781  Q 1313 413 1781 413  Q 2297 413 2569 866  L 2569 2525  Q 2297 2969 1788 2969  Q 1313 2969 1095 2595  Q 878 2222 878 1716  L 878 1653  z " transform="scale(0.015625)" />
+      <path id="Roboto-Regular-7a" d="M 303 2903  L 303 3381  L 2869 3381  L 2869 2972  L 988 475  L 2959 475  L 2959 0  L 278 0  L 278 425  L 2141 2903  L 303 2903  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Regular-61" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(54.394531 0)" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(78.710938 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(103.027344 0)" />
+     <use xlink:href="#Roboto-Regular-67" transform="translate(130.664062 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(186.816406 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(241.210938 0)" />
+     <use xlink:href="#Roboto-Regular-68" transform="translate(273.925781 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(329.003906 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(382.03125 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(415.917969 0)" />
+     <use xlink:href="#Roboto-Regular-2b" transform="translate(440.722656 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(497.460938 0)" />
+     <use xlink:href="#Roboto-Regular-52" transform="translate(522.265625 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(583.886719 0)" />
+     <use xlink:href="#Roboto-Regular-53" transform="translate(671.191406 0)" />
+     <use xlink:href="#Roboto-Regular-4e" transform="translate(730.566406 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(801.904297 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(858.935547 0)" />
+     <use xlink:href="#Roboto-Regular-6d" transform="translate(892.822266 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(980.517578 0)" />
+     <use xlink:href="#Roboto-Regular-2b" transform="translate(1005.322266 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1062.060547 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(1086.865234 0)" />
+     <use xlink:href="#Roboto-Regular-58" transform="translate(1174.169922 0)" />
+     <use xlink:href="#Roboto-Regular-46" transform="translate(1236.865234 0)" />
+     <use xlink:href="#Roboto-Regular-50" transform="translate(1292.138672 0)" />
+     <use xlink:href="#Roboto-Regular-34" transform="translate(1355.224609 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1411.425781 0)" />
+     <use xlink:href="#Roboto-Regular-71" transform="translate(1436.230469 0)" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(1493.066406 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(1548.193359 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(1602.587891 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(1657.8125 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(1690.527344 0)" />
+     <use xlink:href="#Roboto-Regular-7a" transform="translate(1714.84375 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(1764.453125 0)" />
+    </g>
    </g>
    <g id="text_8">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="44.4528" y="324.735988" transform="rotate(-0 44.4528 324.735988)">After: two launches</text>
+    
+    <g style="fill: #1f2328" transform="translate(20.52 304.514688) scale(0.13 -0.13)">
+     <defs>
+      <path id="Roboto-Bold-41" d="M 25 0  L 1719 4550  L 2588 4550  L 4291 0  L 3291 0  L 2978 938  L 1331 938  L 1019 0  L 25 0  z M 1584 1697  L 2725 1697  L 2156 3406  L 1584 1697  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Bold-41" />
+     <use xlink:href="#Roboto-Bold-66" transform="translate(67.333984 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(103.173828 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(136.962891 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(191.015625 0)" />
+     <use xlink:href="#Roboto-Bold-3a" transform="translate(227.539062 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(255.761719 0)" />
+     <use xlink:href="#Roboto-Bold-74" transform="translate(280.664062 0)" />
+     <use xlink:href="#Roboto-Bold-77" transform="translate(314.453125 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(387.939453 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(444.482422 0)" />
+     <use xlink:href="#Roboto-Bold-6c" transform="translate(469.384766 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(495.898438 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(549.511719 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(605.517578 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(661.523438 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(713.720703 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(769.726562 0)" />
+     <use xlink:href="#Roboto-Bold-73" transform="translate(823.779297 0)" />
+    </g>
    </g>
    <g id="text_9">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="142.2288" y="359.470415" transform="rotate(-0 142.2288 359.470415)">launch 1</text>
+    
+    <g style="fill: #0b62e0" transform="translate(31.464 338.988531) scale(0.115 -0.115)">
+     <defs>
+      <path id="Roboto-Bold-31" d="M 2503 4556  L 2503 0  L 1600 0  L 1600 3484  L 525 3150  L 525 3881  L 2406 4556  L 2503 4556  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Bold-6c" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(26.513672 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(80.126953 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(136.132812 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(192.138672 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(244.335938 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(300.341797 0)" />
+     <use xlink:href="#Roboto-Bold-31" transform="translate(325.244141 0)" />
+    </g>
    </g>
    <g id="text_10">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="142.2288" y="393.332913" transform="rotate(-0 142.2288 393.332913)">router split-K GEMM</text>
+    
+    <g style="fill: #1f2328" transform="translate(66.725703 370.315812) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-72" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(33.886719 0)" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(90.917969 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(146.044922 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(178.759766 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(231.787109 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(265.673828 0)" />
+     <use xlink:href="#Roboto-Regular-47" transform="translate(290.478516 0)" />
+     <use xlink:href="#Roboto-Regular-45" transform="translate(358.59375 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(415.429688 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(502.734375 0)" />
+    </g>
    </g>
    <g id="text_11">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="142.2288" y="442.724913" transform="rotate(-0 142.2288 442.724913)">pre-expert GEMM</text>
+    
+    <g style="fill: #1f2328" transform="translate(56.634922 415.459812) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-70" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(56.152344 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(90.039062 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(143.066406 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(170.703125 0)" />
+     <use xlink:href="#Roboto-Regular-78" transform="translate(223.730469 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(273.339844 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(329.492188 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(382.519531 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(416.40625 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(449.121094 0)" />
+     <use xlink:href="#Roboto-Regular-47" transform="translate(473.925781 0)" />
+     <use xlink:href="#Roboto-Regular-45" transform="translate(542.041016 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(598.876953 0)" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(686.181641 0)" />
+    </g>
    </g>
    <g id="text_12">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="626.22" y="359.470415" transform="rotate(-0 626.22 359.470415)">launch 2: one program per row for each chain</text>
+    
+    <g style="fill: #0b62e0" transform="translate(212.724 339.019977) scale(0.115 -0.115)">
+     <defs>
+      <path id="Roboto-Bold-32" d="M 3428 728  L 3428 0  L 313 0  L 313 619  L 1784 2188  Q 2116 2553 2245 2792  Q 2375 3031 2375 3234  Q 2375 3538 2223 3713  Q 2072 3888 1788 3888  Q 1466 3888 1295 3669  Q 1125 3450 1125 3119  L 222 3119  Q 222 3734 645 4175  Q 1069 4616 1803 4616  Q 2519 4616 2900 4270  Q 3281 3925 3281 3325  Q 3281 2875 3014 2470  Q 2747 2066 2284 1581  L 1472 728  L 3428 728  z " transform="scale(0.015625)" />
+     </defs>
+     <use xlink:href="#Roboto-Bold-6c" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(26.513672 0)" />
+     <use xlink:href="#Roboto-Bold-75" transform="translate(80.126953 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(136.132812 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(192.138672 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(244.335938 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(300.341797 0)" />
+     <use xlink:href="#Roboto-Bold-32" transform="translate(325.244141 0)" />
+     <use xlink:href="#Roboto-Bold-3a" transform="translate(382.617188 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(410.839844 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(435.742188 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(492.285156 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(548.291016 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(602.34375 0)" />
+     <use xlink:href="#Roboto-Bold-70" transform="translate(627.246094 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(683.544922 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(720.068359 0)" />
+     <use xlink:href="#Roboto-Bold-67" transform="translate(776.611328 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(833.740234 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(870.263672 0)" />
+     <use xlink:href="#Roboto-Bold-6d" transform="translate(923.876953 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1010.449219 0)" />
+     <use xlink:href="#Roboto-Bold-70" transform="translate(1035.351562 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1091.650391 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(1145.703125 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1182.226562 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(1207.128906 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(1243.652344 0)" />
+     <use xlink:href="#Roboto-Bold-77" transform="translate(1300.195312 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1373.681641 0)" />
+     <use xlink:href="#Roboto-Bold-66" transform="translate(1398.583984 0)" />
+     <use xlink:href="#Roboto-Bold-6f" transform="translate(1434.423828 0)" />
+     <use xlink:href="#Roboto-Bold-72" transform="translate(1490.966797 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1527.490234 0)" />
+     <use xlink:href="#Roboto-Bold-65" transform="translate(1552.392578 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(1606.445312 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(1660.058594 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(1712.255859 0)" />
+     <use xlink:href="#Roboto-Bold-20" transform="translate(1768.261719 0)" />
+     <use xlink:href="#Roboto-Bold-63" transform="translate(1793.164062 0)" />
+     <use xlink:href="#Roboto-Bold-68" transform="translate(1845.361328 0)" />
+     <use xlink:href="#Roboto-Bold-61" transform="translate(1901.367188 0)" />
+     <use xlink:href="#Roboto-Bold-69" transform="translate(1954.980469 0)" />
+     <use xlink:href="#Roboto-Bold-6e" transform="translate(1981.494141 0)" />
+    </g>
    </g>
    <g id="text_13">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="371.02464" y="393.332913" transform="rotate(-0 371.02464 393.332913)">top-k</text>
+    
+    <g style="fill: #1f2328" transform="translate(251.007109 370.315812) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-74" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(32.714844 0)" />
+     <use xlink:href="#Roboto-Regular-70" transform="translate(89.746094 0)" />
+     <use xlink:href="#Roboto-Regular-2d" transform="translate(145.898438 0)" />
+     <use xlink:href="#Roboto-Regular-6b" transform="translate(173.535156 0)" />
+    </g>
    </g>
    <g id="text_14">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(343.339484 436.090225)">push shard</text>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(350.428546 448.807725)">to peers</text>
+    
+    <g style="fill: #1f2328" transform="translate(245.050781 408.773875) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-70" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(56.152344 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(111.279297 0)" />
+     <use xlink:href="#Roboto-Regular-68" transform="translate(162.890625 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(217.96875 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(242.773438 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(275.488281 0)" />
+    </g>
+    
+    <g style="fill: #1f2328" transform="translate(249.715469 422.14575) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-70" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(56.152344 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(109.179688 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(162.207031 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(196.09375 0)" />
+    </g>
    </g>
    <g id="text_15">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(525.298841 436.090225)">poll</text>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(514.561341 448.807725)">mailbox</text>
+    
+    <g style="fill: #1f2328" transform="translate(366.616312 408.773875) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-70" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(56.152344 0)" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(113.183594 0)" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(137.5 0)" />
+    </g>
+    
+    <g style="fill: #1f2328" transform="translate(356.072641 422.14575) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-6d" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(87.695312 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(142.089844 0)" />
+     <use xlink:href="#Roboto-Regular-6c" transform="translate(166.40625 0)" />
+     <use xlink:href="#Roboto-Regular-62" transform="translate(190.722656 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(246.875 0)" />
+     <use xlink:href="#Roboto-Regular-78" transform="translate(303.90625 0)" />
+    </g>
    </g>
    <g id="text_16">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="697.59648" y="442.448975" transform="rotate(-0 697.59648 442.448975)">RMSNorm</text>
+    
+    <g style="fill: #1f2328" transform="translate(462.486531 415.459812) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-52" />
+     <use xlink:href="#Roboto-Regular-4d" transform="translate(61.621094 0)" />
+     <use xlink:href="#Roboto-Regular-53" transform="translate(148.925781 0)" />
+     <use xlink:href="#Roboto-Regular-4e" transform="translate(208.300781 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(279.638672 0)" />
+     <use xlink:href="#Roboto-Regular-72" transform="translate(336.669922 0)" />
+     <use xlink:href="#Roboto-Regular-6d" transform="translate(370.556641 0)" />
+    </g>
    </g>
    <g id="text_17">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(844.071462 436.090225)">MXFP4</text>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(839.256619 448.807725)">quantize</text>
+    
+    <g style="fill: #1f2328" transform="translate(582.015344 408.773875) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-4d" />
+     <use xlink:href="#Roboto-Regular-58" transform="translate(87.304688 0)" />
+     <use xlink:href="#Roboto-Regular-46" transform="translate(150 0)" />
+     <use xlink:href="#Roboto-Regular-50" transform="translate(205.273438 0)" />
+     <use xlink:href="#Roboto-Regular-34" transform="translate(268.359375 0)" />
+    </g>
+    
+    <g style="fill: #1f2328" transform="translate(578.89925 422.14575) scale(0.11 -0.11)">
+     <use xlink:href="#Roboto-Regular-71" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(56.835938 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(111.962891 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(166.357422 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(221.582031 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(254.296875 0)" />
+     <use xlink:href="#Roboto-Regular-7a" transform="translate(278.613281 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(328.222656 0)" />
+    </g>
    </g>
    <g id="text_18">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="963.5472" y="489.865295" transform="rotate(-0 963.5472 489.865295)">orange: communication between GPUs</text>
+    
+    <g style="fill: #57606a" transform="translate(460.332 463.887094) scale(0.105 -0.105)">
+     <use xlink:href="#Roboto-Regular-63" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
+     <use xlink:href="#Roboto-Regular-6d" transform="translate(109.375 0)" />
+     <use xlink:href="#Roboto-Regular-6d" transform="translate(197.070312 0)" />
+     <use xlink:href="#Roboto-Regular-75" transform="translate(284.765625 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(339.892578 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(395.117188 0)" />
+     <use xlink:href="#Roboto-Regular-63" transform="translate(419.433594 0)" />
+     <use xlink:href="#Roboto-Regular-61" transform="translate(471.777344 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(526.171875 0)" />
+     <use xlink:href="#Roboto-Regular-69" transform="translate(558.886719 0)" />
+     <use xlink:href="#Roboto-Regular-6f" transform="translate(583.203125 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(640.234375 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(695.458984 0)" />
+     <use xlink:href="#Roboto-Regular-62" transform="translate(720.263672 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(776.416016 0)" />
+     <use xlink:href="#Roboto-Regular-74" transform="translate(829.443359 0)" />
+     <use xlink:href="#Roboto-Regular-77" transform="translate(862.158203 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(937.304688 0)" />
+     <use xlink:href="#Roboto-Regular-65" transform="translate(990.332031 0)" />
+     <use xlink:href="#Roboto-Regular-6e" transform="translate(1043.359375 0)" />
+     <use xlink:href="#Roboto-Regular-20" transform="translate(1098.583984 0)" />
+     <use xlink:href="#Roboto-Regular-47" transform="translate(1123.388672 0)" />
+     <use xlink:href="#Roboto-Regular-50" transform="translate(1191.503906 0)" />
+     <use xlink:href="#Roboto-Regular-55" transform="translate(1254.589844 0)" />
+     <use xlink:href="#Roboto-Regular-73" transform="translate(1319.433594 0)" />
+    </g>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pbd74be27c8">
-   <rect x="15.12" y="5.04" width="977.76" height="493.92" />
+  <clipPath id="pbe9573adc2">
+   <rect x="0" y="0" width="684" height="478.8" />
   </clipPath>
  </defs>
 </svg>
