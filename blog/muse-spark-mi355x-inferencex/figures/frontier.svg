@@ -1,6 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" width="684pt" height="475.2pt" viewBox="0 0 684 475.2" version="1.1" role="img" aria-labelledby="figure-title figure-description">
- <title id="figure-title">Frontier</title><desc id="figure-description">Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points.</desc><metadata>
+ <title id="figure-title">Frontier</title>
+ <desc id="figure-description">Throughput per GPU against interactivity for TokenSpeed and SGLang on MI355X, one curve per engine through six matched points.</desc>
+ <metadata>
   <rdf:RDF>
    <ns2:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
@@ -38,7 +40,6 @@
       </g>
      </g>
      <g id="text_1">
-      
       <g style="fill: #57606a" transform="translate(62.169844 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-30" d="M 3234 1944  Q 3234 825 2848 381  Q 2463 -63 1800 -63  Q 1156 -63 764 368  Q 372 800 359 1872  L 359 2638  Q 359 3753 750 4183  Q 1141 4613 1794 4613  Q 2447 4613 2834 4195  Q 3222 3778 3234 2709  L 3234 1944  z M 2653 2734  Q 2653 3503 2434 3822  Q 2216 4141 1794 4141  Q 1388 4141 1167 3831  Q 947 3522 941 2778  L 941 1850  Q 941 1088 1164 750  Q 1388 413 1800 413  Q 2222 413 2436 745  Q 2650 1078 2653 1825  L 2653 2734  z " transform="scale(0.015625)" />
@@ -57,7 +58,6 @@
       </g>
      </g>
      <g id="text_2">
-      
       <g style="fill: #57606a" transform="translate(135.749531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-31" d="M 2278 4575  L 2278 0  L 1700 0  L 1700 3853  L 534 3428  L 534 3950  L 2188 4575  L 2278 4575  z " transform="scale(0.015625)" />
@@ -78,7 +78,6 @@
       </g>
      </g>
      <g id="text_3">
-      
       <g style="fill: #57606a" transform="translate(214.949531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-32" d="M 3359 475  L 3359 0  L 381 0  L 381 416  L 1925 2134  Q 2306 2566 2439 2819  Q 2572 3072 2572 3328  Q 2572 3663 2364 3900  Q 2156 4138 1778 4138  Q 1322 4138 1097 3878  Q 872 3619 872 3213  L 294 3213  Q 294 3788 672 4200  Q 1050 4613 1778 4613  Q 2422 4613 2786 4278  Q 3150 3944 3150 3397  Q 3150 2997 2903 2592  Q 2656 2188 2297 1797  L 1078 475  L 3359 475  z " transform="scale(0.015625)" />
@@ -99,7 +98,6 @@
       </g>
      </g>
      <g id="text_4">
-      
       <g style="fill: #57606a" transform="translate(294.149531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-33" d="M 1222 2084  L 1222 2559  L 1647 2559  Q 2094 2563 2312 2784  Q 2531 3006 2531 3338  Q 2531 4138 1738 4138  Q 1369 4138 1141 3927  Q 913 3716 913 3359  L 334 3359  Q 334 3881 720 4247  Q 1106 4613 1738 4613  Q 2353 4613 2733 4286  Q 3113 3959 3113 3325  Q 3113 3072 2942 2784  Q 2772 2497 2397 2338  Q 2850 2191 3015 1884  Q 3181 1578 3181 1269  Q 3181 631 2768 284  Q 2356 -63 1741 -63  Q 1147 -63 722 267  Q 297 597 297 1203  L 875 1203  Q 875 844 1108 628  Q 1341 413 1741 413  Q 2138 413 2369 622  Q 2600 831 2600 1256  Q 2600 1681 2337 1882  Q 2075 2084 1634 2084  L 1222 2084  z " transform="scale(0.015625)" />
@@ -120,7 +118,6 @@
       </g>
      </g>
      <g id="text_5">
-      
       <g style="fill: #57606a" transform="translate(373.349531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-34" d="M 166 1397  L 2203 4550  L 2819 4550  L 2819 1531  L 3453 1531  L 3453 1056  L 2819 1056  L 2819 0  L 2241 0  L 2241 1056  L 166 1056  L 166 1397  z M 822 1531  L 2241 1531  L 2241 3766  L 2169 3638  L 822 1531  z " transform="scale(0.015625)" />
@@ -141,7 +138,6 @@
       </g>
      </g>
      <g id="text_6">
-      
       <g style="fill: #57606a" transform="translate(452.549531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-35" d="M 1109 2166  L 647 2284  L 875 4550  L 3209 4550  L 3209 4016  L 1366 4016  L 1228 2778  Q 1572 2975 1988 2975  Q 2616 2975 2980 2561  Q 3344 2147 3344 1450  Q 3344 797 2987 367  Q 2631 -63 1903 -63  Q 1350 -63 947 248  Q 544 559 481 1197  L 1031 1197  Q 1141 413 1903 413  Q 2313 413 2538 691  Q 2763 969 2763 1444  Q 2763 1872 2527 2164  Q 2291 2456 1853 2456  Q 1563 2456 1413 2378  Q 1263 2300 1109 2166  z " transform="scale(0.015625)" />
@@ -162,7 +158,6 @@
       </g>
      </g>
      <g id="text_7">
-      
       <g style="fill: #57606a" transform="translate(531.749531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-36" d="M 3291 1484  Q 3291 838 2930 387  Q 2569 -63 1878 -63  Q 1388 -63 1063 198  Q 738 459 577 861  Q 416 1263 416 1684  L 416 1956  Q 416 2597 595 3194  Q 775 3791 1247 4173  Q 1719 4556 2597 4556  L 2647 4556  L 2647 4066  Q 2041 4066 1705 3853  Q 1369 3641 1205 3302  Q 1041 2963 1006 2575  Q 1369 2984 1984 2984  Q 2438 2984 2727 2765  Q 3016 2547 3153 2201  Q 3291 1856 3291 1484  z M 997 1666  Q 997 1059 1267 737  Q 1538 416 1878 416  Q 2278 416 2498 708  Q 2719 1000 2719 1456  Q 2719 1863 2516 2184  Q 2313 2506 1891 2506  Q 1588 2506 1341 2325  Q 1094 2144 997 1884  L 997 1666  z " transform="scale(0.015625)" />
@@ -183,7 +178,6 @@
       </g>
      </g>
      <g id="text_8">
-      
       <g style="fill: #57606a" transform="translate(610.949531 408.916) scale(0.1 -0.1)">
        <defs>
         <path id="Roboto-Regular-37" d="M 3319 4550  L 3319 4225  L 1434 0  L 825 0  L 2706 4075  L 244 4075  L 244 4550  L 3319 4550  z " transform="scale(0.015625)" />
@@ -195,7 +189,6 @@
      </g>
     </g>
     <g id="text_9">
-     
      <g style="fill: #57606a" transform="translate(272.127187 423.771312) scale(0.11 -0.11)">
       <defs>
        <path id="Roboto-Regular-49" d="M 1175 4550  L 1175 0  L 572 0  L 572 4550  L 1175 4550  z " transform="scale(0.015625)" />
@@ -275,7 +268,6 @@
       </g>
      </g>
      <g id="text_10">
-      
       <g style="fill: #57606a" transform="translate(47.290938 398.166) scale(0.1 -0.1)">
        <use xlink:href="#Roboto-Regular-30" />
        <use xlink:href="#Roboto-Regular-6b" transform="translate(56.201172 0)" />
@@ -292,7 +284,6 @@
       </g>
      </g>
      <g id="text_11">
-      
       <g style="fill: #57606a" transform="translate(41.670625 340.086) scale(0.1 -0.1)">
        <use xlink:href="#Roboto-Regular-31" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -310,7 +301,6 @@
       </g>
      </g>
      <g id="text_12">
-      
       <g style="fill: #57606a" transform="translate(41.670625 282.006) scale(0.1 -0.1)">
        <use xlink:href="#Roboto-Regular-32" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -328,7 +318,6 @@
       </g>
      </g>
      <g id="text_13">
-      
       <g style="fill: #57606a" transform="translate(41.670625 223.926) scale(0.1 -0.1)">
        <use xlink:href="#Roboto-Regular-33" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -346,7 +335,6 @@
       </g>
      </g>
      <g id="text_14">
-      
       <g style="fill: #57606a" transform="translate(41.670625 165.846) scale(0.1 -0.1)">
        <use xlink:href="#Roboto-Regular-34" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -364,7 +352,6 @@
       </g>
      </g>
      <g id="text_15">
-      
       <g style="fill: #57606a" transform="translate(41.670625 107.766) scale(0.1 -0.1)">
        <use xlink:href="#Roboto-Regular-35" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -373,7 +360,6 @@
      </g>
     </g>
     <g id="text_16">
-     
      <g style="fill: #57606a" transform="translate(35.145781 341.621328) rotate(-90) scale(0.11 -0.11)">
       <defs>
        <path id="Roboto-Regular-54" d="M 156 4056  L 156 4550  L 3672 4550  L 3672 4056  L 2209 4056  L 2209 0  L 1616 0  L 1616 4056  L 156 4056  z " transform="scale(0.015625)" />
@@ -454,7 +440,6 @@
     </g>
    </g>
    <g id="text_17">
-    
     <g style="fill: #57606a" transform="translate(157.139881 280.616787) scale(0.105 -0.105)">
      <defs>
       <path id="Roboto-Regular-38" d="M 3244 1231  Q 3244 606 2826 271  Q 2409 -63 1796 -63  Q 1184 -63 767 271  Q 350 606 350 1231  Q 350 1613 554 1905  Q 759 2197 1109 2347  Q 806 2494 629 2762  Q 453 3031 453 3366  Q 453 3963 833 4288  Q 1213 4613 1794 4613  Q 2378 4613 2758 4288  Q 3138 3963 3138 3366  Q 3138 3028 2956 2761  Q 2775 2494 2472 2347  Q 2825 2197 3034 1903  Q 3244 1609 3244 1231  z M 2559 3356  Q 2559 3697 2346 3917  Q 2134 4138 1793 4138  Q 1453 4138 1243 3927  Q 1034 3716 1034 3356  Q 1034 3003 1243 2790  Q 1453 2578 1797 2578  Q 2138 2578 2348 2790  Q 2559 3003 2559 3356  z M 2663 1244  Q 2663 1625 2420 1865  Q 2178 2106 1791 2106  Q 1394 2106 1161 1865  Q 928 1625 928 1244  Q 928 850 1161 631  Q 1394 413 1797 413  Q 2200 413 2431 631  Q 2663 850 2663 1244  z " transform="scale(0.015625)" />
@@ -474,7 +459,6 @@
      <use xlink:href="#Roboto-Regular-32" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-38" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #57606a" transform="translate(176.018553 292.701631) scale(0.105 -0.105)">
      <defs>
       <path id="Roboto-Regular-2e" d="M 450 306  Q 450 453 542 554  Q 634 656 809 656  Q 984 656 1076 554  Q 1169 453 1169 306  Q 1169 163 1076 62  Q 984 -38 809 -38  Q 634 -38 542 62  Q 450 163 450 306  z " transform="scale(0.015625)" />
@@ -493,7 +477,6 @@
     </g>
    </g>
    <g id="text_18">
-    
     <g style="fill: #57606a" transform="translate(278.553481 356.231139) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -510,7 +493,6 @@
      <use xlink:href="#Roboto-Regular-31" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-30" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #57606a" transform="translate(303.333481 368.315983) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-33" />
      <use xlink:href="#Roboto-Regular-37" transform="translate(56.201172 0)" />
@@ -525,7 +507,6 @@
     </g>
    </g>
    <g id="text_19">
-    
     <g style="fill: #57606a" transform="translate(384.959609 376.553331) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -541,7 +522,6 @@
      <use xlink:href="#Roboto-Regular-20" transform="translate(547.753906 0)" />
      <use xlink:href="#Roboto-Regular-36" transform="translate(572.558594 0)" />
     </g>
-    
     <g style="fill: #57606a" transform="translate(403.838281 388.638175) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-35" />
      <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -569,7 +549,6 @@
     </g>
    </g>
    <g id="text_20">
-    
     <g style="fill: #1f2328" transform="translate(253.34632 247.24989) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -586,7 +565,6 @@
      <use xlink:href="#Roboto-Regular-32" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-38" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #1f2328" transform="translate(253.34632 259.334733) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-32" />
      <use xlink:href="#Roboto-Regular-32" transform="translate(56.201172 0)" />
@@ -602,7 +580,6 @@
     </g>
    </g>
    <g id="text_21">
-    
     <g style="fill: #1f2328" transform="translate(458.7436 324.721059) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -619,7 +596,6 @@
      <use xlink:href="#Roboto-Regular-31" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-30" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #1f2328" transform="translate(458.7436 336.805903) scale(0.105 -0.105)">
      <defs>
       <path id="Roboto-Regular-39" d="M 3175 2563  Q 3175 2119 3098 1667  Q 3022 1216 2801 836  Q 2581 456 2151 225  Q 1722 -6 953 -6  L 953 484  Q 1644 484 1980 700  Q 2316 916 2448 1264  Q 2581 1613 2597 2006  Q 2416 1791 2162 1656  Q 1909 1522 1613 1522  Q 1163 1522 875 1747  Q 588 1972 450 2320  Q 313 2669 313 3041  Q 313 3691 670 4152  Q 1028 4613 1725 4613  Q 2244 4613 2564 4344  Q 2884 4075 3029 3653  Q 3175 3231 3175 2772  L 3175 2563  z M 881 3072  Q 881 2666 1086 2334  Q 1291 2003 1706 2003  Q 2003 2003 2245 2181  Q 2488 2359 2600 2622  L 2600 2850  Q 2600 3472 2336 3803  Q 2072 4134 1725 4134  Q 1322 4134 1101 3829  Q 881 3525 881 3072  z " transform="scale(0.015625)" />
@@ -637,7 +613,6 @@
     </g>
    </g>
    <g id="text_22">
-    
     <g style="fill: #1f2328" transform="translate(584.63992 342.484827) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -653,7 +628,6 @@
      <use xlink:href="#Roboto-Regular-20" transform="translate(547.753906 0)" />
      <use xlink:href="#Roboto-Regular-36" transform="translate(572.558594 0)" />
     </g>
-    
     <g style="fill: #1f2328" transform="translate(584.63992 354.569671) scale(0.105 -0.105)">
      <use xlink:href="#Roboto-Regular-36" />
      <use xlink:href="#Roboto-Regular-34" transform="translate(56.201172 0)" />
@@ -668,7 +642,6 @@
     </g>
    </g>
    <g id="text_23">
-    
     <g style="fill: #57606a" transform="translate(183.78 127.351812) scale(0.11 -0.11)">
      <use xlink:href="#Roboto-Regular-34" />
      <use xlink:href="#Roboto-Regular-20" transform="translate(56.201172 0)" />
@@ -679,7 +652,6 @@
     </g>
    </g>
    <g id="text_24">
-    
     <g style="fill: #57606a" transform="translate(262.98 231.895813) scale(0.11 -0.11)">
      <use xlink:href="#Roboto-Regular-38" />
      <use xlink:href="#Roboto-Regular-20" transform="translate(56.201172 0)" />
@@ -693,7 +665,6 @@
     <g id="patch_5">
      <path d="M 380.35 315.298053  L 494.517969 315.298053  Q 497.267969 315.298053 497.267969 312.548053  L 497.267969 298.559147  Q 497.267969 295.809147 494.517969 295.809147  L 380.35 295.809147  Q 377.6 295.809147 377.6 298.559147  L 377.6 312.548053  Q 377.6 315.298053 380.35 315.298053  z " style="fill: #2a78d6" />
     </g>
-    
     <g style="fill: #ffffff" transform="translate(381.78 308.673991) scale(0.11 -0.11)">
      <defs>
       <path id="Roboto-Bold-4d" d="M 2800 1250  L 3966 4550  L 5194 4550  L 5194 0  L 4253 0  L 4253 1244  L 4347 3381  L 3122 0  L 2478 0  L 1253 3381  L 1347 1244  L 1347 0  L 406 0  L 406 4550  L 1634 4550  L 2800 1250  z " transform="scale(0.015625)" />
@@ -738,7 +709,6 @@
     <g id="patch_6">
      <path d="M 157.006 366.408453  L 247.671781 366.408453  Q 250.421781 366.408453 250.421781 363.658453  L 250.421781 349.669547  Q 250.421781 346.919547 247.671781 346.919547  L 157.006 346.919547  Q 154.256 346.919547 154.256 349.669547  L 154.256 363.658453  Q 154.256 366.408453 157.006 366.408453  z " style="fill: #eb6834" />
     </g>
-    
     <g style="fill: #ffffff" transform="translate(158.436 359.784391) scale(0.11 -0.11)">
      <defs>
       <path id="Roboto-Bold-47" d="M 4009 2391  L 4009 575  Q 3847 381 3433 159  Q 3019 -63 2269 -63  Q 1384 -63 839 510  Q 294 1084 294 2138  L 294 2409  Q 294 3463 816 4039  Q 1338 4616 2203 4616  Q 3088 4616 3509 4191  Q 3931 3766 4006 3103  L 3094 3103  Q 3041 3447 2847 3653  Q 2653 3859 2228 3859  Q 1306 3859 1250 2584  L 1247 2138  Q 1247 1419 1514 1056  Q 1781 694 2319 694  Q 2656 694 2825 770  Q 2994 847 3069 919  L 3069 1703  L 2219 1703  L 2219 2391  L 4009 2391  z " transform="scale(0.015625)" />
@@ -775,7 +745,6 @@
      </g>
      <g id="line2d_34" />
      <g id="text_27">
-      
       <g style="fill: #57606a" transform="translate(413.981719 238.346) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-35" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -788,7 +757,6 @@
      </g>
      <g id="line2d_36" />
      <g id="text_28">
-      
       <g style="fill: #57606a" transform="translate(490.652578 238.346) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-31" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -802,7 +770,6 @@
      </g>
      <g id="line2d_38" />
      <g id="text_29">
-      
       <g style="fill: #57606a" transform="translate(569.852578 238.346) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-31" />
        <use xlink:href="#Roboto-Regular-35" transform="translate(56.201172 0)" />
@@ -818,7 +785,6 @@
      </g>
      <g id="line2d_40" />
      <g id="text_30">
-      
       <g style="fill: #57606a" transform="translate(337.501563 217.6902) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-34" />
        <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -832,7 +798,6 @@
      </g>
      <g id="line2d_42" />
      <g id="text_31">
-      
       <g style="fill: #57606a" transform="translate(337.501563 180.9414) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-34" />
        <use xlink:href="#Roboto-Regular-34" transform="translate(56.201172 0)" />
@@ -846,7 +811,6 @@
      </g>
      <g id="line2d_44" />
      <g id="text_32">
-      
       <g style="fill: #57606a" transform="translate(337.501563 144.1926) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-34" />
        <use xlink:href="#Roboto-Regular-38" transform="translate(56.201172 0)" />
@@ -860,7 +824,6 @@
      </g>
      <g id="line2d_46" />
      <g id="text_33">
-      
       <g style="fill: #57606a" transform="translate(337.501563 107.4438) scale(0.09 -0.09)">
        <use xlink:href="#Roboto-Regular-35" />
        <use xlink:href="#Roboto-Regular-32" transform="translate(56.201172 0)" />
@@ -901,7 +864,6 @@
     </g>
    </g>
    <g id="text_34">
-    
     <g style="fill: #57606a" transform="translate(379.607969 150.059069) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -918,7 +880,6 @@
      <use xlink:href="#Roboto-Regular-34" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-30" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #57606a" transform="translate(402.027969 160.992975) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-37" />
      <use xlink:href="#Roboto-Regular-32" transform="translate(56.201172 0)" />
@@ -933,7 +894,6 @@
     </g>
    </g>
    <g id="text_35">
-    
     <g style="fill: #57606a" transform="translate(418.574369 185.930583) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -950,7 +910,6 @@
      <use xlink:href="#Roboto-Regular-33" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-36" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #57606a" transform="translate(440.994369 196.86449) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-39" />
      <use xlink:href="#Roboto-Regular-37" transform="translate(56.201172 0)" />
@@ -965,7 +924,6 @@
     </g>
    </g>
    <g id="text_36">
-    
     <g style="fill: #57606a" transform="translate(459.124769 218.705828) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -982,7 +940,6 @@
      <use xlink:href="#Roboto-Regular-32" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-38" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #57606a" transform="translate(476.205472 229.639734) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-31" />
      <use xlink:href="#Roboto-Regular-32" transform="translate(56.201172 0)" />
@@ -1011,7 +968,6 @@
     </g>
    </g>
    <g id="text_37">
-    
     <g style="fill: #1f2328" transform="translate(466.21568 107.925748) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -1028,7 +984,6 @@
      <use xlink:href="#Roboto-Regular-34" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-30" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #1f2328" transform="translate(466.21568 118.859654) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-37" />
      <use xlink:href="#Roboto-Regular-39" transform="translate(56.201172 0)" />
@@ -1043,7 +998,6 @@
     </g>
    </g>
    <g id="text_38">
-    
     <g style="fill: #1f2328" transform="translate(512.50512 155.374345) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -1060,7 +1014,6 @@
      <use xlink:href="#Roboto-Regular-33" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-36" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #1f2328" transform="translate(512.50512 166.308252) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-31" />
      <use xlink:href="#Roboto-Regular-30" transform="translate(56.201172 0)" />
@@ -1076,7 +1029,6 @@
     </g>
    </g>
    <g id="text_39">
-    
     <g style="fill: #1f2328" transform="translate(551.20224 190.923511) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-63" />
      <use xlink:href="#Roboto-Regular-6f" transform="translate(52.34375 0)" />
@@ -1093,7 +1045,6 @@
      <use xlink:href="#Roboto-Regular-32" transform="translate(572.558594 0)" />
      <use xlink:href="#Roboto-Regular-38" transform="translate(628.759766 0)" />
     </g>
-    
     <g style="fill: #1f2328" transform="translate(551.20224 201.857417) scale(0.095 -0.095)">
      <use xlink:href="#Roboto-Regular-31" />
      <use xlink:href="#Roboto-Regular-32" transform="translate(56.201172 0)" />
@@ -1109,7 +1060,6 @@
     </g>
    </g>
    <g id="text_40">
-    
     <g style="fill: #1f2328" transform="translate(355.68 85.288) scale(0.105 -0.105)">
      <defs>
       <path id="Roboto-Regular-6d" d="M 1794 2956  Q 1225 2956 1016 2478  L 1016 0  L 434 0  L 434 3381  L 984 3381  L 1000 3013  Q 1366 3444 2000 3444  Q 2325 3444 2579 3314  Q 2834 3184 2969 2900  Q 3138 3144 3408 3294  Q 3678 3444 4044 3444  Q 4588 3444 4883 3153  Q 5178 2863 5178 2222  L 5178 0  L 4597 0  L 4597 2228  Q 4597 2653 4401 2804  Q 4206 2956 3875 2956  Q 3525 2956 3325 2748  Q 3125 2541 3094 2244  L 3094 0  L 2516 0  L 2516 2225  Q 2516 2622 2319 2789  Q 2122 2956 1794 2956  z " transform="scale(0.015625)" />
@@ -1138,7 +1088,6 @@
    </g>
   </g>
   <g id="text_41">
-   
    <g style="fill: #1f2328" transform="translate(20.52 26.136) scale(0.18 -0.18)">
     <defs>
      <path id="Roboto-Bold-75" d="M 2400 0  L 2375 347  Q 2044 -63 1450 -63  Q 953 -63 642 228  Q 331 519 328 1181  L 328 3381  L 1231 3381  L 1231 1188  Q 1231 906 1365 789  Q 1500 672 1709 672  Q 2169 672 2344 994  L 2344 3381  L 3250 3381  L 3250 0  L 2400 0  z " transform="scale(0.015625)" />
@@ -1212,7 +1161,6 @@
    </g>
   </g>
   <g id="text_42">
-   
    <g style="fill: #57606a" transform="translate(20.52 55.77) scale(0.11 -0.11)">
     <defs>
      <path id="Roboto-Regular-2c" d="M 966 688  L 966 222  Q 966 -63 822 -380  Q 678 -697 419 -909  L 91 -681  Q 391 -263 400 175  L 400 688  L 966 688  z " transform="scale(0.015625)" />
@@ -1309,7 +1257,6 @@
     <use xlink:href="#Roboto-Regular-79" transform="translate(4058.447266 0)" />
     <use xlink:href="#Roboto-Regular-2e" transform="translate(4105.761719 0)" />
    </g>
-   
    <g style="fill: #57606a" transform="translate(20.52 69.255313) scale(0.11 -0.11)">
     <defs>
      <path id="Roboto-Regular-62" d="M 3303 1653  Q 3303 913 2959 425  Q 2616 -63 1988 -63  Q 1347 -63 1000 391  L 969 0  L 438 0  L 438 4800  L 1019 4800  L 1019 3016  Q 1363 3444 1981 3444  Q 2619 3444 2961 2969  Q 3303 2494 3303 1719  L 3303 1653  z M 1838 2956  Q 1522 2956 1325 2804  Q 1128 2653 1019 2431  L 1019 959  Q 1131 734 1331 581  Q 1531 428 1844 428  Q 2313 428 2517 789  Q 2722 1150 2722 1653  L 2722 1719  Q 2722 2222 2526 2589  Q 2331 2956 1838 2956  z " transform="scale(0.015625)" />
@@ -1347,7 +1294,6 @@
    </g>
   </g>
   <g id="text_43">
-   
    <g style="fill: #57606a" transform="translate(20.52 446.402812) scale(0.09 -0.09)">
     <defs>
      <path id="Roboto-Regular-53" d="M 2953 1150  Q 2953 1463 2742 1650  Q 2531 1838 1856 2036  Q 1181 2234 789 2542  Q 397 2850 397 3375  Q 397 3906 820 4259  Q 1244 4613 1944 4613  Q 2713 4613 3130 4191  Q 3547 3769 3547 3238  L 2947 3238  Q 2947 3619 2700 3869  Q 2453 4119 1944 4119  Q 1463 4119 1231 3908  Q 1000 3697 1000 3381  Q 1000 3097 1245 2908  Q 1491 2719 2044 2563  Q 2834 2341 3196 2014  Q 3559 1688 3559 1156  Q 3559 600 3125 268  Q 2691 -63 1972 -63  Q 1553 -63 1158 93  Q 763 250 508 558  Q 253 866 253 1319  L 853 1319  Q 853 853 1193 640  Q 1534 428 1972 428  Q 2444 428 2698 623  Q 2953 819 2953 1150  z " transform="scale(0.015625)" />
@@ -1459,7 +1405,6 @@
     <use xlink:href="#Roboto-Regular-73" transform="translate(4524.902344 0)" />
     <use xlink:href="#Roboto-Regular-2e" transform="translate(4576.513672 0)" />
    </g>
-   
    <g style="fill: #57606a" transform="translate(20.52 457.561547) scale(0.09 -0.09)">
     <defs>
      <path id="Roboto-Regular-4c" d="M 3288 491  L 3288 0  L 528 0  L 528 4550  L 1131 4550  L 1131 491  L 3288 491  z " transform="scale(0.015625)" />
@@ -1570,7 +1515,6 @@
     <use xlink:href="#Roboto-Regular-73" transform="translate(4281.396484 0)" />
     <use xlink:href="#Roboto-Regular-2e" transform="translate(4333.007812 0)" />
    </g>
-   
    <g style="fill: #57606a" transform="translate(20.52 468.720281) scale(0.09 -0.09)">
     <defs>
      <path id="Roboto-Regular-23" d="M 2144 0  L 2394 1281  L 1569 1281  L 1319 0  L 872 0  L 1122 1281  L 372 1281  L 372 1713  L 1206 1713  L 1419 2816  L 609 2816  L 609 3250  L 1503 3250  L 1756 4550  L 2206 4550  L 1953 3250  L 2778 3250  L 3031 4550  L 3478 4550  L 3225 3250  L 3859 3250  L 3859 2816  L 3141 2816  L 2925 1713  L 3625 1713  L 3625 1281  L 2841 1281  L 2591 0  L 2144 0  z M 1653 1713  L 2478 1713  L 2694 2816  L 1869 2816  L 1653 1713  z " transform="scale(0.015625)" />

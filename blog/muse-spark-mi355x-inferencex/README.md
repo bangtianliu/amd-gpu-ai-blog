@@ -33,8 +33,11 @@ full-response inter-token latency.
 
 *Figure 1. Total throughput per GPU and interactivity for tested Muse Spark
 Open FP4 serving configurations. The diamond marks TokenSpeed on eight MI355X
-GPUs at concurrency 1. Each NVIDIA curve connects the leading published
-points for its hardware across the available recipes. B200, B300 and GB200
+GPUs at concurrency 1. The MI355X curve connects the leading points of the
+#5211 sweep: the seven that no other point of the sweep beats on both axes
+(concurrency 6, 10, 16 and 28 on eight GPUs; 28, 36 and 40 on four). Each
+NVIDIA curve connects the leading published points for its hardware the same
+way, across the available recipes. B200, B300 and GB200
 points use SGLang. GB300 points come from SGLang, Dynamo-SGLang and TensorRT-LLM
 configurations. GPU count, concurrency and other settings can differ between
 points.*
@@ -483,6 +486,26 @@ internal measurements.¹*
 
 At concurrency 1 on eight MI355X GPUs, the TokenSpeed sweep measured
 **600.4 output tokens/s per user** and **3,810 total tokens/s per GPU**.¹
+
+All eleven TokenSpeed points of the #5211 sweep (\* marks the points no other
+point beats on both axes, which Figure 1 connects):
+
+| GPUs | Concurrency | Interactivity (tokens/s per user) | Throughput (tokens/s per GPU) | Time to first token, p50 / p90 (s) | Requests measured |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 1 | 600.4 | 3,810 | 0.20 / 0.4 | 332 |
+| 8 | 2 | 532.2 | 3,989 | 0.23 / 0.8 | 539 |
+| 8 | 4 | 496.1 | 4,991 | 0.17 / 1.7 | 728 |
+| 8 | 6* | 643.5 | 5,976 | 0.31 / 5.8 | 1,047 |
+| 8 | 8 | 468.7 | 7,818 | 0.62 / 4.0 | 1,392 |
+| 8 | 10* | 484.6 | 9,034 | 1.67 / 5.4 | 1,574 |
+| 8 | 16* | 439.7 | 12,475 | 4.54 / 12.7 | 2,391 |
+| 8 | 28* | 225.2 | 22,373 | 2.70 / 12.9 | 4,018 |
+| 4 | 28* | 125.9 | 41,140 | 1.57 / 6.9 | 3,873 |
+| 4 | 36* | 101.4 | 45,880 | 2.31 / 9.9 | 4,260 |
+| 4 | 40* | 78.5 | 48,868 | 1.84 / 6.5 | 4,592 |
+
+The four-GPU concurrency-28 point is the run's second attempt; the eight-GPU
+concurrency-10 hour crossed 00:00 UTC and was not re-run (endnote 1).
 
 ### How each number in the article was measured
 

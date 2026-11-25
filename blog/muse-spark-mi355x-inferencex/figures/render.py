@@ -308,7 +308,10 @@ def frontier_hardware(preview_dir):
         badge(title, (interactivity[anchor], throughput[anchor]), color, offset, alignment)
 
     amd_color = "#bd3833"
-    points = sorted(p["tokenspeed"] for p in results["points"])
+    # The MI355X curve is built like the NVIDIA ones: the points of the whole
+    # sweep that no other point beats on both axes.
+    sweep = [(p["interactivity"], p["throughput_per_gpu"]) for p in results["tokenspeed_sweep"]["points"]]
+    points = sorted(a for a in sweep if not any(b[0] >= a[0] and b[1] >= a[1] and b != a for b in sweep))
     x, y = zip(*points)
     draw_series(x, y, amd_color)
     badge("MI355X (TokenSpeed)", points[-2], amd_color, (13, 22), "left")
