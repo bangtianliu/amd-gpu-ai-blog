@@ -165,7 +165,7 @@ running-request caps of 13, 20 and 80 at concurrency 28, 36 and 40. At larger ba
 sizes, weight bandwidth matters more because each step reads the expert weights the
 batch selects. The kernel section below describes how the EP4 path makes those reads
 more efficient. [InferenceX
-recipe](https://github.com/SemiAnalysisAI/InferenceX/pull/5211/files)
+recipe](https://github.com/SemiAnalysisAI/InferenceX/tree/main/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/musespark/tokenspeed/mi355x-fp4)
 
 TP8 introduces a collective after every MoE layer, in addition to the collectives of
 attention. At decode, each of these moves only a few kilobytes per row, yet the
