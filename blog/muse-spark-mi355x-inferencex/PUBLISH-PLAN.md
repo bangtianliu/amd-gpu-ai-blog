@@ -3,14 +3,19 @@
 InferenceX#5211 merged on 2026-11-25 and SemiAnalysis published its results the
 same day: eleven TokenSpeed MI355X points, with all six points that have an
 SGLang match ahead on both interactivity and throughput per GPU. The article's
-numbers are those published values, and Figure 1 is the chart downloaded from
-the InferenceX dashboard on that date.
+numbers are those published values. Figure 1 is the InferenceX chart for
+Muse Spark Open on its External TCO basis (total tokens per $1 TCO against P90
+interactivity), updated that date and used verbatim; its SHA-256 is recorded
+in `data/results.json`. The appendix table uses a different metric, throughput
+per GPU.
 
 ## Before publication
 
 1. Legal review of Figure 1. It is InferenceX's own chart and shows hardware
-   from several vendors (AMD, NVIDIA, Google), so it is a cross-hardware
-   comparison. Allow a few business days.
+   from several vendors (AMD MI355X; NVIDIA B200, B300, GB200, GB300, H200;
+   Google TPU7x, marked as an official preview), so it is a cross-hardware
+   comparison, and its vertical axis depends on SemiAnalysis's TCO model.
+   Allow a few business days.
 2. Remove the draft note at the top of the article.
 3. If the publication date is later than a new InferenceX update, download the
    chart again and recheck the numbers against the API

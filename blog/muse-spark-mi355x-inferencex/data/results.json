@@ -275,8 +275,19 @@
     ]
   },
   "figure_1": {
-    "file": "figures/inferencex-muse-spark-open-agentx-2026-11-25.png",
-    "source": "https://inferencex.semianalysis.com/infx/inference?g_model=Muse-Spark-Open",
-    "how": "The dashboard's own 'Download chart' > 'Download PNG' export, default view (interactivity against total tokens per $1 TCO), downloaded 2026-11-25."
+    "file": "figures/inferencex-muse-spark-open-agentx-external-tco-2026-11-25.png",
+    "sha256": "3ddb64230ae63ebc3a7039d85c16bd33bc77c9bd24f31b3e86aa96d58528c0d5",
+    "size": "975x717",
+    "source": "https://inferencex.semianalysis.com/infx/inference/muse-spark-open",
+    "what": "InferenceX chart selected by the author, used verbatim: Muse Spark Open agentic total tokens per $1 TCO against P90 interactivity, TCO basis External, updated 2026-11-25. Series: MI355X (TokenSpeed), B200, B300, GB200 NVL72, H200, TPU7x (SGLang), GB300 NVL72 (Dynamo SGLang). TPU7x is marked InferenceX Official Preview. Vera Rubin is not on this chart.",
+    "chip_hour_usd": {
+      "GB300": 2.31,
+      "GB200": 1.86,
+      "B300": 2.26,
+      "B200": 1.73,
+      "MI355X": 1.5,
+      "H200": 1.22,
+      "TPU7x": 1.21
+    }
   }
 }

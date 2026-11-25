@@ -28,21 +28,25 @@ the trade-off by plotting total token throughput against interactivity: output
 tokens per second per user, calculated as the reciprocal of the 90th-percentile
 full-response inter-token latency.
 
-![The InferenceX chart for Muse Spark Open: agentic total tokens per dollar of total cost of ownership against P90 interactivity, with one curve per hardware and serving engine, including MI355X with TokenSpeed.](figures/inferencex-muse-spark-open-agentx-2026-11-25.png)
+![InferenceX chart for Muse Spark Open: agentic total tokens per $1 of external total cost of ownership against P90 interactivity, with curves for MI355X with TokenSpeed, B200, B300, GB200 NVL72, GB300 NVL72, H200 and TPU7x.](figures/inferencex-muse-spark-open-agentx-external-tco-2026-11-25.png)
 
 *Figure 1. Muse Spark Open agentic total tokens per $1 of total cost of
-ownership (TCO) versus P90 interactivity, as charted by InferenceX and updated
-November 25, 2026. The MI355X curve is TokenSpeed. The InferenceX TCO model
-assumes, per chip-hour at large hyperscaler volume, $1.50 for MI355X, $1.73
-for B200, $2.26 for B300, $1.86 for GB200, $2.31 for GB300, $1.22 for H200,
-$3.61 for Vera Rubin and $1.03 for TPU7x. InferenceX marks the Vera Rubin
-NVL72 and TPU7x curves as official previews whose results may change. GPU
-count, concurrency and other settings differ between points.*
+ownership (TCO) versus P90 interactivity, as charted by InferenceX on its
+External TCO basis and updated November 25, 2026. The MI355X curve is
+TokenSpeed; the B200, B300, GB200 NVL72, H200 and TPU7x curves are SGLang and
+the GB300 NVL72 curve is Dynamo with SGLang. The InferenceX TCO model assumes,
+per chip-hour when owning at large hyperscaler volume, $1.50 for MI355X, $1.73
+for B200, $2.26 for B300, $1.86 for GB200, $2.31 for GB300, $1.22 for H200 and
+$1.21 for TPU7x. InferenceX marks the TPU7x curve as an official preview whose
+results may change. GPU count, concurrency and other settings differ between
+points. The vertical axis is tokens per dollar, a different metric from the
+throughput per GPU used in the [appendix table](#benchmark-results-in-full).*
 
-*Source: [SemiAnalysis InferenceX™](https://inferencex.semianalysis.com/infx/inference?g_model=Muse-Spark-Open),
-AgentX, chart downloaded on November 25, 2026. SemiAnalysis ran and published
-these benchmarks; they are separate from AMD internal measurements.
-Cross-hardware comparison: for legal review before external publication.¹*
+*Source: [SemiAnalysis InferenceX™](https://inferencex.semianalysis.com/infx/inference/muse-spark-open),
+AgentX, chart of November 25, 2026, reproduced unmodified. SemiAnalysis ran
+and published these benchmarks and the TCO model; they are separate from AMD
+internal measurements. Cross-hardware comparison: for legal review before
+external publication.¹*
 
 **Highlights**
 
@@ -443,10 +447,14 @@ published on the snapshot date and may change as either recipe is updated. The t
 between tested recipes at matched GPU count and concurrency. The benchmark's
 throughput runs use synthetic draft acceptance from its reference curve.
 
-Figure 1 is InferenceX's own chart for this model, downloaded from the
-[dashboard](https://inferencex.semianalysis.com/infx/inference?g_model=Muse-Spark-Open)
-on November 25, 2026 with its default settings. The published rows behind it
-are in the [InferenceX API](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-25&exact=false).
+Figure 1 is InferenceX's own chart for this model, from
+[inferencex.semianalysis.com/infx/inference/muse-spark-open](https://inferencex.semianalysis.com/infx/inference/muse-spark-open),
+updated November 25, 2026 and reproduced unmodified. It uses InferenceX's
+External TCO basis and plots total tokens per $1 of TCO; the chip-hour rates
+in the caption are the ones printed on the chart. The published rows behind
+it are in the [InferenceX API](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-25&exact=false).
+The appendix table reports throughput per GPU, which does not depend on the
+TCO model.
 
 ² TokenSpeed team measurement on AMD Instinct MI355X; setup for each number in the
 [appendix](#how-each-number-in-the-article-was-measured). Kernel and decode-step
@@ -468,7 +476,8 @@ benchmark table are TokenSpeed team measurements (endnote 2).
 
 *Source: SemiAnalysis InferenceX™, AgentX benchmark. These results are
 SemiAnalysis's own testing, as published by SemiAnalysis; they are separate from AMD
-internal measurements.¹*
+internal measurements. Throughput here is total tokens per second per GPU, not
+the tokens per $1 of TCO that Figure 1 plots.¹*
 
 | GPUs | Concurrency | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
 |---:|---:|---:|---:|
