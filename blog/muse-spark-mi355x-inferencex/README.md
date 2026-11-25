@@ -55,8 +55,8 @@ external publication.¹*
 **Highlights**
 
 - **A new MI355X frontier.** TokenSpeed is ahead of the published baseline on both
-  interactivity and total throughput per GPU at all six matched operating points in
-  the published results.¹
+  interactivity and total throughput per GPU at all six matched operating points:
+  by 2.5–30% on interactivity and by 0.5–13% on throughput.¹
 
 - **High interactivity at low concurrency.** On eight MI355X GPUs, TokenSpeed
   reaches 645 output tokens/s per user at concurrency 6 and 485 at concurrency
@@ -88,7 +88,7 @@ process only the new tokens while attention reads the full cached context. Prefi
 reuse avoids re-projecting the cached tokens, while attention still reads the cached
 keys and values.
 
-That decode time is what the agent sees. Its calls are serialized, so each step
+Once the prompt is processed, decode time is what the agent sees. Its calls are serialized, so each step
 starts only after the last token of the previous one, and per-user token latency,
 including its tail, determines how fast a task completes. AgentX, which replays
 recorded coding-agent sessions, reflects this by scoring interactivity at the 90th
@@ -138,8 +138,8 @@ token is similar and the EP8 recipe processes 2.9% more total tokens per second
 ![Time per output token for TP8 with EP8 and TP8 with EP1 at concurrency 1 to 16.](figures/word-draft/expert-parallelism-decode.png)
 
 *Figure 2. Decode speed of the two eight-GPU layouts, 8k input and 1k output tokens,
-median of three runs.²*
-[#2561](https://github.com/lightseekorg/tokenspeed/pull/2561)
+median of three runs. Measured on the build of that change with fixed-length
+requests; absolute times are not comparable with the later figures.²* Source: [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561)
 
 Sharding every expert has a cost in prefill. A prompt chunk has thousands of rows,
 and with expert TP every GPU originally reduced the expert outputs of all of them.
@@ -151,14 +151,22 @@ about 35% higher than with EP8 (Figure 3).
 ![Time to first token for TP8 with EP8, TP8 with EP1 summing every token, and TP8 with EP1 with owned-row prefill.](figures/word-draft/owned-row-prefill.png)
 
 *Figure 3. Time to first token of the two eight-GPU layouts, with and without
-owned-row prefill. Same benchmark setup as Figure 2.²*
-[#2561](https://github.com/lightseekorg/tokenspeed/pull/2561)
+owned-row prefill. Same benchmark setup as Figure 2.²* Source: [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561)
 
 The eight-GPU recipes use attention TP8 and MoE TP8/EP1. At concurrency points from
 2 to 16, the running-request cap is two, or one at concurrency 6. That lets eligible
 decode steps take the monokernel while additional sessions queue. Changing
 `--max-num-seqs` or choosing EP8 trades some decode speed for earlier admission or
 shorter prefill time.
+
+Some recipes also set a stream interval, so the server sends output tokens in
+chunks instead of one at a time, which lowers streaming overhead: 50 tokens at
+concurrency 6, 40 at concurrency 10, and 20 at concurrency 28 and on four GPUs.
+With a cap of one and an interval of 50, the concurrency-6 recipe favours token
+rate over admission. It has the highest interactivity of the sweep, above
+concurrency 1, whose recipe keeps the default interval, and its p90 time to first
+token is 5.8 s against 0.4 s at concurrency 1
+([appendix](#benchmark-results-in-full)).
 
 The four-GPU throughput recipes use attention TP4 and MoE TP1/EP4, with
 running-request caps of 13, 20 and 80 at concurrency 28, 36 and 40. At larger batch
@@ -175,8 +183,7 @@ synchronization to move 8 KB per row.
 
 ## Low-latency collectives with Iris
 
-At decode sizes each collective moves only a few kilobytes per row, so its cost is
-mostly launch and synchronization latency. A conventional implementation launches a
+The cost of a collective this small is mostly launch and synchronization latency. A conventional implementation launches a
 separate collective between compute kernels, and each one waits for the previous
 kernel, synchronizes all GPUs and only then moves the data.
 
@@ -209,7 +216,7 @@ eight rows.
 ![Before and after timings for the pre-expert boundary, post-expert projection, and TP8 all-reduce.](figures/word-draft/collective-latency.png)
 
 *Figure 5. Collective and layer-boundary latency per layer, eight MI355X GPUs, graph
-replay.²* [#3120](https://github.com/lightseekorg/tokenspeed/pull/3120),
+replay.²* Source: [#3120](https://github.com/lightseekorg/tokenspeed/pull/3120),
 [#2633](https://github.com/lightseekorg/tokenspeed/pull/2633),
 [#2900](https://github.com/lightseekorg/tokenspeed/pull/2900)
 
@@ -250,8 +257,7 @@ needle-in-a-haystack test.
 
 ![Time per output token at concurrency 1: 2.485 ms on the regular path and 2.081 ms with the monokernel.](figures/word-draft/monokernel-tpot.png)
 
-*Figure 7. Monokernel against the regular path, concurrency 1, eight GPUs.²*
-[#3233](https://github.com/lightseekorg/tokenspeed/pull/3233)
+*Figure 7. Monokernel against the regular path, concurrency 1, eight GPUs.²* Source: [#3233](https://github.com/lightseekorg/tokenspeed/pull/3233)
 
 A follow-up change lets one launch serve two requests of equal length, which lowered
 time per output token by 1.4–5.2% at concurrency 2 to 16.²
@@ -297,8 +303,7 @@ attention went from 276 to 165 µs per layer. Figure 8 summarizes these changes.
 
 ![Attention kernel times before and after pipelined page loads, packed verification rows, and balanced splits.](figures/word-draft/attention-kernel-latency.png)
 
-*Figure 8. Attention kernel time per layer on MI355X, graph replay.²*
-[#2723](https://github.com/lightseekorg/tokenspeed/pull/2723),
+*Figure 8. Attention kernel time per layer on MI355X, graph replay.²* Source: [#2723](https://github.com/lightseekorg/tokenspeed/pull/2723),
 [#2894](https://github.com/lightseekorg/tokenspeed/pull/2894),
 [#2898](https://github.com/lightseekorg/tokenspeed/pull/2898)
 
@@ -322,8 +327,7 @@ tokens/s per user.² [#3777](https://github.com/lightseekorg/tokenspeed/pull/377
 
 ![MXFP4 MoE call time on four GPUs at 32, 64 and 128 rows before and after route tiling.](figures/word-draft/moe-route-tiles.png)
 
-*Figure 9. MXFP4 expert call time on four GPUs (EP4).²*
-[#3678](https://github.com/lightseekorg/tokenspeed/pull/3678)
+*Figure 9. MXFP4 expert call time on four GPUs (EP4).²* Source: [#3678](https://github.com/lightseekorg/tokenspeed/pull/3678)
 
 **JIT compilation off the serving path.** Triton compiles a kernel the first time it
 encounters a new combination of compile-time values. During serving, that compile
@@ -418,6 +422,10 @@ point.² [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763)
 
   </details>
 
+  The two `DEBUG_HIP_*` variables give each captured graph its own HIP queue,
+  which keeps the speculative decode graph off the runtime's slower per-node
+  launch path.
+
 - **The benchmark recipe.** The benchmark's settings differ from that launch:
   they add `--decode-monokernel`, serve the draft in BF16, and set the
   running-request cap and prefill interval per concurrency. The exact recipe, with the pinned
@@ -461,10 +469,12 @@ it are in the [InferenceX API](https://inferencex.semianalysis.com/api/v1/benchm
 The appendix table reports throughput per GPU, which does not depend on the
 TCO model.
 
-² TokenSpeed team measurement on AMD Instinct MI355X; setup for each number in the
-[appendix](#how-each-number-in-the-article-was-measured). Kernel and decode-step
-measurements are not end-to-end results, and each change was measured against its
-own baseline.
+² TokenSpeed team measurement on AMD Instinct MI355X; setup for the main numbers in the
+[appendix](#how-the-main-numbers-were-measured), for the others in the cited pull
+requests. Kernel and decode-step
+measurements are not end-to-end results. Each change was measured against its own
+baseline, on the build and workload of its pull request, so absolute values from
+different measurements, or from the published benchmark, are not comparable.
 
 *[AMD performance endnotes and disclaimer: format to be supplied by legal before
 publication.]*
@@ -474,7 +484,7 @@ publication.]*
 ## Appendix: Under the hood
 
 Everything below is detail the main text leaves out: the exact benchmark values, how
-each quoted number was measured, and further kernel work. Numbers other than the
+the main numbers were measured, and further kernel work. Numbers other than the
 benchmark table are TokenSpeed team measurements (endnote 2).
 
 ### Benchmark results in full
@@ -486,12 +496,12 @@ the tokens per $1 of TCO that Figure 1 plots.¹*
 
 | GPUs | Concurrency | Interactivity, TokenSpeed vs SGLang (tokens/s per user) | Throughput, TokenSpeed vs SGLang (tokens/s per GPU) |
 |---:|---:|---:|---:|
-| 8 | 6 | **645.2** vs 500.0 (+29.0 %) | **5,976** vs 5,275 (+13.3 %) |
-| 8 | 10 | **485.4** vs 373.1 (+30.1 %) | **9,034** vs 8,774 (+3.0 %) |
-| 8 | 28 | **225.2** vs 219.8 (+2.5 %) | **22,373** vs 21,793 (+2.7 %) |
-| 4 | 28 | **125.8** vs 122.7 (+2.5 %) | **41,140** vs 40,946 (+0.5 %) |
-| 4 | 36 | **101.4** vs 97.1 (+4.5 %) | **45,880** vs 44,513 (+3.1 %) |
-| 4 | 40 | **78.5** vs 72.5 (+8.2 %) | **48,868** vs 48,418 (+0.9 %) |
+| 8 | 6 | **645.2** vs 500.0 (+29.0%) | **5,976** vs 5,275 (+13.3%) |
+| 8 | 10 | **485.4** vs 373.1 (+30.1%) | **9,034** vs 8,774 (+3.0%) |
+| 8 | 28 | **225.2** vs 219.8 (+2.5%) | **22,373** vs 21,793 (+2.7%) |
+| 4 | 28 | **125.8** vs 122.7 (+2.5%) | **41,140** vs 40,946 (+0.5%) |
+| 4 | 36 | **101.4** vs 97.1 (+4.5%) | **45,880** vs 44,513 (+3.1%) |
+| 4 | 40 | **78.5** vs 72.5 (+8.2%) | **48,868** vs 48,418 (+0.9%) |
 
 All eleven published TokenSpeed points (\* marks the seven that no other
 TokenSpeed point beats on both axes):
@@ -513,16 +523,16 @@ TokenSpeed point beats on both axes):
 The four-GPU concurrency-28 point is the run's second attempt; the eight-GPU
 concurrency-10 hour crossed 00:00 UTC and was not re-run (endnote 1).
 
-### How each number in the article was measured
+### How the main numbers were measured
 
 | **Number** | **Setup** | **Source** |
 |----|----|----|
-| Expert placement: decode 3–5 % faster per token | Eight GPUs, concurrency 1–8, 8k input and 1k output tokens, against splitting the experts eight ways. Time to first token is about 35 % higher. | [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561) |
+| Expert placement: decode 3–5% faster per token | Eight GPUs, concurrency 1–8, 8k input and 1k output tokens, against splitting the experts eight ways. Time to first token is about 35% higher. | [#2561](https://github.com/lightseekorg/tokenspeed/pull/2561) |
 | Pre-expert boundary: 22.5 → 13.1 µs | One layer, eight GPUs, eight decode rows. Router logits agree within a small relative tolerance. | [#3120](https://github.com/lightseekorg/tokenspeed/pull/3120) |
 | Post-expert projection: 15.39 → 7.57 µs | One layer, eight GPUs, one decode row, graph replay. Same output bits, except that a negative zero reaches the norms as zero. | [#2633](https://github.com/lightseekorg/tokenspeed/pull/2633) |
 | Monokernel: 2.485 → 2.081 ms per output token | Eight GPUs, concurrency 1, recorded multi-turn agentic workload, 1,800 s, same build with only the switch different. Decode step 7.82 → 6.43 ms. Accuracy the same (AIME26 28.0 of 30, NIAH 9 of 9). | [#3233](https://github.com/lightseekorg/tokenspeed/pull/3233) |
-| Scheduling: +11 % interactivity, −1.1 % throughput | Eight GPUs, concurrency 28, one hour per arm; the cap on consecutive prefill rounds and the threshold added together. Interactivity 206.2 → 228.8; longest decode stall 25.2 → 1.9 s; p90 time to first token 9.43 → 12.50 s. | [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763) |
-| Scheduling: +2.1 % throughput | Four GPUs, concurrency 36, one hour per arm. Interactivity 99.8 → 99.7. | [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763) |
+| Scheduling: +11% interactivity, −1.1% throughput | Eight GPUs, concurrency 28, one hour per arm; the cap on consecutive prefill rounds and the threshold added together. Interactivity 206.2 → 228.8; longest decode stall 25.2 → 1.9 s; p90 time to first token 9.43 → 12.50 s. | [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763) |
+| Scheduling: +2.1% throughput | Four GPUs, concurrency 36, one hour per arm. Interactivity 99.8 → 99.7. | [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763) |
 
 ### More about the monokernel
 
@@ -535,9 +545,7 @@ Three rules keep one launch per layer safe:
 It covers layers 1–60 for decode steps of one request, or two of equal width
 ([#3280](https://github.com/lightseekorg/tokenspeed/pull/3280)); larger batches,
 unequal widths and prompt processing use the regular kernels, which share the layer
-interface and cache layouts. It follows the regular kernels' numerics stage by stage
-but does not reproduce their bits: some FP32 partial sums add in a different order,
-so greedy text can diverge after a few dozen tokens, with the same task accuracy.
+interface and cache layouts.
 
 ### Further kernel work
 
@@ -547,6 +555,6 @@ Changes the main text does not cover, each with its own measurement:
 - **A weight-streaming GEMM on four GPUs** for 33–128 rows: 8.06 µs against 10.91 µs for the default hipBLASLt path at 33 rows, cold weights. [#3711](https://github.com/lightseekorg/tokenspeed/pull/3711)
 - **FP8 for one projection in decode** (query, key, value and output gate, 33–128 rows): the decode step is 0.39–0.86 ms shorter at 48–128 rows with dummy weights. On MI350X with real weights, GSM8K scored 1,253 of 1,319 against 1,252 for BF16. [#3712](https://github.com/lightseekorg/tokenspeed/pull/3712)
 - **Expert tiles sized to their routes:** a four-GPU expert call went from 281 to 197 µs at 32 rows and from 333 to 272 µs at 128, byte-equal ([#3678](https://github.com/lightseekorg/tokenspeed/pull/3678)); 32-route tiles then moved interactivity at concurrency 40 from 70.0 to 72.3 tokens/s per user ([#3777](https://github.com/lightseekorg/tokenspeed/pull/3777)).
-- **Attention on unequal requests:** extending cached prompts of different lengths in one batch takes 7.3–10.2 % less kernel time, bit-identical. [#3759](https://github.com/lightseekorg/tokenspeed/pull/3759)
+- **Attention on unequal requests:** extending cached prompts of different lengths in one batch takes 7.3–10.2% less kernel time, bit-identical. [#3759](https://github.com/lightseekorg/tokenspeed/pull/3759)
 - **Prompt-processing attention output** (opt-in): time to first token per 24,576 prompt tokens fell from 842.2 to 763.6 ms on four GPUs with 98k–216k token prompts, for about 7.75 GiB more memory per GPU. [#3693](https://github.com/lightseekorg/tokenspeed/pull/3693)
 - **Larger fused gather and in-kernel output gate.** [#3683](https://github.com/lightseekorg/tokenspeed/pull/3683), [#3675](https://github.com/lightseekorg/tokenspeed/pull/3675)
