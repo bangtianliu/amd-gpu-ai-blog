@@ -91,7 +91,7 @@
     }
   ],
   "tokenspeed_sweep": {
-    "source": "bmk_agentic artifacts of InferenceX run 45482286727 (InferenceX#5211); every TokenSpeed point of the sweep",
+    "source": "All eleven published TokenSpeed MI355X points (InferenceX API, date 2026-11-25). The extra fields (time to first token, request counts, attempt) are from the bmk_agentic artifacts of the source run 45482286727 (InferenceX#5211).",
     "fields": "interactivity = published full_response_intvty p90 (tokens/s per user); interactivity_from_itl = 1 / p90 full-response ITL as rounded in the artifact; throughput_per_gpu = total input + output tokens/s per GPU; requests = successful / total records, where total includes the benchmark's warm-up records; profiling_errors = measured-phase responses with no content (turns with an output budget of 1-3 tokens).",
     "points": [
       {

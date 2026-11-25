@@ -421,8 +421,9 @@ point.² [#3763](https://github.com/lightseekorg/tokenspeed/pull/3763)
 - **The benchmark recipe.** The benchmark's settings differ from that launch:
   they add `--decode-monokernel`, serve the draft in BF16, and set the
   running-request cap and prefill interval per concurrency. The exact recipe, with the pinned
-  nightly packages by URL and SHA256, is in
-  [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211).
+  nightly packages by URL and SHA256, is in the InferenceX repository under
+  [`musespark/tokenspeed/mi355x-fp4`](https://github.com/SemiAnalysisAI/InferenceX/tree/main/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/musespark/tokenspeed/mi355x-fp4)
+  (merged as [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)).
 
 ## Acknowledgements
 
