@@ -10,8 +10,8 @@
       "layout": "TP8",
       "concurrency": 6,
       "sglang": [
-        500.0,
-        5275
+        500.91,
+        5274.7
       ],
       "tokenspeed": [
         643.51,
@@ -22,8 +22,8 @@
       "layout": "TP8",
       "concurrency": 10,
       "sglang": [
-        373.1,
-        8774
+        373.3,
+        8773.6
       ],
       "tokenspeed": [
         484.55,
@@ -34,8 +34,8 @@
       "layout": "TP8",
       "concurrency": 28,
       "sglang": [
-        219.8,
-        21793
+        219.67,
+        21793.2
       ],
       "tokenspeed": [
         225.21,
@@ -46,8 +46,8 @@
       "layout": "TP4",
       "concurrency": 28,
       "sglang": [
-        122.7,
-        40946
+        122.75,
+        40945.8
       ],
       "tokenspeed": [
         125.86,
@@ -58,8 +58,8 @@
       "layout": "TP4",
       "concurrency": 36,
       "sglang": [
-        97.1,
-        44513.49
+        97.09,
+        44513.5
       ],
       "tokenspeed": [
         101.43,
@@ -71,7 +71,7 @@
       "concurrency": 40,
       "sglang": [
         72.5,
-        48418
+        48417.8
       ],
       "tokenspeed": [
         78.52,
