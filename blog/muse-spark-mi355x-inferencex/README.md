@@ -430,9 +430,10 @@ Instinct MI355X. SGLang:
 [published snapshot of 2026-11-11](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-11&exact=true),
 image `lmsysorg/sglang-rocm:muse-spark-open-mi355-1106`, recipe in
 [InferenceX#4983](https://github.com/SemiAnalysisAI/InferenceX/pull/4983).
-TokenSpeed: recipe in
-[InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211),
-sweep run 45482286727; the four-GPU concurrency-28 point is the run's second
+TokenSpeed:
+[published results of 2026-11-25](https://inferencex.semianalysis.com/api/v1/benchmarks?model=Muse-Spark-Open&date=2026-11-25&exact=false),
+recipe in [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211)
+(merged 2026-11-25), source run 45482286727; the four-GPU concurrency-28 point is the run's second
 attempt, because the first attempt's measured hour crossed 00:00 UTC, which
 changes the date in the model's system prompt and invalidates cached contexts.
 Interactivity is 1000 / p90 full-response inter-token latency in
