@@ -1,6 +1,6 @@
-"""Summarize the #4341 paired timing data: python summarize.py a b"""
+"""Summarize the paired causal timing data: python summarize.py a b"""
 import json, glob, os, statistics, math, sys
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "pr4341-timing")
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "causal-timing")
 order = ["MHA1K","MHA2K","MHA4K","MHA8K","MHA16K","GQA1K","GQA2K","GQA4K","GQA8K","GQA16K"]
 aiters = ["aiter_bhsd_bf16","aiter_bhsd_fp32","aiter_bshd_bf16","aiter_bshd_fp32"]
 for gpu in sys.argv[1:]:

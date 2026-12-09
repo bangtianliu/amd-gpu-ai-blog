@@ -1,4 +1,4 @@
-"""Paired causal D128 attention-backward timing for PR #4341.
+"""Paired causal D128 attention-backward timing: TLX before and after, and AITER.
 
 One process loads the base and PR copies of gfx950_bwd.py as separate modules
 on the same Triton build (the PR changes only Python), plus AITER fmha_v3_bwd.

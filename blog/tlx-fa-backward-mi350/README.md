@@ -13,11 +13,17 @@ in [FBTriton](https://github.com/facebookexperimental/triton), Meta's Triton for
 TLX now has the fastest FlashAttention backward we know of on AMD Instinct
 MI350X. On the standard BF16 head-dimension-128 benchmark series it is faster
 than every other kernel we measured, or tied with the best of them, and it
-peaks at 977.5 TFLOP/s, about 42% of the GPU's dense BF16 peak. Until now the
+peaks at 977.5 TFLOP/s, 42.5% of the GPU's dense BF16 peak. Until now the
 state of the art on this GPU was written by hand: AITER's `fmha_v3_bwd` in
 assembly, and HipKittens with physical registers assigned in C++ templates.
 Ours is written in Python with Triton Low-Level Extensions (TLX), and LLVM
 still allocates its registers and schedules its instructions.
+
+**The thesis of this post: a compiler-scheduled kernel can match hand-scheduled
+assembly if the programmer controls the few decisions that matter and stays
+out of the compiler's way on the rest.** One of the subtlest fixes was not a
+new schedule but the removal of an empty instruction that made the compiler
+wait too early.
 
 | Workload, BF16 D128 unless noted | TLX TFLOP/s | Fastest other kernel we measured | Its TFLOP/s | TLX speedup |
 |---|---:|---|---:|---:|
@@ -25,10 +31,10 @@ still allocates its registers and schedules its instructions.
 | Noncausal MHA, N = 1K–16K | 670.7–944.9 | HipKittens | 602.2–906.1 | 1.027–1.114× |
 | Causal GQA, N = 1K–16K | 481–823 | AITER `fmha_v3_bwd` (assembly) | 419–800 | 1.028–1.149× |
 | Causal MHA, N = 1K–16K | 466–832 | AITER `fmha_v3_bwd` (assembly) | 453–818 | 0.995–1.031×, parity at 2K–8K |
-| Causal MHA, D64, N = 16K–32K, 5 shapes | 462–517 | AITER assembly or CK, faster per shape | 348–405 | 1.20–1.34× |
-| Packed variable-length MHA, 5 workloads | 295.7–368.4 | AITER assembly, BF16 atomics | 271.5–359.3 | 1.025–1.100× |
-| Packed variable-length GQA, 12/4 heads, 5 workloads | 310.7–346.5 | AITER assembly, BF16 atomics | 183.2–256.2 | 1.35–1.70× |
-| Packed variable-length GQA, long sequences, 2 workloads | 775.5–786.8 | AITER assembly, BF16 atomics | 772.1–781.9 | 1.004–1.006×, parity |
+| Causal MHA, D64, N = 16K–32K, 5 shapes | 462–517 | AITER CK, or assembly with FP32 `dQ` atomics, faster per shape | 348–405 | 1.20–1.34× |
+| Packed variable-length MHA, noncausal, 5 workloads | 295.7–368.4 | AITER assembly, BF16 atomics | 271.5–359.3 | 1.025–1.100× |
+| Packed variable-length GQA, noncausal, 12/4 heads, 5 workloads | 310.7–346.5 | AITER assembly, BF16 atomics | 183.2–256.2 | 1.35–1.70× |
+| Packed variable-length GQA, noncausal, long sequences, 2 workloads | 775.5–786.8 | AITER assembly, BF16 atomics | 772.1–781.9 | 1.004–1.006×, parity |
 
 *State of the art on MI350X. Each row is one benchmark series on one GPU,
 against the fastest other kernel measured with it. On the noncausal series
@@ -38,14 +44,9 @@ of four configurations; we have not measured HipKittens' causal kernel against
 the TLX kernels shown here. Throughput counts `10·B·Hq·N²·D` floating-point
 operations for noncausal and half that for causal; variable-length rows count
 the five backward products over the valid query-key pairs, and AITER's TFLOP/s
-there is derived from its measured time on the same work. Details are in
-[Results](#results).*
-
-**The thesis of this post: a compiler-scheduled kernel can match hand-scheduled
-assembly if the programmer controls the few decisions that matter and stays
-out of the compiler's way on the rest.** One of the most effective changes
-was not a new schedule but the removal of an empty instruction that made the
-compiler wait too early.
+there is derived from its measured time on the same work. The rows come from
+separate measurement campaigns with their own harnesses; details are in
+[Results](#results) and [System configuration](#system-configuration).*
 
 ## TL;DR
 
@@ -55,8 +56,9 @@ compiler wait too early.
   at 2K–8K tokens.
 - **How.** Each workgroup owns a KV tile; `dQ` is delayed by one step so two
   MFMA chains overlap; MFMA fragments and register classes are stated
-  explicitly; operand constraints that forced early LDS waits are removed; and
-  causal work is balanced across workgroups.
+  explicitly; operand constraints that forced early LDS waits are removed; the
+  main loop is kept free of spills; and causal work is balanced across
+  workgroups.
 - **Same accuracy as AITER's fastest mode.** Gradient errors against an FP32
   reference match AITER with BF16 `dQ` atomics on every shape we checked.
 - **Tuned for exact shapes.** The fastest routes are specialized for the
@@ -113,15 +115,10 @@ hand-tunes every LDS wait depth.
 TLX extends Triton's Python DSL with primitives for the hardware details that
 Triton's block-level model hides. In Meta's words, "Triton answers what
 computation should be performed, while TLX answers how that computation should
-be orchestrated."¹ TLX is best known for its execution model, Multiple
-Instructions, Multiple Warps (MIMW), in which cooperating warp or wave groups
-take different roles.
-
-This kernel uses a different side of TLX. Its four waves all run the same code.
-The control comes from LDS buffers with explicit padded layouts, asynchronous
-global-to-LDS copies, slices of register tiles, and controls for CDNA3 and
-CDNA4 over how MFMA chains are formed and which register class holds their
-accumulators. The kernel stays a Python function: MLIR lowers it, and LLVM's
+be orchestrated."¹ This kernel's four waves all run the same code; the
+control comes from LDS buffers with explicit padded layouts, asynchronous
+global-to-LDS copies, slices of register tiles, and AMD-specific controls over
+how MFMA chains are formed and which register class holds their accumulators. The kernel stays a Python function: MLIR lowers it, and LLVM's
 AMDGPU backend does register allocation, instruction scheduling and hazard
 handling. There is no assembly in the kernel source, no physical register
 number and no attention-specific compiler pass. TLX ships in FBTriton, which
@@ -129,9 +126,10 @@ contains the kernels in this post.
 
 ## How we made it fast
 
-Six decisions carry the performance. The first three give the kernel its
-structure; the last three remove what stood between that structure and the
-hardware.
+Six decisions carry the performance. Three give the kernel its structure:
+ownership (1), the delayed `dQ` (2) and causal load balance (6). Three let the
+compiler realize that structure: an explicit schedule (3), no forced waits (4)
+and no spills (5).
 
 ### 1. Own a KV tile and keep its gradients in registers
 
@@ -158,11 +156,13 @@ wave and hide each other's latency. Two LDS slots for `dS` alternate each step.
 
 ![Three steps of one KV-owner workgroup. In each step the front computes dS and writes it to one of two LDS slots; dV and dK update in registers; and dQ for the previous step reads the other slot.](figures/delayed-dq.svg)
 
-*Figure 1. The delayed-`dQ` schedule. `dS(j)` lives in LDS slot `j mod 2`.*
+*Figure 1. The delayed-`dQ` schedule. The three rows are one wave's
+instruction stream, not separate hardware; `dS(j)` lives in LDS slot
+`j mod 2`.*
 
 ```text
 Listing 1. One KV-owner workgroup, noncausal D128, simplified
-(scaling and the overlap of loads with compute are omitted).
+(scaling omitted; LSE is stored in base 2 by the preprocess kernel).
 
 load K, V rows [n0, n0+256) into LDS once
 dK = dV = 0                                  # FP32, in registers
@@ -223,7 +223,8 @@ after the operand's LDS load, and the pass that inserts waits then places the
 load's wait, often a full `lgkmcnt(0)`, at the pin instead of at the MFMA that
 needs the data. Listing 2 shows it in the GQA 8K kernel compiled with its `dK`
 operand pins: two LDS reads, a full wait, the empty pin, and then an MFMA that
-uses neither result.
+uses neither result. On noncausal GQA at 2K tokens, such input pins in the
+score and `dP` part of the loop added 1.26M wait cycles, +4.5% wave latency.
 
 ```text
 Listing 2. Pinned dK inputs (GQA, N = 8K): the wait lands at the pin.
@@ -237,15 +238,9 @@ Listing 2. Pinned dK inputs (GQA, N = 8K): the wait lands at the pin.
 ```
 
 So the kernel constrains only what must be constrained. The persistent `dK`
-and `dV` accumulators keep their register classes, but the `dK` inputs that
-come straight from LDS pass `resident_operand="unconstrained"` and get no pin
-(Table 1). For the same reason, the preprocess kernel produces the LSE already
-in base 2, so the loop has no LSE scaling to pin, and the score and `dP`
-products join behind one register boundary, so score scaling waits once. With
-those pins in place, the score and `dP` part of the GQA 2K loop spends 1.26M
-extra wait cycles, 4.5% of wave latency. Unconstraining everything is not the answer
-either: in the 32-row-tile kernels it cost 1–2%, so the choice is made per
-MFMA.
+and `dV` accumulators keep their register classes, but in the 16-row-tile
+kernels the `dK` inputs that come straight from LDS pass
+`resident_operand="unconstrained"` and get no pin (Table 1).
 
 | Noncausal kernel | Full `lgkmcnt(0)` per loop iteration, pinned `dK` inputs | Unpinned |
 |---|---:|---:|
@@ -254,7 +249,14 @@ MFMA.
 
 *Table 1. Full LDS waits in the main-loop body, counted in the compiled ISA
 with only the `dK` input pins changed (`bench/isa.py`, `data/isa.json`). Both
-variants issue the same 256 MFMAs per iteration.*
+variants issue the same 256 MFMAs per iteration. Compiled at the commit of
+Figure 3; the Figure 2 timings used an earlier compiler.*
+
+Other pins go the same way. On the tuned shapes the preprocess kernel produces
+the LSE already in base 2, so the loop has no LSE scaling to pin, and the score
+and `dP` products join behind one register boundary, so score scaling waits
+once. Unconstraining everything is not the answer either: in the 32-row-tile
+kernels it cost 1–2%, so the choice is made per tile size.
 
 ### 5. Keep the main loop free of spills
 
@@ -263,11 +265,10 @@ loop cost more than any scheduling gain. Two rules keep the loop clean. First,
 read-only LDS stays read-only: `K` is loaded once and never written again, so
 LLVM can re-read it from LDS inside the loop instead of keeping it in
 registers. Writing `K`'s buffer anywhere, even in the epilogue, removes that
-guarantee and makes the loop spill, so the epilogue stages `dK` and `dV`
-through the `Q`/`dO` buffers, which the loop already rewrites, and gets
-16-byte row stores. Second, compiler heuristics are tuned per kernel. LLVM's
-MFMA anti-hints
-([llvm#218075](https://github.com/llvm/llvm-project/pull/218075)) make the
+guarantee and makes the loop spill, so for MHA up to 8K tokens the epilogue
+stages `dK` and `dV` through the `Q`/`dO` buffers, which the loop already
+rewrites, and gets 16-byte row stores. Second, compiler heuristics are tuned per kernel. LLVM's
+[MFMA anti-hints](https://github.com/llvm/llvm-project/pull/218075) make the
 causal MHA 4K and 16K kernels spill 11 and 7 VGPRs and slow MHA 4K by 10%, so
 those two kernels turn them off; turning off LLVM's register-pressure trackers
 for the D64 fused kernel takes a 4K-token shape from 476–481 to 543–544
@@ -280,19 +281,21 @@ With a causal mask, a KV tile near the end of the sequence has few valid query
 tiles and one near the start has many. Each KV-owner workgroup therefore starts
 at the first query tile that can attend to it, skips the mask on fully valid
 fragments, and applies it on diagonal fragments after scaling and LSE
-subtraction. To even out the remaining imbalance, one program processes KV
-tile `p` and tile `tiles - 1 - p`, so programs do about the same amount of
-work, and the causal GQA kernels split each KV head's query heads over four
-workgroups and reduce the four partial results afterwards. Table 2 gives each
-change's effect measured alone; together, the causal kernels run 1.164–1.171×
-faster than without them.
+subtraction. To even out the remaining imbalance, the short-sequence kernels
+(MHA at 1K and 2K tokens, GQA at 1K) give one program KV tile `p` and tile
+`tiles - 1 - p` with shared buffers, so programs do about the same amount of
+work. Causal GQA at 2K–16K tokens splits each KV head's eight query heads into
+four groups of two, one workgroup each, and reduces the four partial results
+afterwards. Table 2 gives each change's effect measured alone; the full set of
+causal changes, including smaller ones not listed, makes the causal kernels
+1.164–1.171× faster.
 
 | Change | Gain, measured alone |
 |---|---|
-| Balanced KV-tile pairing and buffer reuse | 8.2% MHA 1K, 12.6% GQA 1K |
-| GQA scheduling | 3.9% |
-| BF16 partial sums | 4.1% GQA 2K |
-| Short-MHA tuning | 3.7% / 3.8% |
+| Balanced KV-tile pairing with shared buffers | 8.2% MHA 1K, 12.6% GQA 1K |
+| GQA scheduling and storage | 3.9% geomean |
+| BF16 partial sums | 4.1% GQA 2K, 0.2–0.3% GQA 4K |
+| Short-MHA tuning | 3.7% MHA 1K, 3.8% MHA 2K |
 | Diagonal pruning | 0.6–2.9% MHA, 0.5–4.2% GQA |
 | Unpinned `dK` inputs | 1.4% MHA 8K, ~0% GQA 2K |
 
@@ -318,7 +321,7 @@ ranges in Table 3 straddle 1.0.
 
 *Figure 3. Causal BF16 D128 backward on MI350X: speedup of TLX over AITER
 `fmha_v3_bwd` (`b1cdc19e`), median of 14 paired rounds; above 1 means TLX is
-faster. Same shapes as Figure 2. Raw data in `data/pr4341-timing/`.*
+faster. Same shapes as Figure 2. Raw data in `data/causal-timing/`.*
 
 | Shape | N | TLX ms | TLX TFLOP/s | AITER ms (layout) | TLX speedup [min, max] |
 |---|---:|---:|---:|---|---:|
@@ -336,14 +339,14 @@ faster. Same shapes as Figure 2. Raw data in `data/pr4341-timing/`.*
 *Table 3. Causal results behind Figure 3, first of two GPUs; AITER with BF16
 atomics in every row. Times are medians over 14 rounds. The speedup is the
 median of per-round ratios, with its range, so it can differ slightly from the
-ratio of the median times. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
+ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
 count. On the second GPU the per-shape speedups run from 0.991× to 1.143×,
 with the same 1.031× geometric mean; `bench/summarize.py` reproduces both.*
 
 ### Other variants
 
-The same techniques carry over to other configurations, each measured against
-its own baseline:
+Other TLX backward kernels, with their own designs, each measured against its
+own baseline:
 
 | Variant | Baseline | Result |
 |---|---|---|
@@ -377,7 +380,7 @@ four partial results to BF16 before the FP32 reduction and land at AITER's
 level. AITER's FP32-atomic mode lowers `dQ` error to about 0.0024, at a cost
 in speed. AITER `b1cdc19e`; `bench/acc.py`, `data/accuracy.json`.*
 
-## Where assembly still leads
+## What the assembly still does better
 
 Table 5 sets the TLX causal kernels beside AITER's D128 kernels. Both fill the
 register file at occupancy one, and per loop iteration each wave issues the
@@ -479,8 +482,10 @@ contributors of the compiler fixes.*
 
 | Result | TLX commit | Baseline | Compiler and runtime |
 |---|---|---|---|
-| Figure 2 | `05903b1e1` | HipKittens `be1c918` | LLVM `a6533ab0` |
-| Figure 3, Tables 1–5 | `6eb3ac6b5` | AITER `b1cdc19e` | PyTorch 2.13.0+rocm7.1 |
+| Figure 2 | `05903b1e1` | HipKittens `be1c918` | LLVM `a6533ab0` (repository pin) |
+| Figure 3, Tables 3–5 | `6eb3ac6b5` | AITER `b1cdc19e` | repository LLVM pin; PyTorch 2.13.0+rocm7.1 |
+| Table 1 | `6eb3ac6b5` | — | repository LLVM pin; compile only |
+| Table 2 | ablations measured while developing `6eb3ac6b5` | — | see `data/results.json` |
 | D64 rows | `6d5d569db` | AITER `55d6e42f` | PyTorch 2.12.1+rocm7.1 |
 | Variable-length and MXFP8 rows | `d22841fca`, `19896be5f` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
 
@@ -525,6 +530,8 @@ correctness runs.
 
 - Title: keep "MI350X", which is what was measured.
 - Confirm the System Configuration block matches the host at measurement time.
+- GPU exclusivity and clock checks were not recorded for the timed runs; note this
+  or rerun with them (the repository's evidence standards ask for both).
 - Point *Try it* at an `fbtriton` release that contains these kernels once one
   exists.
 - Add the byline and acknowledgements; check that naming HipKittens and AITER

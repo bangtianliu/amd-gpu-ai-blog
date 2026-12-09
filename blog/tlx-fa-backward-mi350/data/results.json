@@ -276,52 +276,6 @@
       "bf16_partials": "4.1% GQA 2K"
     }
   },
-  "history_vs_hipkittens": {
-    "_about": "Earlier campaigns, kept to show the progression. Different harness, HipKittens a288366e, AITER 8f86aad8, CK af7118e.",
-    "pr2709_noncausal": {
-      "source": "https://github.com/facebookexperimental/triton/pull/2709",
-      "tlx_percent_of_hipkittens": {
-        "gqa": [
-          100.4,
-          99.2,
-          99.9,
-          97.3,
-          96.6
-        ],
-        "mha": [
-          98.6,
-          91.0,
-          92.4,
-          92.1,
-          92.1
-        ]
-      },
-      "aiter_over_hipkittens_time_ratio": [
-        1.325,
-        1.239,
-        1.376,
-        1.357,
-        1.269,
-        1.14,
-        1.231,
-        1.403,
-        1.301,
-        1.291
-      ],
-      "shapes_in_order": "GQA (16|15,64,8,N) N=1K..16K, then MHA (16,16,16,N) N=1K..16K"
-    },
-    "pr2798_causal": {
-      "source": "https://github.com/facebookexperimental/triton/pull/2798",
-      "tlx_percent_of_hipkittens_range": [
-        92.1,
-        102.0
-      ],
-      "tlx_over_aiter_range": [
-        0.985,
-        1.267
-      ]
-    }
-  },
   "other_variants": {
     "d64_causal_mha": {
       "source": "https://github.com/facebookexperimental/triton/pull/3635",
@@ -531,10 +485,6 @@
         ]
       }
     },
-    "varlen_baseline_correction": {
-      "source": "https://github.com/facebookexperimental/triton/pull/3411#issuecomment-5626555093",
-      "finding": "With AITER's production default zero_tensors=False, AITER was 1.215x faster than the TLX varlen MHA kernel of that PR (geomean of 5 configs); the earlier comparison had used zero_tensors=True."
-    },
     "mxfp8": {
       "source": "https://github.com/facebookexperimental/triton/pull/3892",
       "baseline": "AITER b1cdc19e BF16 ASM backward with BF16 atomics",
@@ -638,10 +588,6 @@
     "pressure_trackers_d64": {
       "source": "https://github.com/facebookexperimental/triton/pull/5027",
       "finding": "Turning AMDGPU register-pressure trackers off for the D64 fused backward: 1x16x4096x64 noncausal 476-481 -> 543-544 TFLOP/s."
-    },
-    "first_port_gap": {
-      "source": "https://github.com/facebookexperimental/triton/pull/2709",
-      "finding": "Same MFMA count and no spills as HipKittens, but 2.42x more wave-cycles waiting for instruction issue and 2.35x more waiting for LDS issue."
     }
   },
   "hardware_peak": {
@@ -649,116 +595,5 @@
     "mi350x_bf16_dense_pflops": 2.3,
     "mi355x_bf16_dense_pflops": 2.5,
     "note": "977.5 / 2300 = 42.5%"
-  },
-  "progression": {
-    "_about": "Absolute TLX TFLOP/s on the same shapes at the first landed kernel and now. Shapes: GQA (16,64,8,N), (15,64,8,16384); MHA (16,16,16,N); N=1K..16K. Different campaigns and harnesses: #2709/#2798 used serial HIP-event timing on an idle GPU; #3993 min-of-medians do_bench best round; #4341 paired HIP-event windows. The baseline series are the ones measured in the later campaign.",
-    "noncausal": {
-      "tflops_formula": "10*B*Hq*N^2*D",
-      "first": {
-        "source": "https://github.com/facebookexperimental/triton/pull/2709",
-        "gqa": [
-          698.7,
-          766.3,
-          793.2,
-          805.5,
-          814.6
-        ],
-        "mha": [
-          593.6,
-          702.2,
-          760.2,
-          776.9,
-          792.1
-        ]
-      },
-      "now": {
-        "source": "https://github.com/facebookexperimental/triton/pull/3993",
-        "gqa": [
-          780.0,
-          887.4,
-          947.5,
-          967.5,
-          977.5
-        ],
-        "mha": [
-          670.7,
-          805.5,
-          887.8,
-          919.6,
-          944.9
-        ]
-      },
-      "baseline": {
-        "name": "HipKittens be1c918",
-        "gqa": [
-          734.0,
-          817.9,
-          873.2,
-          895.1,
-          906.6
-        ],
-        "mha": [
-          602.2,
-          774.1,
-          854.4,
-          895.3,
-          906.1
-        ]
-      }
-    },
-    "causal": {
-      "tflops_formula": "5*B*Hq*N^2*D",
-      "first": {
-        "source": "https://github.com/facebookexperimental/triton/pull/2798",
-        "gqa": [
-          379.3,
-          436.4,
-          559.8,
-          677.8,
-          711.1
-        ],
-        "mha": [
-          355.0,
-          491.8,
-          638.7,
-          713.5,
-          755.3
-        ]
-      },
-      "now": {
-        "source": "https://github.com/facebookexperimental/triton/pull/4341",
-        "gqa": [
-          481,
-          599,
-          707,
-          777,
-          823
-        ],
-        "mha": [
-          466,
-          595,
-          714,
-          789,
-          832
-        ]
-      },
-      "baseline": {
-        "name": "AITER b1cdc19e fmha_v3_bwd, fastest config (from the #4341 times)",
-        "gqa": [
-          419,
-          579,
-          688,
-          755,
-          800
-        ],
-        "mha": [
-          453,
-          596,
-          715,
-          791,
-          818
-        ]
-      }
-    }
   }
 }
