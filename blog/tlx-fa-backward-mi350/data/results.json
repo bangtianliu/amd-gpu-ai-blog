@@ -1,0 +1,383 @@
+{
+  "_about": "Every number quoted in the article, with the public source it comes from. Times are milliseconds unless a key says otherwise. All rows were measured on AMD Instinct MI350X (gfx950, 1000 W). Rows from different sources are separate campaigns with different harnesses and must not be compared across tables.",
+  "noncausal_d128_vs_hipkittens": {
+    "source": "https://github.com/facebookexperimental/triton/pull/3993 (landed as 05903b1e1)",
+    "hardware": "AMD Instinct MI350X, one GPU",
+    "dtype": "bf16",
+    "head_dim": 128,
+    "causal": false,
+    "baseline": "HipKittens be1c918, CDNA4 attention backward",
+    "method": "Fresh process per sample; AB/BA alternation over 3 rounds, best round reported; each sample is the minimum of five triton.testing.do_bench medians. Timed scope: preprocess, main kernel and dQ conversion with preallocated buffers; allocation and compilation excluded.",
+    "tflops_formula": "10 * B * Hq * N^2 * D / time",
+    "columns": [
+      "B",
+      "Hq",
+      "Hkv",
+      "N",
+      "tlx_tflops",
+      "hipkittens_tflops"
+    ],
+    "rows": [
+      [
+        16,
+        64,
+        8,
+        1024,
+        780.0,
+        734.0
+      ],
+      [
+        16,
+        64,
+        8,
+        2048,
+        887.4,
+        817.9
+      ],
+      [
+        16,
+        64,
+        8,
+        4096,
+        947.5,
+        873.2
+      ],
+      [
+        16,
+        64,
+        8,
+        8192,
+        967.5,
+        895.1
+      ],
+      [
+        15,
+        64,
+        8,
+        16384,
+        977.5,
+        906.6
+      ],
+      [
+        16,
+        16,
+        16,
+        1024,
+        670.7,
+        602.2
+      ],
+      [
+        16,
+        16,
+        16,
+        2048,
+        805.5,
+        774.1
+      ],
+      [
+        16,
+        16,
+        16,
+        4096,
+        887.8,
+        854.4
+      ],
+      [
+        16,
+        16,
+        16,
+        8192,
+        919.6,
+        895.3
+      ],
+      [
+        16,
+        16,
+        16,
+        16384,
+        944.9,
+        906.1
+      ]
+    ],
+    "geomean_speedup": 1.065
+  },
+  "causal_d128_vs_aiter": {
+    "source": "https://github.com/facebookexperimental/triton/pull/4341 (landed as 6eb3ac6b5)",
+    "hardware": "AMD Instinct MI350X (256 CUs); two GPUs measured, table from the first",
+    "dtype": "bf16",
+    "head_dim": 128,
+    "causal": true,
+    "baseline": "AITER b1cdc19e fmha_v3_bwd (hand-written gfx950 assembly), zero_tensors=False, fastest per shape of BHSD/BSHD x BF16/FP32 dQ atomics",
+    "method": "TLX base, TLX and AITER interleaved in one process with alternating order; HIP events over five windows of at least 20 ms per sample, median per sample; 7 rounds x 2 fresh processes = 14 paired rounds per GPU. Speedup is the median of per-round ratios. Timed scope: the whole fa_backward call (init, preprocess, backward, reduction, conversion); compilation and AITER layout preparation excluded. Eager launches; host enqueue is about 0.13 ms per call, below the GPU time of every row.",
+    "tflops_formula": "5 * B * Hq * N^2 * D / time (causal-halved)",
+    "columns": [
+      "family",
+      "B",
+      "Hq",
+      "Hkv",
+      "N",
+      "tlx_ms",
+      "tlx_tflops",
+      "aiter_ms",
+      "aiter_fastest_config",
+      "speedup_vs_aiter",
+      "speedup_vs_previous_tlx"
+    ],
+    "rows": [
+      [
+        "MHA",
+        16,
+        16,
+        16,
+        1024,
+        0.3683,
+        466,
+        0.3791,
+        "bshd_bf16",
+        1.031,
+        1.298
+      ],
+      [
+        "MHA",
+        16,
+        16,
+        16,
+        2048,
+        1.1554,
+        595,
+        1.153,
+        "bshd_bf16",
+        0.998,
+        1.198
+      ],
+      [
+        "MHA",
+        16,
+        16,
+        16,
+        4096,
+        3.85,
+        714,
+        3.8443,
+        "bshd_bf16",
+        0.995,
+        1.089
+      ],
+      [
+        "MHA",
+        16,
+        16,
+        16,
+        8192,
+        13.9304,
+        789,
+        13.8944,
+        "bshd_bf16",
+        1.001,
+        1.092
+      ],
+      [
+        "MHA",
+        16,
+        16,
+        16,
+        16384,
+        52.8356,
+        832,
+        53.7651,
+        "bshd_bf16",
+        1.019,
+        1.088
+      ],
+      [
+        "GQA",
+        16,
+        64,
+        8,
+        1024,
+        1.4275,
+        481,
+        1.6401,
+        "bshd_bf16",
+        1.149,
+        1.308
+      ],
+      [
+        "GQA",
+        16,
+        64,
+        8,
+        2048,
+        4.5874,
+        599,
+        4.747,
+        "bshd_bf16",
+        1.036,
+        1.173
+      ],
+      [
+        "GQA",
+        16,
+        64,
+        8,
+        4096,
+        15.5533,
+        707,
+        15.9826,
+        "bshd_bf16",
+        1.029,
+        1.142
+      ],
+      [
+        "GQA",
+        16,
+        64,
+        8,
+        8192,
+        56.5804,
+        777,
+        58.2475,
+        "bhsd_bf16",
+        1.03,
+        1.168
+      ],
+      [
+        "GQA",
+        15,
+        64,
+        8,
+        16384,
+        200.2881,
+        823,
+        206.0343,
+        "bhsd_bf16",
+        1.028,
+        1.175
+      ]
+    ],
+    "geomean_speedup_vs_aiter": {
+      "gpu_a": 1.031,
+      "gpu_b": 1.031
+    },
+    "geomean_speedup_vs_previous_tlx": {
+      "gpu_a": 1.171,
+      "gpu_b": 1.164
+    },
+    "per_shape_range_vs_aiter_gpu_b": [
+      0.991,
+      1.143
+    ],
+    "ablations_not_additive": {
+      "balanced_kv_pairing": "8.2% MHA 1K, 12.6% GQA 1K",
+      "diagonal_pruning": "0.6-2.9% MHA, 0.5-4.2% GQA",
+      "unpinned_dk_inputs": "1.4% MHA 8K, about 0% GQA 2K",
+      "gqa_scheduling": "3.9%",
+      "short_mha_tuning": "3.7% / 3.8%",
+      "bf16_partials": "4.1% GQA 2K"
+    }
+  },
+  "history_vs_hipkittens": {
+    "_about": "Earlier campaigns, kept to show the progression. Different harness, HipKittens a288366e, AITER 8f86aad8, CK af7118e.",
+    "pr2709_noncausal": {
+      "source": "https://github.com/facebookexperimental/triton/pull/2709",
+      "tlx_percent_of_hipkittens": {
+        "gqa": [
+          100.4,
+          99.2,
+          99.9,
+          97.3,
+          96.6
+        ],
+        "mha": [
+          98.6,
+          91.0,
+          92.4,
+          92.1,
+          92.1
+        ]
+      },
+      "aiter_over_hipkittens_time_ratio": [
+        1.325,
+        1.239,
+        1.376,
+        1.357,
+        1.269,
+        1.14,
+        1.231,
+        1.403,
+        1.301,
+        1.291
+      ],
+      "shapes_in_order": "GQA (16|15,64,8,N) N=1K..16K, then MHA (16,16,16,N) N=1K..16K"
+    },
+    "pr2798_causal": {
+      "source": "https://github.com/facebookexperimental/triton/pull/2798",
+      "tlx_percent_of_hipkittens_range": [
+        92.1,
+        102.0
+      ],
+      "tlx_over_aiter_range": [
+        0.985,
+        1.267
+      ]
+    }
+  },
+  "other_variants": {
+    "d64_causal_mha": {
+      "source": "https://github.com/facebookexperimental/triton/pull/3635",
+      "baseline": "faster of AITER CK and AITER ASM v3 per shape",
+      "speedup_range": [
+        1.2,
+        1.34
+      ],
+      "geomean": 1.284,
+      "method": "eager GPU events, 72 balanced rounds, 8 calls per observation, median of per-round ratios"
+    },
+    "varlen_d128_noncausal": {
+      "source": "https://github.com/facebookexperimental/triton/pull/3605",
+      "baseline": "AITER fmha_v3 varlen, faster of BF16 and FP32 dQ atomics, zero_tensors=False",
+      "wins": "12/12",
+      "geomean": {
+        "mha": 1.0613,
+        "gqa": 1.3322,
+        "overall": 1.2118
+      },
+      "note": "The two long-sequence GQA rows (B=19) win by 0.43% and 0.62% in a single run: parity."
+    },
+    "varlen_baseline_correction": {
+      "source": "https://github.com/facebookexperimental/triton/pull/3411#issuecomment-5626555093",
+      "finding": "With AITER's production default zero_tensors=False, AITER was 1.215x faster than the TLX varlen MHA kernel of that PR (geomean of 5 configs); the earlier comparison had used zero_tensors=True."
+    },
+    "mxfp8": {
+      "source": "https://github.com/facebookexperimental/triton/pull/3892",
+      "baseline": "AITER b1cdc19e BF16 ASM backward with BF16 atomics",
+      "method": "HIP-graph replay, 8 backward calls per sample, 20 samples x 3 processes",
+      "shape": "B=4, H=32, D=128, N in 1K..8K, causal and noncausal",
+      "wins": "8/8",
+      "geomean": 1.1117,
+      "accuracy": "TLX MXFP8 RRMS 0.0791, cosine 0.99687; AITER BF16 RRMS 0.0073, cosine 0.99997"
+    }
+  },
+  "engineering_notes": {
+    "operand_pin_waits": {
+      "source": "https://github.com/facebookexperimental/triton/pull/3993",
+      "finding": "Empty inline-asm operand pins pulled LDS waits (often lgkmcnt(0)) to the pin; 1.26M wait cycles, +4.5% wave latency on GQA 2K. resident_operand='unconstrained' fixes it; unpinning everywhere cost BM32 kernels 1-2%."
+    },
+    "k_lds_write_spills": {
+      "source": "development measurement for #3993; not in the PR body",
+      "finding": "Staging the dK/dV epilogue through K's LDS buffer raised main-loop VGPR spills from 8 to 154+ and cost 16%."
+    },
+    "mfma_anti_hints": {
+      "source": "https://github.com/facebookexperimental/triton/pull/4341, https://github.com/llvm/llvm-project/pull/218075",
+      "finding": "MFMA anti-hints made causal MHA 4K/16K spill 11/7 VGPRs and slowed MHA 4K by 10%; disabled for those specializations."
+    },
+    "pressure_trackers_d64": {
+      "source": "https://github.com/facebookexperimental/triton/pull/5027",
+      "finding": "Turning AMDGPU register-pressure trackers off for the D64 fused backward: 1x16x4096x64 noncausal 476-481 -> 543-544 TFLOP/s."
+    },
+    "first_port_gap": {
+      "source": "https://github.com/facebookexperimental/triton/pull/2709",
+      "finding": "Same MFMA count and no spills as HipKittens, but 2.42x more wave-cycles waiting for instruction issue and 2.35x more waiting for LDS issue."
+    }
+  }
+}
