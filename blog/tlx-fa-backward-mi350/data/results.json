@@ -331,7 +331,72 @@
         1.34
       ],
       "geomean": 1.284,
-      "method": "eager GPU events, 72 balanced rounds, 8 calls per observation, median of per-round ratios"
+      "method": "eager GPU events, 72 balanced rounds, 8 calls per observation, median of per-round ratios",
+      "rows": {
+        "columns": [
+          "B",
+          "H",
+          "N",
+          "tlx_ms",
+          "aiter_ck_ms",
+          "aiter_asm_ms",
+          "tlx_tflops",
+          "best_aiter_tflops"
+        ],
+        "tflops_formula": "5*B*H*N^2*64 / time",
+        "rows": [
+          [
+            1,
+            8,
+            16384,
+            1.4742,
+            2.0246,
+            1.973,
+            466,
+            348
+          ],
+          [
+            1,
+            8,
+            16640,
+            1.5123,
+            2.0259,
+            2.0037,
+            469,
+            354
+          ],
+          [
+            1,
+            4,
+            32768,
+            2.8891,
+            3.7237,
+            4.0548,
+            476,
+            369
+          ],
+          [
+            3,
+            3,
+            16384,
+            1.6732,
+            2.0749,
+            2.0143,
+            462,
+            384
+          ],
+          [
+            2,
+            8,
+            16384,
+            2.6562,
+            3.5987,
+            3.3932,
+            517,
+            405
+          ]
+        ]
+      }
     },
     "varlen_d128_noncausal": {
       "source": "https://github.com/facebookexperimental/triton/pull/3605",
@@ -342,7 +407,129 @@
         "gqa": 1.3322,
         "overall": 1.2118
       },
-      "note": "The two long-sequence GQA rows (B=19) win by 0.43% and 0.62% in a single run: parity."
+      "note": "The two long-sequence GQA rows (B=19) win by 0.43% and 0.62% in a single run: parity.",
+      "rows": {
+        "columns": [
+          "group",
+          "config",
+          "tlx_ms",
+          "tlx_tflops",
+          "aiter_bf16_ms",
+          "aiter_fp32_ms",
+          "aiter_tflops_derived"
+        ],
+        "note": "TFLOP/s as reported by the PR (five backward GEMMs over valid pairs); AITER TFLOP/s = TLX TFLOP/s * TLX ms / AITER BF16 ms",
+        "rows": [
+          [
+            "MHA B768 4/4",
+            "(62780,946279,300,3200)",
+            1.347,
+            295.74,
+            1.467,
+            1.508,
+            271.5
+          ],
+          [
+            "MHA B768 4/4",
+            "(80900,940737,300,3200)",
+            1.495,
+            340.72,
+            1.585,
+            1.661,
+            321.4
+          ],
+          [
+            "MHA B768 4/4",
+            "(88660,944840,300,3200)",
+            1.623,
+            345.14,
+            1.679,
+            1.762,
+            333.6
+          ],
+          [
+            "MHA B768 4/4",
+            "(101900,946104,300,3200)",
+            1.749,
+            368.35,
+            1.793,
+            1.905,
+            359.3
+          ],
+          [
+            "MHA B768 4/4",
+            "(84880,945242,400,3200)",
+            1.511,
+            356.03,
+            1.662,
+            1.732,
+            323.7
+          ],
+          [
+            "GQA B768 12/4",
+            "(62780,946279,300,3200)",
+            3.854,
+            310.71,
+            6.537,
+            6.804,
+            183.2
+          ],
+          [
+            "GQA B768 12/4",
+            "(80900,940737,300,3200)",
+            4.628,
+            331.46,
+            6.969,
+            7.342,
+            220.1
+          ],
+          [
+            "GQA B768 12/4",
+            "(88660,944840,300,3200)",
+            5.045,
+            334.71,
+            7.223,
+            7.664,
+            233.8
+          ],
+          [
+            "GQA B768 12/4",
+            "(101900,946104,300,3200)",
+            5.612,
+            346.49,
+            7.589,
+            8.093,
+            256.2
+          ],
+          [
+            "GQA B768 12/4",
+            "(84880,945242,400,3200)",
+            4.882,
+            331.9,
+            7.276,
+            7.653,
+            222.7
+          ],
+          [
+            "GQA B19 long",
+            "(12,4,3)",
+            5.939,
+            775.45,
+            5.965,
+            8.298,
+            772.1
+          ],
+          [
+            "GQA B19 long",
+            "(64,8,4)",
+            31.218,
+            786.8,
+            31.414,
+            43.395,
+            781.9
+          ]
+        ]
+      }
     },
     "varlen_baseline_correction": {
       "source": "https://github.com/facebookexperimental/triton/pull/3411#issuecomment-5626555093",

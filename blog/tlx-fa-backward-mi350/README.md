@@ -25,8 +25,10 @@ still allocates its registers and schedules its instructions.
 | Noncausal MHA, N = 1K–16K | 670.7–944.9 | HipKittens | 602.2–906.1 | 1.027–1.114× |
 | Causal GQA, N = 1K–16K | 481–823 | AITER `fmha_v3_bwd` (assembly) | 419–800 | 1.028–1.149× |
 | Causal MHA, N = 1K–16K | 466–832 | AITER `fmha_v3_bwd` (assembly) | 453–818 | 0.995–1.031×, parity at 2K–8K |
-| Causal MHA, D64, 5 long-sequence shapes | | AITER CK or assembly, whichever is faster | | 1.20–1.34× |
-| Packed variable-length, noncausal, 12 workloads | | AITER, faster `dQ` atomic mode | | geomean 1.212×, 2 at parity |
+| Causal MHA, D64, N = 16K–32K, 5 shapes | 462–517 | AITER assembly or CK, faster per shape | 348–405 | 1.20–1.34× |
+| Packed variable-length MHA, 5 workloads | 295.7–368.4 | AITER assembly, BF16 atomics | 271.5–359.3 | 1.025–1.100× |
+| Packed variable-length GQA, 12/4 heads, 5 workloads | 310.7–346.5 | AITER assembly, BF16 atomics | 183.2–256.2 | 1.35–1.70× |
+| Packed variable-length GQA, long sequences, 2 workloads | 775.5–786.8 | AITER assembly, BF16 atomics | 772.1–781.9 | 1.004–1.006×, parity |
 
 *State of the art on MI350X. Each row is one benchmark series on one GPU,
 against the fastest other kernel measured with it. On the noncausal series
@@ -35,7 +37,9 @@ AITER's assembly. On the causal series it is AITER's assembly, at its fastest
 of four configurations; HipKittens' causal kernel has not been rerun against
 the November TLX kernels.
 Throughput counts `10·B·Hq·N²·D` floating-point operations for noncausal and
-half that for causal; details follow in [Results at a glance](#results-at-a-glance)
+half that for causal; variable-length rows count the five backward products
+over the valid query-key pairs, as their source pull request does, and AITER's
+TFLOP/s is derived from its measured time on the same work. Details follow in [Results at a glance](#results-at-a-glance)
 and [Other variants](#other-variants).*
 
 **The thesis of this post: a compiler-scheduled kernel can match hand-scheduled
