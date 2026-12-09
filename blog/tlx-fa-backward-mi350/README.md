@@ -7,36 +7,44 @@
 > silicon at a higher power limit, so a claim about MI355X itself needs a rerun
 > there. Open items are listed under [Before publication](#before-publication).
 
-*977.5 TFLOP/s for BF16 attention backward at head dimension 128, and faster
-than HipKittens on all ten noncausal shapes we compared. The kernels are written
-in Python with TLX and use no hand-written assembly.*
+*By [authors to be added]*
 
-The attention backward pass does two and a half times the matrix arithmetic of
-the forward pass, and on AMD Instinct GPUs the fastest backward kernels have been
-written by hand: AITER's `fmha_v3_bwd` is assembly, and HipKittens assigns
-physical registers in C++ templates. This article shows how we reached and
-passed both with [TLX](https://github.com/facebookexperimental/triton/tree/main/third_party/tlx),
-a low-level extension of Triton, where the compiler still allocates registers
-and schedules instructions. The kernels ship in `tlx.ops.flash_attn` and as an
-opt-in PyTorch backend.
+Code: [`gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/7d363b280cfd14bc9b80ad98a865d08b9cb9d6a4/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py) in
+[FBTriton](https://github.com/facebookexperimental/triton), Meta's Triton fork.
 
-All results here are kernel benchmarks of the backward call, not end-to-end
-training throughput.
+*977.5 TFLOP/s for BF16 attention backward at head dimension 128, about 42% of
+the MI350X's dense BF16 peak, and faster than HipKittens on all ten noncausal
+shapes we compared. The kernels are written in Python with TLX; there is no
+assembly in the kernel source.*
 
-**Highlights**
+Every training step runs attention backward once per attention layer, and it
+does two and a half times the matrix arithmetic of the forward pass: five
+matrix products per tile instead of two. On AMD Instinct GPUs the fastest
+backward kernels have been written by hand: AITER's `fmha_v3_bwd` is assembly,
+and HipKittens assigns physical registers in C++ templates. This article shows
+how we reached and passed both with Triton Low-Level Extensions
+([TLX](https://github.com/facebookexperimental/triton/tree/7d363b280cfd14bc9b80ad98a865d08b9cb9d6a4/third_party/tlx)),
+where the compiler still allocates registers and schedules instructions. The
+kernels ship in `tlx.ops.flash_attn` and as an opt-in PyTorch backend.
+
+All numbers are our own measurements of the backward call on MI350X, against
+baselines pinned to the commits named with each result; they are kernel
+benchmarks, not end-to-end training throughput.
+
+## TL;DR
 
 - **Noncausal D128: ahead of HipKittens on every shape.** 1.027–1.114× faster
   on HipKittens' GQA benchmark series and the matching MHA shapes, geometric
   mean 1.065× over ten shapes, up to 977.5 TFLOP/s ([#3993](https://github.com/facebookexperimental/triton/pull/3993)).
-- **Causal D128: ahead of AITER assembly on average.** Geometric mean 1.031×
-  over the fastest of four AITER `fmha_v3_bwd` configurations per shape. GQA is
-  1.028–1.149× faster; MHA at 2K–8K tokens is at parity
+- **Causal D128: on par with or ahead of AITER assembly.** Geometric mean
+  1.031× over the fastest of four AITER `fmha_v3_bwd` configurations per shape.
+  GQA is 1.028–1.149× faster; MHA at 2K–8K tokens is at parity
   ([#4341](https://github.com/facebookexperimental/triton/pull/4341)).
 - **Beyond dense D128.** D64 causal MHA runs 1.20–1.34× faster than the faster
   of AITER CK and assembly ([#3635](https://github.com/facebookexperimental/triton/pull/3635)),
   packed variable-length D128 wins 12 of 12 workloads against AITER
   ([#3605](https://github.com/facebookexperimental/triton/pull/3605)), and an
-  MXFP8 backward runs 1.11× faster than AITER's BF16 kernel
+  MXFP8 backward runs 1.11× faster than AITER's BF16 kernel at lower precision
   ([#3892](https://github.com/facebookexperimental/triton/pull/3892)).
 - **Most of the gain came from cooperating with the compiler.** The largest
   single fixes were removing constraints that made LLVM wait early or spill, not
@@ -67,6 +75,14 @@ occupancy of one: the accumulators for a 256×128 `dK` and `dV` tile do not fit
 otherwise. With no other wave to switch to, every LDS and memory latency must
 be hidden by independent work in the same instruction stream.
 
+A few AMD terms recur below. *VGPRs* are the general vector registers and
+*AGPRs* the accumulation registers that matrix (MFMA) instructions can read and
+write; on gfx950 both come from one 512-entry file per lane. *LDS* is the
+on-chip memory shared by a workgroup. `s_waitcnt lgkmcnt(n)` stalls a wave until
+at most *n* of its LDS (and scalar memory) operations are still in flight, so
+`lgkmcnt(0)` waits for all of them. *Occupancy* is the number of waves resident
+per SIMD.
+
 ## The baselines
 
 **AITER `fmha_v3_bwd`** is AMD's hand-written gfx950 assembly, and it is what
@@ -88,13 +104,26 @@ which makes it the noncausal yardstick.
 ## TLX in brief
 
 TLX extends Triton's Python DSL with primitives for the hardware details that
-`tl.dot` hides: shared-memory (LDS) buffers with explicit padded layouts,
-asynchronous copies, slices of register tiles, and AMD-specific controls over
-how matrix-core (MFMA) chains are formed and where their accumulators live.
-The kernel stays a Python function. MLIR lowers it, and LLVM's AMDGPU backend
-still does register allocation, instruction scheduling and hazard handling. The
-D128 backward kernels contain no inline assembly and no physical register
-numbers, and they use no attention-specific compiler pass.
+Triton's block-level model hides. In Meta's words, "Triton answers what
+computation should be performed, while TLX answers how that computation should
+be orchestrated."¹ It is best known for its execution model, Multiple
+Instructions, Multiple Warps (MIMW), in which cooperating warp or wave groups
+take different roles.
+
+This kernel uses a different side of TLX. Its four waves all run the same code;
+the control comes from LDS buffers with explicit padded layouts, asynchronous
+global-to-LDS copies, slices of register tiles, and controls added for CDNA3
+and CDNA4 over how MFMA chains are formed and which register class holds their
+accumulators. The kernel stays a Python function: MLIR lowers it, and LLVM's
+AMDGPU backend does register allocation, instruction scheduling and hazard
+handling. The kernel source has no assembly and no physical register numbers,
+and there is no attention-specific compiler pass. (The compiler does emit empty
+inline-assembly markers to hold register classes; see
+[below](#native-mfma-and-the-pin-that-moved-the-wait).)
+
+TLX ships in FBTriton, Meta's fork of Triton, and also as the standalone
+`triton-utlx` plugin for upstream Triton. The kernels in this article are part
+of FBTriton's `tlx.ops` library.
 
 ## The kernel: one owner per KV tile
 
@@ -124,11 +153,36 @@ latency ([#2709](https://github.com/facebookexperimental/triton/pull/2709)).
 
 *Figure 1. The delayed-`dQ` schedule. `dS(j)` lives in LDS slot `j mod 2`.*
 
+In pseudo-code, one workgroup does the following. The listing is simplified:
+it omits scaling, masking and the overlap of loads with compute.
+
+```text
+Listing 1. One KV-owner workgroup (noncausal D128).
+
+load K, V rows [n0, n0+256) into LDS once
+dK = dV = 0                                   # FP32, held in registers
+for each query head h that shares this KV head:
+    for each query tile i (16 or 32 rows):
+        load Q(i), dO(i), LSE(i), Δ(i)        # async, one tile ahead
+        S  = Q(i) Kᵀ;   P = exp2(S - LSE(i))
+        dV += Pᵀ dO(i)
+        dP = dO(i) Vᵀ;  dS(i) = P ∘ (dP - Δ(i))
+        write dS(i) to LDS slot i mod 2
+        dK += dS(i)ᵀ Q(i)          ┐ one instruction stream:
+        dQ(i-1) = dS(i-1) K        ┘ MFMAs of the two chains alternate
+        atomically add dQ(i-1) to global memory (packed BF16)
+finish the last dQ; store dK and dV once
+```
+
 ### Native fragments with explicit lifetimes
 
-`tl.dot` describes one logical matrix product and leaves its decomposition to
-the compiler. For this schedule the kernel needs to place individual MFMA
-fragments, so it splits `dK` into eight 128×32 fragments and updates each with
+In plain Triton, each of the five products would be a `tl.dot`, and the
+compiler would decide how to split it into MFMA instructions, where its
+accumulator lives and in what order the instructions issue. Listing 1 needs
+three things `tl.dot` cannot say: that the MFMAs of `dQ(i-1)` belong between
+those of `dK(i)`; that `dK` and `dV` stay in specific register classes across
+the whole loop; and which LDS slot each phase reads. TLX expresses each one in
+the kernel. The kernel splits `dK` into eight 128×32 fragments and updates each with
 `tlx.amd_scheduled_mfma`, loading the next `dS` band for `dQ` between the
 updates:
 
@@ -147,12 +201,15 @@ ds2 = tlx.local_load(tlx.local_slice(prev_ds, [0, 64], [16, 32]),
 Each call keeps one SSA chain per native output fragment and emits its updates
 K-major, so consecutive MFMAs go to different accumulators. A
 `"persistent"` accumulator is carried across loop iterations in one register
-class: AGPRs by default, which is where `dK` lives, while the `dV` fragments
-pass `accumulator_register_class="vgpr"`. This is the same split as HipKittens,
-but stated as a class, not a register number; LLVM still picks the
+class: AGPRs by default, which is where the D128 kernel keeps `dK`, while its
+`dV` fragments pass `accumulator_register_class="vgpr"`. This is the same split
+as HipKittens, but stated as a class, not a register number; LLVM still picks the
 registers and the final instruction order
 ([#2843](https://github.com/facebookexperimental/triton/pull/2843),
-[#3468](https://github.com/facebookexperimental/triton/pull/3468)).
+[#3468](https://github.com/facebookexperimental/triton/pull/3468)). The class
+is a per-kernel choice: the D64 kernel keeps `dV` in AGPRs and `dK` in VGPRs,
+and [#3635](https://github.com/facebookexperimental/triton/pull/3635) exposes
+such choices as tunable kernel parameters.
 
 When this design first landed it reached 91.0–100.4% of HipKittens on the
 noncausal series. Both kernels issued the same MFMAs without spills; the TLX
@@ -174,8 +231,9 @@ to hold its register class. The dense D128 backward slowed down, and
 [#3993](https://github.com/facebookexperimental/triton/pull/3993) found why: a
 pin consumes its operand, so LLVM scheduled it right after the operand's LDS
 load, and the wait-count pass then placed the load's wait, often a full
-`lgkmcnt(0)`, at the pin instead of at the MFMA. On the 2K-token GQA shape this
-cost 1.26M wait cycles, 4.5% of wave latency.
+`lgkmcnt(0)`, at the pin instead of at the MFMA. In thread traces
+(rocprofv3 ATT) of the 2K-token GQA shape this cost 1.26M wait cycles, 4.5% of
+wave latency.
 
 The fix is a one-argument change, `resident_operand="unconstrained"`, which
 keeps the persistent accumulator in its class but leaves the MFMA inputs
@@ -246,14 +304,17 @@ two GPUs) than before the change.
 
 On HipKittens' GQA benchmark series and the matching MHA shapes, BF16 with
 128-wide heads, the TLX kernel is faster on all ten shapes (Figure 2). The margin is largest at 1K tokens, where
-it reaches 1.114× for MHA, and narrowest for MHA at 8K tokens, 1.027×.
+it reaches 1.114× for MHA, and narrowest for MHA at 8K tokens, 1.027×. The peak,
+977.5 TFLOP/s for GQA at 16K tokens, is about 42% of the MI350X's 2.3 PFLOPs
+peak dense BF16 matrix throughput.²
 
 ![Grouped bars of TFLOP/s by sequence length for GQA and MHA, TLX in blue and HipKittens in orange, with the TLX speedup above each pair.](figures/noncausal-vs-hipkittens.svg)
 
 *Figure 2. Noncausal BF16 D128 backward on MI350X: TLX against HipKittens
 `be1c918`. GQA is batch 16 (15 at 16K) with 64 query and 8 KV heads; MHA is
 batch 16 with 16 heads. TFLOP/s counts `10·B·Hq·N²·D`. Timing covers
-preprocess, main kernel and `dQ` conversion. Method in
+preprocess, main kernel and `dQ` conversion; both providers' values come from
+the same paired round. Method in
 [System configuration](#system-configuration).
 Source: [#3993](https://github.com/facebookexperimental/triton/pull/3993).*
 
@@ -270,8 +331,23 @@ MHA at 2K–8K is within 1% either way on both GPUs measured (Figure 3).
 `fmha_v3_bwd` (`b1cdc19e`), median of 14 paired rounds; values above 1 mean TLX
 is faster. Same shapes as Figure 2. On a second GPU the per-shape values range
 from 0.991× to 1.143× and the geometric mean is again 1.031×. Absolute times in
-[the appendix](#full-results). Source:
+the table below. Source:
 [#4341](https://github.com/facebookexperimental/triton/pull/4341).*
+
+TFLOP/s for causal shapes counts `5·B·Hq·N²·D`, half the noncausal count.
+
+| Shape | N | TLX ms | TLX TFLOP/s | AITER ms (config) | TLX speedup |
+|---|---:|---:|---:|---|---:|
+| MHA | 1K | 0.3683 | 466 | 0.3791 (BSHD, BF16) | 1.031× |
+| MHA | 2K | 1.1554 | 595 | 1.1530 (BSHD, BF16) | 0.998× |
+| MHA | 4K | 3.8500 | 714 | 3.8443 (BSHD, BF16) | 0.995× |
+| MHA | 8K | 13.9304 | 789 | 13.8944 (BSHD, BF16) | 1.001× |
+| MHA | 16K | 52.8356 | 832 | 53.7651 (BSHD, BF16) | 1.019× |
+| GQA | 1K | 1.4275 | 481 | 1.6401 (BSHD, BF16) | 1.149× |
+| GQA | 2K | 4.5874 | 599 | 4.7470 (BSHD, BF16) | 1.036× |
+| GQA | 4K | 15.5533 | 707 | 15.9826 (BSHD, BF16) | 1.029× |
+| GQA | 8K | 56.5804 | 777 | 58.2475 (BHSD, BF16) | 1.030× |
+| GQA | 16K | 200.2881 | 823 | 206.0343 (BHSD, BF16) | 1.028× |
 
 ### Other variants
 
@@ -280,6 +356,7 @@ use. Each row is its own campaign, against the baseline named in it:
 
 | Variant | Baseline | Result | Source |
 |---|---|---|---|
+| Dense D128, 7 MHA/GQA configs, before #3993/#4341 | PyTorch SDPA backward, CK backend selected (launches AITER assembly), eager | 1.092–1.216× | [#3899](https://github.com/facebookexperimental/triton/pull/3899) |
 | D64 causal MHA, 5 shapes | Faster of AITER CK and assembly | 1.20–1.34×, geomean 1.284× | [#3635](https://github.com/facebookexperimental/triton/pull/3635) |
 | Packed variable-length D128, noncausal, 12 workloads | Faster AITER `dQ` atomic mode | 12/12 wins, geomean 1.212× (MHA 1.061×, GQA 1.332×) | [#3605](https://github.com/facebookexperimental/triton/pull/3605) |
 | MXFP8 (E4M3 with E8M0 scales), 8 shapes, HIP-graph replay | AITER BF16 assembly | 8/8 wins, geomean 1.112×, at lower precision | [#3892](https://github.com/facebookexperimental/triton/pull/3892) |
@@ -311,7 +388,11 @@ against AITER's defaults and its faster atomic mode.
 
 ## Try it
 
-`tlx.ops.flash_attn` runs forward and backward through autograd on gfx950:
+The kernels need an FBTriton build at commit
+[`7d363b2`](https://github.com/facebookexperimental/triton/commit/7d363b280cfd14bc9b80ad98a865d08b9cb9d6a4) or
+later; the current `fbtriton` release on PyPI predates them. Build instructions
+are in the repository README. `tlx.ops.flash_attn` runs forward and backward
+through autograd on gfx950:
 
 ```python
 import torch
@@ -335,7 +416,7 @@ attention.activate_flash_attention_impl(tlx_attention.PROVIDER_NAME)
 ```
 
 The kernels are in
-[`third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/main/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py)
+[`third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/7d363b280cfd14bc9b80ad98a865d08b9cb9d6a4/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py)
 and its variable-length and MXFP8 siblings.
 
 ## Conclusion
@@ -344,20 +425,44 @@ The fastest attention backward on MI350 Series GPUs no longer requires
 assembly or hand-assigned registers. TLX expresses the ownership,
 schedule and register classes that the hand-written kernels use, and leaves the
 rest to LLVM. The largest remaining gains came from removing constraints that
-got in the compiler's way. Next we plan direct AITER and HipKittens reruns on
-MI355X and closing the causal MHA gap.
+got in the compiler's way.
+
+Next we plan to rerun the AITER and HipKittens comparisons on MI355X, close the
+causal MHA gap at 2K–8K tokens, and bring the same techniques to the forward
+pass. If you train on MI350 Series GPUs, try the backend on your attention
+shapes and tell us what you find in the
+[repository's issues](https://github.com/facebookexperimental/triton/issues).
+
+## Further reading
+
+- ¹ [How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale](https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/), Engineering at Meta, and the paper [TLX: Evolvable MIMW GPU Compiler](https://arxiv.org/abs/2605.10905).
+- ² [AMD Instinct MI350 Series microarchitecture](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html), ROCm documentation: MI350X peak theoretical BF16 matrix throughput 2.3 PFLOPs dense.
+- [Optimizing GEMM + Activation on CDNA4 with TLX](https://www.amd.com/en/developer/resources/technical-articles/2026/optimizing-gemm-with-tlx.html), AMD: the companion forward-path article on the same hardware.
+- [Triton Plugin Extensions: Enabling TLX and Custom Compiler Passes Out of the Box](https://pytorch.org/blog/triton-plugin-extensions-enabling-tlx-and-custom-compiler-passes-out-of-the-box/), PyTorch.
+- [HipKittens](https://github.com/HazyResearch/HipKittens) and [AITER](https://github.com/ROCm/aiter), the baselines.
 
 ## Acknowledgements
 
-*To be completed: HipKittens and AITER authors, TLX maintainers and reviewers,
-and contributors to the follow-up changes cited above.*
+*To be completed, grouped as in other TLX posts: reviewers of this post; TLX
+maintainers who reviewed the pull requests; the HipKittens and AITER authors,
+whose kernels set the bar and whose designs this work builds on; and the
+contributors of the follow-up changes cited above (#5027, #5130).*
 
 ## System configuration
 
-All measurements: AMD Instinct MI350X (gfx950, 256 CUs, 1000 W), BF16 inputs
-unless stated, one GPU per process. Kernels from
-[facebookexperimental/triton](https://github.com/facebookexperimental/triton)
-at the commit each PR landed.
+**Configuration Details:** All performance data in this article was measured on
+AMD Instinct™ MI350X GPUs (gfx950 / CDNA4, 256 CUs, 1000 W), BF16 inputs unless
+stated, one GPU per process, between September and November 2026. Kernels come
+from [facebookexperimental/triton](https://github.com/facebookexperimental/triton)
+at the commit each pull request landed: #3993 as `05903b1e1`, #4341 as
+`6eb3ac6b5`. Correctness of every kernel is checked against a PyTorch reference
+in the repository's tests before timing.
+
+**System Configuration:** System model: Giga Computing G893-ZX1-AAX2-AM0. CPU:
+2× AMD EPYC™ 9965 192-Core Processor, 2 NUMA nodes. Memory: 3 TiB. GPUs: 8×
+AMD Instinct™ MI350X. Host OS: Ubuntu 24.04.3 LTS, Linux 6.8.0-90-generic.
+System BIOS: R04_F02. Host GPU driver: amdgpu 6.16.6. ROCm 7.1.1; PyTorch
+2.13.0+rocm7.1.
 
 **Figure 2 (#3993).** HipKittens `be1c918`. One fresh process per sample,
 alternating TLX/HipKittens order (AB/BA) over three rounds, best round
@@ -380,23 +485,6 @@ HIP-graph replay of 8 backward calls per sample, 20 samples × 3 processes.
 
 ### Full results
 
-Causal BF16 D128 backward on MI350X ([#4341](https://github.com/facebookexperimental/triton/pull/4341)).
-MHA is batch 16 with 16 heads; GQA is batch 16 (15 at 16K) with 64 query and 8
-KV heads. TFLOP/s counts `5·B·Hq·N²·D`.
-
-| Shape | N | TLX ms | TLX TFLOP/s | AITER ms (config) | TLX speedup |
-|---|---:|---:|---:|---|---:|
-| MHA | 1K | 0.3683 | 466 | 0.3791 (BSHD, BF16) | 1.031× |
-| MHA | 2K | 1.1554 | 595 | 1.1530 (BSHD, BF16) | 0.998× |
-| MHA | 4K | 3.8500 | 714 | 3.8443 (BSHD, BF16) | 0.995× |
-| MHA | 8K | 13.9304 | 789 | 13.8944 (BSHD, BF16) | 1.001× |
-| MHA | 16K | 52.8356 | 832 | 53.7651 (BSHD, BF16) | 1.019× |
-| GQA | 1K | 1.4275 | 481 | 1.6401 (BSHD, BF16) | 1.149× |
-| GQA | 2K | 4.5874 | 599 | 4.7470 (BSHD, BF16) | 1.036× |
-| GQA | 4K | 15.5533 | 707 | 15.9826 (BSHD, BF16) | 1.029× |
-| GQA | 8K | 56.5804 | 777 | 58.2475 (BHSD, BF16) | 1.030× |
-| GQA | 16K | 200.2881 | 823 | 206.0343 (BHSD, BF16) | 1.028× |
-
 Noncausal BF16 D128 backward on MI350X ([#3993](https://github.com/facebookexperimental/triton/pull/3993)),
 TFLOP/s counting `10·B·Hq·N²·D`:
 
@@ -418,6 +506,14 @@ TFLOP/s counting `10·B·Hq·N²·D`:
 - Rerun Figures 2 and 3 on MI355X, or keep the MI350X framing and change the
   title to name MI350X.
 - Add a current noncausal AITER column and a causal HipKittens column.
+- Add the evidence artifacts other TLX posts show: an ISA excerpt or rocprofv3
+  ATT timeline for the pin/`lgkmcnt(0)` story (before and after #3993), and a
+  progression figure of the HipKittens ratio across #2709, #3843 and #3993.
+- Confirm the System Configuration block matches the host and software at the
+  measurement dates (it was read from the host when this draft was written),
+  and record the GPU clock and exclusivity checks.
+- Point *Try it* at an `fbtriton` release that contains #4341 once one exists.
+- Add the byline.
 - The LDS-staging spill numbers (8 → 150+ VGPRs, −16%) are a development
   measurement for #3993 and are not in the PR body; publish them or drop them.
 - Fill in acknowledgements; check that naming HipKittens and AITER results is

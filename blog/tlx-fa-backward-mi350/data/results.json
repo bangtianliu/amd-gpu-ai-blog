@@ -356,6 +356,83 @@
       "wins": "8/8",
       "geomean": 1.1117,
       "accuracy": "TLX MXFP8 RRMS 0.0791, cosine 0.99687; AITER BF16 RRMS 0.0073, cosine 0.99997"
+    },
+    "dense_d128_vs_pytorch_sdpa": {
+      "source": "https://github.com/facebookexperimental/triton/pull/3899 (landed as f352c9681)",
+      "baseline": "PyTorch 2.13.0+rocm7.1 SDPA flash backward with preferred_rocm_fa_library('ck'), which launches AITER FMHA v3 assembly",
+      "method": "eager full calls; B=16, D=128; measured before #3993 and #4341 and not rerun on the final base",
+      "speedup_range": [
+        1.092,
+        1.216
+      ],
+      "rows_ms": {
+        "columns": [
+          "Hq",
+          "Hkv",
+          "N",
+          "causal",
+          "native_ms",
+          "tlx_ms"
+        ],
+        "rows": [
+          [
+            16,
+            16,
+            4096,
+            false,
+            9.008,
+            8.25
+          ],
+          [
+            16,
+            16,
+            4096,
+            true,
+            5.715,
+            4.941
+          ],
+          [
+            16,
+            16,
+            8192,
+            true,
+            20.395,
+            17.874
+          ],
+          [
+            16,
+            16,
+            16384,
+            true,
+            75.936,
+            67.686
+          ],
+          [
+            64,
+            8,
+            8192,
+            false,
+            138.521,
+            113.9
+          ],
+          [
+            64,
+            8,
+            2048,
+            true,
+            7.079,
+            5.973
+          ],
+          [
+            64,
+            8,
+            4096,
+            true,
+            23.018,
+            20.104
+          ]
+        ]
+      }
     }
   },
   "engineering_notes": {
@@ -379,5 +456,11 @@
       "source": "https://github.com/facebookexperimental/triton/pull/2709",
       "finding": "Same MFMA count and no spills as HipKittens, but 2.42x more wave-cycles waiting for instruction issue and 2.35x more waiting for LDS issue."
     }
+  },
+  "hardware_peak": {
+    "source": "https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html",
+    "mi350x_bf16_dense_pflops": 2.3,
+    "mi355x_bf16_dense_pflops": 2.5,
+    "note": "977.5 / 2300 = 42.5%"
   }
 }
