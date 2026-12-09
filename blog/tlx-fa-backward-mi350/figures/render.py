@@ -177,7 +177,6 @@ def progression():
 
 
 FIGURES = {
-    "progression": progression,
     "noncausal-vs-hipkittens": noncausal_vs_hipkittens,
     "causal-vs-aiter": causal_vs_aiter,
     "delayed-dq": delayed_dq,
