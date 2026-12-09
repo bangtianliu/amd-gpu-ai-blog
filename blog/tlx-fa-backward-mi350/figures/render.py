@@ -28,6 +28,8 @@ SURFACE = "#ffffff"
 # TLX is blue and the baseline orange, in every figure.
 BLUE = "#2a78d6"
 ORANGE = "#eb6834"
+# Baselines are neutral gray so orange can keep meaning dQ in the diagrams.
+BASE = "#6e7781"
 AQUA = "#1baf7a"
 LANE = "#f3f4f6"
 
@@ -69,7 +71,7 @@ def noncausal_vs_hipkittens():
         tlx = [r[4] for r in rs]
         hk = [r[5] for r in rs]
         ax.bar([x - width / 2 - 0.01 for x in xs], tlx, width, color=BLUE, label="TLX")
-        ax.bar([x + width / 2 + 0.01 for x in xs], hk, width, color=ORANGE, label="HipKittens")
+        ax.bar([x + width / 2 + 0.01 for x in xs], hk, width, color=BASE, label="HipKittens")
         for x, a, b in zip(xs, tlx, hk):
             ax.text(x, max(a, b) + 18, f"{a / b:.3f}×", ha="center", va="bottom", fontsize=9.5, color=INK)
         ax.set_xticks(list(xs), [_label_n(r[3]) for r in rs])
@@ -92,52 +94,25 @@ def causal_vs_aiter():
         xs = list(range(len(rs)))
         ys = [r[9] for r in rs]
         ax.axhline(1.0, color=MUTED, linewidth=1.0, linestyle=(0, (4, 3)))
-        ax.vlines(xs, 1.0, ys, color=BLUE, linewidth=2)
+        rng = t["per_round_range_gpu_a"][fam]
+        ax.vlines(xs, [lo for lo, _ in rng], [hi for _, hi in rng], color=BLUE, linewidth=1.2, alpha=0.6)
+        for x, (lo, hi) in zip(xs, rng):
+            ax.hlines([lo, hi], x - 0.08, x + 0.08, color=BLUE, linewidth=1.2, alpha=0.6)
         ax.scatter(xs, ys, s=64, color=BLUE, edgecolor=SURFACE, linewidth=2, zorder=3)
-        for x, y in zip(xs, ys):
-            ax.text(x, y + (0.008 if y >= 1 else -0.008), f"{y:.3f}×", ha="center",
-                    va="bottom" if y >= 1 else "top", fontsize=9.5)
+        for x, y, (lo, hi) in zip(xs, ys, rng):
+            ax.text(x + 0.12, y, f"{y:.3f}×", ha="left", va="center", fontsize=9.5)
         ax.set_xticks(xs, [_label_n(r[4]) for r in rs])
         ax.set_xlim(-0.5, len(rs) - 0.5)
         ax.set_xlabel("Sequence length N")
         ax.set_title(title, fontsize=11, loc="left")
         _style(ax)
-    axes[0].set_ylim(0.95, 1.18)
+    axes[0].set_ylim(0.96, 1.18)
     axes[0].set_ylabel("Speedup over AITER fmha_v3_bwd")
-    axes[0].text(4.45, 0.996, "AITER = 1.0", color=MUTED, fontsize=9, ha="right", va="top")
+    axes[0].text(4.45, 0.997, "AITER = 1.0", color=MUTED, fontsize=9, ha="right", va="top")
+    axes[1].text(4.45, 1.17, "dot: median of 14 paired rounds\nbar: min to max over rounds", color=MUTED,
+                 fontsize=8.5, ha="right", va="top")
     fig.tight_layout()
     return fig
-
-
-def delayed_dq():
-    """One KV-owner workgroup: step t interleaves dK(t) with dQ(t-1)."""
-    fig, ax = plt.subplots(figsize=(9.5, 3.6))
-    ax.set_xlim(0, 100)
-    ax.set_ylim(-2, 41)
-    ax.axis("off")
-
-    def box(x, y, w, h, text, color):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.2,rounding_size=0.8",
-                                    linewidth=1.6, edgecolor=color, facecolor=SURFACE))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=9.5, color=INK)
-
-    lanes = [(29, "Front:\nS, P, dP, dS"), (17, "dV, dK\n(registers)"), (5, "dQ\n(atomics)")]
-    for y, name in lanes:
-        ax.add_patch(FancyBboxPatch((14, y - 1), 85, 10, boxstyle="square,pad=0", linewidth=0, facecolor=LANE))
-        ax.text(12.5, y + 4, name, ha="right", va="center", fontsize=9.5, color=MUTED)
-
-    # dS(j) lives in LDS slot j mod 2 (t even here).
-    phases = [(16, "t-1", "1", "t-2", "0"), (44, "t", "0", "t-1", "1"), (72, "t+1", "1", "t", "0")]
-    for x, i, w_slot, q, r_slot in phases:
-        box(x, 30, 25, 7, f"S, P, dP; dS({i}) → LDS slot {w_slot}", BLUE)
-        box(x, 18, 25, 7, f"dV({i}), dK({i})", BLUE)
-        box(x, 6, 25, 7, f"dQ({q}) ← dS({q}), slot {r_slot}", ORANGE)
-        ax.text(x + 12.5, 1.5, f"step {i}", ha="center", va="center", fontsize=9.5, color=MUTED)
-    ax.text(56.5, 40, "In each step the dK and dQ MFMA chains interleave in one wave's instruction stream",
-            ha="center", va="center", fontsize=10, color=INK)
-    fig.tight_layout()
-    return fig
-
 
 
 FIGURES = {

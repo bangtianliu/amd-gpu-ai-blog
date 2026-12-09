@@ -274,6 +274,53 @@
       "gqa_scheduling": "3.9%",
       "short_mha_tuning": "3.7% / 3.8%",
       "bf16_partials": "4.1% GQA 2K"
+    },
+    "per_round_range_gpu_a": {
+      "MHA": [
+        [
+          1.025,
+          1.049
+        ],
+        [
+          0.991,
+          1.008
+        ],
+        [
+          0.978,
+          1.011
+        ],
+        [
+          0.994,
+          1.006
+        ],
+        [
+          1.009,
+          1.032
+        ]
+      ],
+      "GQA": [
+        [
+          1.127,
+          1.167
+        ],
+        [
+          1.027,
+          1.051
+        ],
+        [
+          1.023,
+          1.093
+        ],
+        [
+          1.024,
+          1.035
+        ],
+        [
+          1.024,
+          1.037
+        ]
+      ],
+      "source": "bench/summarize.py a"
     }
   },
   "other_variants": {
@@ -672,5 +719,23 @@
     "mi350x_bf16_dense_pflops": 2.3,
     "mi355x_bf16_dense_pflops": 2.5,
     "note": "977.5 / 2300 = 42.5%"
+  },
+  "baseline_context": {
+    "hipkittens_over_aiter_noncausal": {
+      "source": "https://github.com/facebookexperimental/triton/pull/2709 (same ten noncausal shapes; HipKittens a288366e, AITER 8f86aad8)",
+      "aiter_time_over_hipkittens_time": [
+        1.325,
+        1.239,
+        1.376,
+        1.357,
+        1.269,
+        1.14,
+        1.231,
+        1.403,
+        1.301,
+        1.291
+      ],
+      "shapes_in_order": "GQA (16|15,64,8,N) N=1K..16K, then MHA (16,16,16,N) N=1K..16K"
+    }
   }
 }

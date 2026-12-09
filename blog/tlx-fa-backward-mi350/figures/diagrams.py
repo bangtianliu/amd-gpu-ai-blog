@@ -58,10 +58,12 @@ def ownership():
             rotation=90, fontsize=9.5, color=MUTED)
     # sweep arrow inside owned column
     cx = x0 + (own + 0.5) * tw
+    sub = 3
     for j in range(heads):
-        yy = y0 + h - (j + 0.5) * hh
-        ax.add_patch(Rectangle((cx - tw * 0.32, yy - hh * 0.22), tw * 0.64, hh * 0.44, facecolor=BLUE,
-                               edgecolor="none", alpha=0.35 + 0.08 * j))
+        for k in range(sub):
+            yy = y0 + h - j * hh - (k + 0.5) * hh / sub
+            ax.add_patch(Rectangle((cx - tw * 0.32, yy - hh / sub * 0.32), tw * 0.64, hh / sub * 0.64,
+                                   facecolor=BLUE, edgecolor="none", alpha=0.3 + 0.08 * j))
     _arrow(ax, cx + tw * 0.62, y0 + h - 1, cx + tw * 0.62, y0 + 1, color=BLUE)
     ax.text(cx + tw * 0.85, y0 + h / 2, "step t walks every\nquery tile of every head", ha="left", va="center",
             fontsize=8.5, color=BLUE)
@@ -71,8 +73,8 @@ def ownership():
     _box(ax, bx, 25, 31, 9, "dK, dV → FP32 registers\nstored once, no reduction", BLUE, BLUE_LIGHT)
     _box(ax, bx, 9, 31, 9, "dQ partials → global memory\npacked BF16 atomics", ORANGE, ORANGE_LIGHT)
     top = y0 + h
-    _arrow(ax, x0 + (own + 1) * tw + 0.5, top - 4, bx - 0.8, 45.5, rad=-0.15)
-    _arrow(ax, x0 + (own + 1) * tw + 7, y0 + h / 2 + 3, bx - 0.8, 29.5, rad=0.0)
+    _arrow(ax, x0 + w + 0.3, top - 1, bx - 0.8, 45.5, rad=-0.1)
+    _arrow(ax, x0 + (own + 1) * tw + 0.3, y0 + h * 0.3, bx - 0.8, 29.5, rad=0.1)
     _arrow(ax, x0 + (own + 1) * tw + 0.5, y0 + 4, bx - 0.8, 13.5, rad=0.15)
     ax.text(bx + 15.5, 3, "Other workgroups own the other KV tiles;\nonly dQ crosses workgroups.", ha="center",
             va="center", fontsize=8.5, color=MUTED)
@@ -96,11 +98,11 @@ def delayed_dq_timeline():
     ax.text(1, ya + h + 3.2, "dQ right away", fontsize=10, color=INK, weight="bold")
     x = 2
     for step in ("t", "t+1"):
-        _seg(ax, x, ya, 15, h, f"S, P, dP, dS({step})", BLUE_LIGHT, BLUE)
+        _seg(ax, x, ya, 15, h, f"S, P, dV, dP, dS({step})", BLUE_LIGHT, BLUE, size=8)
         x += 15
         _seg(ax, x, ya, 12, h, f"dK({step})", BLUE_MID, BLUE)
         x += 12
-        _seg(ax, x, ya, 9, h, "stall:\ndS via LDS", "#f6f8fa", MUTED, hatch="///", size=8, color=MUTED)
+        _seg(ax, x, ya, 9, h, "stall: dS\nvia LDS+barrier", "#f6f8fa", MUTED, hatch="///", size=8, color=MUTED)
         x += 9
         _seg(ax, x, ya, 12, h, f"dQ({step})", ORANGE_LIGHT, ORANGE)
         x += 12
@@ -110,7 +112,7 @@ def delayed_dq_timeline():
     ax.text(1, yb + h + 3.2, "dQ one step late", fontsize=10, color=INK, weight="bold")
     x = 2
     for step, prev in (("t", "t-1"), ("t+1", "t")):
-        _seg(ax, x, yb, 15, h, f"S, P, dP, dS({step})", BLUE_LIGHT, BLUE)
+        _seg(ax, x, yb, 15, h, f"S, P, dV, dP, dS({step})", BLUE_LIGHT, BLUE, size=8)
         x += 15
         n = 12
         wseg = 24 / n
@@ -152,6 +154,10 @@ def pin_wait():
             "pin": (SURFACE, INK, None),
         }
         for kind, w, label in seq:
+            if kind == "pin":
+                ax.plot([x, x], [y - 1.2, y + h + 0.4], color=INK, linewidth=2)
+                ax.text(x, y - 2.4, "pin (no instruction)", ha="center", va="top", fontsize=7.8, color=INK)
+                continue
             fill, edge, hatch = styles[kind]
             _seg(ax, x, y, w * unit, h, label, fill, edge, hatch=hatch, size=7.8,
                  color=MUTED if kind == "stall" else INK)
@@ -163,7 +169,7 @@ def pin_wait():
 
     stall = read_w + lat - 2 * read_w
     end_p = lane(30, "Pinned operand", [("read", read_w, "ds_read"), ("read", read_w, "ds_read"),
-                                        ("stall", stall, "s_waitcnt\nlgkmcnt(0)"), ("pin", 0.7, "pin"),
+                                        ("stall", stall, "s_waitcnt\nlgkmcnt(0)"), ("pin", 0, "pin"),
                                         ("mfma", 1.5, "MFMA"), ("mfma", 1.5, "MFMA"), ("mfma", 1.5, "MFMA"),
                                         ("use", 1.5, "MFMA ←")])
     end_u = lane(6, "Unpinned operand", [("read", read_w, "ds_read"), ("read", read_w, "ds_read"),
@@ -207,10 +213,11 @@ def causal_pairing():
     for p, v in enumerate(paired):
         c = pair_colors[p]
         bx.bar(p + 0.2, work[p], width=0.38, color=c, alpha=0.75)
-        bx.bar(p + 0.2, work[tiles - 1 - p], bottom=work[p], width=0.38, color=c, alpha=0.4)
+        bx.bar(p + 0.2, work[tiles - 1 - p], bottom=work[p], width=0.38, color=c, alpha=0.75, hatch="///",
+               edgecolor=SURFACE)
         bx.text(p + 0.2, v + 0.2, f"tiles {p}+{tiles - 1 - p}", ha="center", fontsize=7.5, color=INK, rotation=90,
                 va="bottom")
-    bx.bar([], [], color=BLUE, alpha=0.75, label="paired: tiles p and 7-p")
+    bx.bar([], [], color="#8c959f", label="paired: tile p (solid) + tile 7-p (hatched)")
     for side in ("top", "right", "left"):
         bx.spines[side].set_visible(False)
     bx.set_xticks(xs, [str(x) for x in xs])
@@ -252,13 +259,17 @@ def backward_dataflow():
     node(88, 54, "Δ = rowsum(O∘dO)", "ew", 22)
     # products and element-wise
     node(14, 40, "S = QKᵀ", "mm")
-    node(36, 40, "P = exp(S − LSE)", "ew", 20)
+    node(36, 40, "P = exp(S·scale − LSE)", "ew", 22)
     node(62, 40, "dP = dO Vᵀ", "mm", 15)
     node(80, 28, "dS = P∘(dP − Δ)", "ew", 20)
     node(40, 24, "dV += Pᵀ dO", "mm", 16)
     node(62, 12, "dK += dSᵀ Q", "mm", 16)
     node(88, 12, "dQ += dS K", "mm", 16)
-    for a, b in [((8, 51), (13, 43)), ((22, 51), (17, 43)), ((20.5, 40), (26, 40)), ((36, 51), (36, 43)),
+    node(48, 12, "Q", "in", 6, 5)
+    node(78, 3.5, "K", "in", 5, 5)
+    link((51.2, 12), (53.7, 12))
+    link((80.5, 5), (84, 8.8))
+    for a, b in [((8, 51), (13, 43)), ((22, 51), (17, 43)), ((20.5, 40), (24.8, 40)), ((36, 51), (36, 43)),
                  ((54, 51), (60, 43)), ((70, 51), (64, 43)), ((36, 37), (39, 27)), ((54, 51), (42, 27)),
                  ((62, 37), (76, 31)), ((88, 51), (84, 31)), ((46, 40), (71, 30)), ((78, 25), (65, 15)),
                  ((83, 25), (87, 15))]:
@@ -297,19 +308,22 @@ def backward_dataflow():
 
 
 def register_budget():
-    """512 registers per lane at one wave per SIMD."""
-    fig, ax = _canvas(9.5, 1.9, 100, 20)
-    x0, y, h, scale = 4, 7, 6, 92 / 512
-    parts = [(128, "dK accumulators (AGPR), 128", BLUE, SURFACE),
-             (128, "dV accumulators (VGPR), 128", BLUE_MID, INK),
-             (256, "everything else: Q, dO, K, V fragments, S, P, dS, addresses, 256", LANE, INK)]
+    """512 registers per lane at one wave per SIMD: 256 AGPRs and 256 VGPRs."""
+    fig, ax = _canvas(9.5, 2.1, 100, 22)
+    x0, y, h, scale = 4, 8, 6, 92 / 512
+    parts = [(128, "dK accumulators, 128", BLUE, SURFACE), (128, "other, 128", LANE, INK),
+             (128, "dV accumulators, 128", BLUE_MID, INK), (128, "other, 128", LANE, INK)]
     x = x0
     for n, label, fill, color in parts:
         ax.add_patch(Rectangle((x, y), n * scale, h, facecolor=fill, edgecolor=SURFACE, linewidth=2))
         ax.text(x + n * scale / 2, y + h / 2, label, ha="center", va="center", fontsize=8.5, color=color)
         x += n * scale
-    ax.text(x0, y + h + 2.5, "512 registers per lane (one wave per SIMD)", fontsize=9.5, color=INK)
-    ax.text(x0, y - 3, "FP32 dK and dV for a 256×128 tile take half the register file before any operand is "
-            "loaded.", fontsize=8.5, color=MUTED)
+    half = 256 * scale
+    for k, name in enumerate(("256 AGPRs", "256 VGPRs")):
+        xs = x0 + k * half
+        ax.plot([xs + 0.5, xs + half - 0.5], [y + h + 1.2] * 2, color=MUTED, linewidth=1)
+        ax.text(xs + half / 2, y + h + 2.2, name, ha="center", va="bottom", fontsize=9, color=INK)
+    ax.text(x0, y - 3.2, "One lane at one wave per SIMD. 'Other': operand fragments, S, P, dS and addresses.",
+            fontsize=8.5, color=MUTED)
     fig.tight_layout()
     return fig

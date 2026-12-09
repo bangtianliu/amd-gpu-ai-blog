@@ -1,0 +1,21 @@
+# Listing 2 source: _attn_bwd_dkdv_dq_d128_gqa_optimized_kernel, GQA (16,64,8,8192) noncausal,
+# compiled by bench/isa.py from gfx950_bwd.py at 6eb3ac6b5 with dK input pins restored; .loc lines removed.
+	s_waitcnt lgkmcnt(0)
+	v_mfma_f32_16x16x32_bf16 v[4:7], v[182:185], v[186:189], v[8:11]
+	v_mfma_f32_16x16x32_bf16 v[20:23], v[190:193], a[204:207], v[12:15]
+	v_mfma_f32_16x16x32_bf16 v[8:11], v[182:185], v[194:197], v[166:169]
+	v_mfma_f32_16x16x32_bf16 v[24:27], v[190:193], a[220:223], v[170:173]
+	s_nop 1
+	ds_read_b64_tr_b16 v[166:167], v32 offset:64
+	ds_read_b64_tr_b16 v[168:169], v32 offset:576
+	s_waitcnt lgkmcnt(0)
+	;;#ASMSTART
+	;;#ASMEND
+	v_mfma_f32_16x16x32_bf16 v[12:15], v[182:185], v[198:201], v[178:181]
+	ds_read_b64_tr_b16 v[170:171], v32
+	ds_read_b64_tr_b16 v[172:173], v32 offset:512
+	ds_read_b64_tr_b16 v[182:183], v32 offset:256
+	v_mfma_f32_16x16x32_bf16 v[28:31], v[190:193], a[236:239], v[28:31]
+	;;#ASMSTART
+	;;#ASMEND
+	ds_read_b64_tr_b16 v[184:185], v32 offset:768

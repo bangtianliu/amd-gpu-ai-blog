@@ -10,10 +10,10 @@
 Code: [`gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/7d363b280cfd14bc9b80ad98a865d08b9cb9d6a4/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py)
 in [FBTriton](https://github.com/facebookexperimental/triton), Meta's Triton fork.
 
-TLX now has the fastest FlashAttention backward we know of on AMD Instinct
-MI350X. On the standard BF16 head-dimension-128 benchmark series it is faster
-than every other kernel we measured, or tied with the best of them, and it
-peaks at 977.5 TFLOP/s, 42.5% of the GPU's dense BF16 peak. Until now the
+TLX now has the fastest noncausal FlashAttention backward we know of on AMD
+Instinct MI350X, and its causal kernels match or beat AITER's hand-written
+assembly. On the standard BF16 head-dimension-128 benchmark series it peaks at
+977.5 TFLOP/s, 42.5% of the GPU's dense BF16 peak. Until now the
 state of the art on this GPU was written by hand: AITER's `fmha_v3_bwd` in
 assembly, and HipKittens with physical registers assigned in C++ templates.
 Ours is written in Python with Triton Low-Level Extensions (TLX), and LLVM
@@ -40,8 +40,8 @@ wait too early.
 
 *State of the art on MI350X. Each row is one benchmark series on one GPU,
 against the fastest other kernel measured with it. On the noncausal series
-that is HipKittens, which in our measurements was 1.14–1.40× faster than
-AITER's assembly. On the causal series it is AITER's assembly at its fastest
+that is HipKittens, which in an earlier comparison on these shapes, with older
+versions of both, ran 1.14–1.40× faster than AITER's assembly. On the causal series it is AITER's assembly at its fastest
 of four configurations; we have not measured HipKittens' causal kernel against
 the TLX kernels shown here. Throughput counts `10·B·Hq·N²·D` floating-point
 operations for noncausal and half that for causal; variable-length rows count
@@ -58,14 +58,15 @@ separate measurement campaigns with their own harnesses; details are in
 - **State of the art on MI350X.** Noncausal: faster than HipKittens on all ten
   shapes, geometric mean 1.065×. Causal: geometric mean 1.031× over AITER's
   assembly on each of two GPUs, faster on every GQA shape and at parity for MHA
-  at 2K–8K tokens.
+  at 2K–8K tokens; HipKittens' causal kernel was not part of this comparison.
 - **How.** Each workgroup owns a KV tile; `dQ` is delayed by one step so two
   MFMA chains overlap; MFMA fragments and register classes are stated
   explicitly; operand constraints that forced early LDS waits are removed; the
   main loop is kept free of spills; and causal work is balanced across
   workgroups.
 - **Same accuracy as AITER's fastest mode.** Gradient errors against an FP32
-  reference match AITER with BF16 `dQ` atomics on every shape we checked.
+  reference are within 0.0001 of AITER with BF16 `dQ` atomics on every shape we
+  checked, and lower for noncausal GQA `dK` and `dV`.
 - **Tuned for exact shapes.** The fastest routes are specialized for the
   benchmark shapes above; other shapes run general TLX kernels or PyTorch's
   own. See [Shape coverage](#shape-coverage-and-limitations).
@@ -109,9 +110,9 @@ work in the same instruction stream. A wave waits for its LDS reads with
 
 ![A bar of 512 registers per lane: 128 for dK accumulators in AGPRs, 128 for dV accumulators in VGPRs, and 256 for everything else.](figures/register-budget.svg)
 
-*Figure 2. The register file of one lane at one wave per SIMD. The FP32 `dK`
-and `dV` accumulators of a 256×128 tile take half of it before any operand is
-loaded.*
+*Figure 2. One lane's 512 registers at one wave per SIMD: 256 AGPRs and 256
+VGPRs. A 256×128 FP32 tile of `dK` or `dV`, spread over 4 waves × 64 lanes,
+takes 128 registers per lane.*
 
 ## The baselines
 
@@ -153,7 +154,8 @@ ownership HipKittens also uses. It walks every query tile of every query head
 that shares that KV head, so `dK` and `dV` accumulate in FP32 registers across
 all of them and need no reduction in the noncausal kernels. Only `dQ` crosses
 workgroups: partial `dQ` tiles go to memory with packed BF16 buffer atomics.
-A noncausal call is three launches: a preprocess kernel computes `Δ` and a
+Query tiles are 16 or 32 rows, chosen per shape. A noncausal call is three
+launches: a preprocess kernel computes `Δ` and a
 base-2 LSE and clears the `dQ` buffer, the main kernel does all five products,
 and a conversion kernel writes `dQ` in the output layout. Five products instead
 of seven, and `K` and `V` are read from memory once per workgroup.
@@ -166,9 +168,9 @@ query head that shares it. Only `dQ` leaves the workgroup before the end.*
 ### 2. Delay dQ by one step so two MFMA chains overlap
 
 Once a step has computed `dS`, both remaining products, `dK` and `dQ`, need it,
-and `dQ` needs it in a different layout, so it goes through LDS first. With one
-wave per SIMD, nothing else would be ready to issue while that round trip
-completes. The kernel instead computes `dQ` one step late (Figure 4,
+and `dQ` sums over keys held by all four waves, so `dS` is exchanged among the
+waves through LDS, behind a workgroup barrier. With one wave per SIMD, nothing
+else would be ready to issue while that exchange completes. The kernel instead computes `dQ` one step late (Figure 4,
 Listing 1): step *t* updates `dK` with `dS(t)` and, in the same stretch of
 code, computes `dQ(t-1)` from the `dS(t-1)` that the previous step left in LDS.
 The two MFMA chains are independent, so their instructions interleave in one
@@ -188,7 +190,8 @@ Listing 1. One KV-owner workgroup, noncausal D128, simplified
 load K, V rows [n0, n0+256) into LDS once
 dK = dV = 0                                  # FP32, in registers
 for t in 0 .. T-1:       # t walks every (query head, query tile) pair
-    load Q(t), dO(t), LSE(t), Δ(t)           # asynchronously, one step ahead
+    # Q(t), dO(t), LSE(t), Δ(t) were prefetched one step earlier
+    prefetch Q(t+1), dO(t+1), LSE(t+1), Δ(t+1) asynchronously
     S = Q(t) Kᵀ;   P = exp2(S - LSE(t))
     dV += Pᵀ dO(t)
     dP = dO(t) Vᵀ;  dS(t) = P ∘ (dP - Δ(t))
@@ -230,9 +233,9 @@ Each call keeps one dependency chain per native output fragment and issues its
 updates with the reduction dimension outermost, so consecutive MFMAs go to
 different accumulators. A `"persistent"` accumulator is carried across loop
 iterations in one register class: AGPRs by default, which is where the D128
-kernel keeps `dK`, while its `dV` fragments pass
-`accumulator_register_class="vgpr"`. That is HipKittens' split, stated as a
-class rather than a register number; LLVM still picks the registers and the
+kernel keeps `dK`. Its `dV` fragments are updated as `"transient"` chains that
+stay in their native VGPRs. That is HipKittens' split, stated as roles and
+classes rather than register numbers; LLVM still picks the registers and the
 final order. The class is a per-kernel choice: the D64 kernel keeps `dV` in
 AGPRs and `dK` in VGPRs.
 
@@ -244,8 +247,9 @@ after the operand's LDS load, and the pass that inserts waits then places the
 load's wait, often a full `lgkmcnt(0)`, at the pin instead of at the MFMA that
 needs the data. Listing 2 shows it in the GQA 8K kernel compiled with its `dK`
 operand pins: two LDS reads, a full wait, the empty pin, and then an MFMA that
-uses neither result. On noncausal GQA at 2K tokens, such input pins in the
-score and `dP` part of the loop added 1.26M wait cycles, +4.5% wave latency.
+uses neither result (from `data/listing2-pinned-gqa8k.txt`). The same effect
+from pins on the score and `dP` products added 1.26M wait cycles, +4.5% wave
+latency, to noncausal GQA at 2K tokens.
 
 ![Two timelines. With a pinned operand, two LDS reads are followed by a full wait and the pin before any MFMA issues. With an unpinned operand, MFMAs issue while the reads are in flight, and only the MFMA that uses the data needs them.](figures/pin-wait.svg)
 
@@ -277,7 +281,9 @@ kernels the `dK` inputs that come straight from LDS pass
 *Table 1. Full LDS waits in the main-loop body, counted in the compiled ISA
 with only the `dK` input pins changed (`bench/isa.py`, `data/isa.json`). Both
 variants issue the same 256 MFMAs per iteration. Compiled at the commit of
-Figure 8; the Figure 7 timings used an earlier compiler.*
+Figure 8, where these noncausal kernels spill outside the main loop (MHA 4K:
+32 VGPRs unpinned, 36 pinned; GQA 8K: 145 and 80) with no spill code inside
+it; the Figure 7 timings used an earlier compiler.*
 
 Other pins go the same way. On the tuned shapes the preprocess kernel produces
 the LSE already in base 2, so the loop has no LSE scaling to pin, and the score
@@ -298,9 +304,9 @@ rewrites, and gets 16-byte row stores. Second, compiler heuristics are tuned per
 [MFMA anti-hints](https://github.com/llvm/llvm-project/pull/218075) make the
 causal MHA 4K and 16K kernels spill 11 and 7 VGPRs and slow MHA 4K by 10%, so
 those two kernels turn them off; turning off LLVM's register-pressure trackers
-for the D64 fused kernel takes a 4K-token shape from 476–481 to 543–544
-TFLOP/s. The test suite checks spill and scratch counts for these kernels, not
-only their results.
+for the noncausal D64 fused kernel takes a 4K-token shape from 476–481 to
+543–544 TFLOP/s. For the causal D128 kernels, the test suite checks spill and
+scratch counts, not only results.
 
 ### 6. Balance causal work across workgroups
 
@@ -315,13 +321,14 @@ work. Causal GQA at 2K–16K tokens splits each KV head's eight query heads into
 four groups of two, one workgroup each, and reduces the four partial results
 afterwards. Table 2 gives each change's effect measured alone; the full set of
 causal changes, including smaller ones not listed, makes the causal kernels
-1.164–1.171× faster.
+1.164–1.171× faster (geometric means on two GPUs).
 
 ![Left: an 8 by 8 grid of KV tiles against query tiles with only the lower triangle valid, columns colored in pairs 0 and 7, 1 and 6, 2 and 5, 3 and 4. Right: bars of query tiles per program, 8 down to 1 with one program per tile, and a constant 9 when tiles p and 7 minus p share a program.](figures/causal-pairing.svg)
 
 *Figure 6. Under a causal mask, KV tile `p` of 8 has `8 - p` query tiles of
 work. Giving one program tiles `p` and `7 - p` makes every program's work the
-same.*
+same. Left, lighter cells are diagonal tiles that are only partly valid; right,
+the hatched part of each bar is the partner tile `7 - p`.*
 
 | Change | Gain, measured alone |
 |---|---|
@@ -353,8 +360,9 @@ ranges in Table 3 straddle 1.0.
 ![Speedup of TLX over AITER for causal attention at each sequence length, GQA on the left between 1.028 and 1.149, MHA on the right between 0.995 and 1.031.](figures/causal-vs-aiter.svg)
 
 *Figure 8. Causal BF16 D128 backward on MI350X: speedup of TLX over AITER
-`fmha_v3_bwd` (`b1cdc19e`), median of 14 paired rounds; above 1 means TLX is
-faster. Same shapes as Figure 7. Raw data in `data/causal-timing/`.*
+`fmha_v3_bwd` (`b1cdc19e`) on the first of two GPUs: dot is the median of 14
+paired rounds, bar the range over rounds; above 1 means TLX is faster. Same
+shapes as Figure 7. Raw data in `data/causal-timing/`.*
 
 | Shape | N | TLX ms | TLX TFLOP/s | AITER ms (layout) | TLX speedup [min, max] |
 |---|---:|---:|---:|---|---:|
@@ -470,7 +478,7 @@ attention.activate_flash_attention_impl(tlx_attention.PROVIDER_NAME)
 
 ## Conclusion
 
-Hand-written assembly is no longer the only way to the fastest attention
+Hand-written assembly is no longer the only way to state-of-the-art attention
 backward on MI350X. TLX let us state the decisions the hand-written kernels
 make, such as which wave owns which gradient, which products interleave and
 which register class holds each accumulator, and leave the rest to LLVM. Next
@@ -560,9 +568,11 @@ correctness runs.
   exists.
 - Add the byline and acknowledgements; check that naming HipKittens and AITER
   results is acceptable for the venue.
-- Known since measurement: builds of later commits make some noncausal kernels
-  spill (`data/isa.json`); re-time on current `main` before quoting numbers for
-  it.
+- Noncausal kernels spill outside the loop at the Figure 8 commit, and GQA 2K
+  inside it (`data/isa.json`); the Figure 7 numbers came from an earlier
+  compiler. Re-time on current `main` before quoting numbers for it.
+- Optional: measure HipKittens' causal kernel to support a causal
+  state-of-the-art claim beyond AITER.
 
 Optional follow-ups: a noncausal AITER and causal HipKittens comparison,
 MI355X runs, and rocprofv3 ATT timelines for the causal MHA gap.
