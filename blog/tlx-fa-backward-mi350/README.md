@@ -35,6 +35,8 @@ wait too early.
 | Packed variable-length MHA, noncausal, 5 workloads | 295.7–368.4 | AITER assembly, BF16 atomics | 271.5–359.3 | 1.025–1.100× |
 | Packed variable-length GQA, noncausal, 12/4 heads, 5 workloads | 310.7–346.5 | AITER assembly, BF16 atomics | 183.2–256.2 | 1.35–1.70× |
 | Packed variable-length GQA, noncausal, long sequences, 2 workloads | 775.5–786.8 | AITER assembly, BF16 atomics | 772.1–781.9 | 1.004–1.006×, parity |
+| MXFP8 noncausal, 32 heads, N = 1K–8K | 747–934 | AITER assembly (BF16), BF16 atomics | 659–888 | 1.052–1.134×, lower precision |
+| MXFP8 causal, 32 heads, N = 1K–8K | 511–884 | AITER assembly (BF16), BF16 atomics | 439–778 | 1.115–1.166×, lower precision |
 
 *State of the art on MI350X. Each row is one benchmark series on one GPU,
 against the fastest other kernel measured with it. On the noncausal series
@@ -44,7 +46,10 @@ of four configurations; we have not measured HipKittens' causal kernel against
 the TLX kernels shown here. Throughput counts `10·B·Hq·N²·D` floating-point
 operations for noncausal and half that for causal; variable-length rows count
 the five backward products over the valid query-key pairs, and AITER's TFLOP/s
-there is derived from its measured time on the same work. The rows come from
+there is derived from its measured time on the same work. The MXFP8 rows
+compare an FP8 kernel (E4M3 values with E8M0 scales) with AITER's BF16 one,
+counting the same operations: they trade accuracy for speed, with relative RMS
+error 0.0791 against 0.0073, and were timed with HIP-graph replay. The rows come from
 separate measurement campaigns with their own harnesses; details are in
 [Results](#results) and [System configuration](#system-configuration).*
 
@@ -98,17 +103,15 @@ work in the same instruction stream. A wave waits for its LDS reads with
 
 ## The baselines
 
-**AITER `fmha_v3_bwd`** is AMD's hand-written gfx950 assembly, and it is what
-PyTorch's ROCm flash-attention backward launched in our tests with the CK
-backend selected. From our reading of its MIT-licensed D128 code objects, each
-kernel uses all 512 registers and 160 KiB of LDS with four waves per
-workgroup. Each loop iteration issues 192 16×16×32 and 64 32×32×16 MFMAs, never
-two MFMAs back to back and never a full `lgkmcnt(0)`.
+**AITER `fmha_v3_bwd`** is AMD's hand-written gfx950 assembly, the kernel
+PyTorch's ROCm flash-attention backward runs with the CK backend selected. It
+uses all 512 registers and 160 KiB of LDS per workgroup, and its loop never
+waits for all outstanding LDS reads (see
+[What the assembly still does better](#what-the-assembly-still-does-better)).
 
 **[HipKittens](https://github.com/HazyResearch/HipKittens)** is a C++ tile
-library for AMD GPUs. Its CDNA4 attention backward fully unrolls the loop body,
-places `dV` in VGPRs and `dK` in AGPRs by explicit register ranges, and
-hand-tunes every LDS wait depth.
+library for AMD GPUs. Its attention backward fully unrolls the loop and places
+`dK` and `dV` in physical register ranges chosen by hand.
 
 ## TLX in brief
 
@@ -343,20 +346,6 @@ ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N
 count. On the second GPU the per-shape speedups run from 0.991× to 1.143×,
 with the same 1.031× geometric mean; `bench/summarize.py` reproduces both.*
 
-### Other variants
-
-Other TLX backward kernels, with their own designs, each measured against its
-own baseline:
-
-| Variant | Baseline | Result |
-|---|---|---|
-| D64 causal MHA, 5 shapes with B·H of 4–16 | Faster of AITER CK and AITER assembly with FP32 `dQ` atomics | 1.20–1.34×, geomean 1.284× |
-| Packed variable-length D128, noncausal, 12 workloads | Faster AITER `dQ` atomic mode | 10 wins, 2 at parity; geomean 1.212× |
-| MXFP8 (E4M3 with E8M0 scales), 8 shapes, HIP-graph replay | AITER BF16 assembly | 8/8 faster, geomean 1.112×, at lower precision |
-
-The MXFP8 kernel trades accuracy for speed: its relative RMS error is 0.0791,
-against 0.0073 for AITER's BF16 kernel.
-
 ## Accuracy
 
 The speed comparisons use AITER's BF16 `dQ` atomics, its fastest mode, and the
@@ -477,6 +466,9 @@ contributors of the compiler fixes.*
 
 ## System configuration
 
+<details>
+<summary>Hardware, software, timing methods and full noncausal results</summary>
+
 **Configuration Details:** AMD Instinct™ MI350X GPUs (gfx950 / CDNA4, 256 CUs,
 1000 W), BF16 inputs unless stated, one GPU per process.
 
@@ -496,7 +488,9 @@ process in alternating order, each sample the median of five HIP-event windows
 of at least 20 ms, 7 rounds in each of 2 processes per GPU (`bench/bench.py`);
 it times the whole backward call, including initialization, preprocess,
 reduction and conversion, and excludes compilation and AITER's layout
-preparation. Correctness against a PyTorch reference is checked by the
+preparation. GPU clocks were not locked and GPU exclusivity was not recorded;
+paired, interleaved rounds limit drift between providers, and Table 3 shows
+the per-round range. Correctness against a PyTorch reference is checked by the
 repository's tests before timing; Tables 1, 4 and 5 involve no timing.
 
 **System Configuration:** System model: Giga Computing G893-ZX1-AAX2-AM0. CPU:
@@ -522,6 +516,8 @@ Noncausal BF16 D128 backward on MI350X (Figure 2), TFLOP/s counting
 | MHA | 8K | 919.6 | 895.3 | 1.027× |
 | MHA | 16K | 944.9 | 906.1 | 1.043× |
 
+</details>
+
 ## Before publication
 
 Internal notes; remove before publishing. Every performance number is from a
@@ -530,8 +526,6 @@ correctness runs.
 
 - Title: keep "MI350X", which is what was measured.
 - Confirm the System Configuration block matches the host at measurement time.
-- GPU exclusivity and clock checks were not recorded for the timed runs; note this
-  or rerun with them (the repository's evidence standards ask for both).
 - Point *Try it* at an `fbtriton` release that contains these kernels once one
   exists.
 - Add the byline and acknowledgements; check that naming HipKittens and AITER

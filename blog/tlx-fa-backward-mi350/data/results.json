@@ -492,7 +492,84 @@
       "shape": "B=4, H=32, D=128, N in 1K..8K, causal and noncausal",
       "wins": "8/8",
       "geomean": 1.1117,
-      "accuracy": "TLX MXFP8 RRMS 0.0791, cosine 0.99687; AITER BF16 RRMS 0.0073, cosine 0.99997"
+      "accuracy": "TLX MXFP8 RRMS 0.0791, cosine 0.99687; AITER BF16 RRMS 0.0073, cosine 0.99997",
+      "rows": {
+        "columns": [
+          "N",
+          "causal",
+          "tlx_us",
+          "aiter_bf16_us",
+          "tlx_tflops",
+          "aiter_tflops"
+        ],
+        "tflops_formula": "10*B*H*N^2*D noncausal, 5*B*H*N^2*D causal, B=4, H=32, D=128",
+        "rows": [
+          [
+            1024,
+            false,
+            230.0,
+            260.9,
+            747.0,
+            658.5
+          ],
+          [
+            2048,
+            false,
+            818.1,
+            896.7,
+            840.0,
+            766.4
+          ],
+          [
+            4096,
+            false,
+            3060.4,
+            3253.0,
+            898.2,
+            845.0
+          ],
+          [
+            8192,
+            false,
+            11767.1,
+            12377.2,
+            934.4,
+            888.3
+          ],
+          [
+            1024,
+            true,
+            168.0,
+            195.9,
+            511.3,
+            438.5
+          ],
+          [
+            2048,
+            true,
+            508.8,
+            577.7,
+            675.3,
+            594.8
+          ],
+          [
+            4096,
+            true,
+            1726.0,
+            1924.6,
+            796.3,
+            714.1
+          ],
+          [
+            8192,
+            true,
+            6216.2,
+            7067.4,
+            884.4,
+            777.9
+          ]
+        ]
+      }
     },
     "dense_d128_vs_pytorch_sdpa": {
       "source": "https://github.com/facebookexperimental/triton/pull/3899 (landed as f352c9681)",
