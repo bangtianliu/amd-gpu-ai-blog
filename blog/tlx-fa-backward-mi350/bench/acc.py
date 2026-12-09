@@ -11,11 +11,13 @@ import torch
 
 PKG = "triton.tlx.ops.kernels.flash_attn"
 D = 128
+# The benchmark shapes, so that the timed (exact-shape) routes are the ones checked.
 SHAPES = [  # (B, HQ, HKV, N, causal)
-    (2, 64, 8, 2048, False),
-    (2, 64, 8, 2048, True),
-    (2, 16, 16, 4096, False),
-    (2, 16, 16, 4096, True),
+    (16, 64, 8, 2048, False),
+    (16, 64, 8, 2048, True),
+    (16, 64, 8, 4096, True),
+    (16, 16, 16, 4096, False),
+    (16, 16, 16, 4096, True),
 ]
 
 
@@ -66,6 +68,7 @@ def errors(actual, expected):
 
 def main():
     mod = load_module(sys.argv[1])
+    dispatch = getattr(mod, "_select_d128_interleaved_dispatch", None)
     sys.path.insert(0, os.path.join(os.environ["AITER_ROOT"], "aiter", "jit"))
     from module_fmha_v3_bwd import fmha_v3_bwd
     results = []
@@ -78,6 +81,10 @@ def main():
         scale = D**-0.5
         o, lse, rdq, rdk, rdv = reference(q, k, v, do, scale, causal)
         row = {"shape": [b, hq, hkv, n, causal]}
+        if dispatch is not None:
+            disp = dispatch((b, hq, n, D), (b, hkv, n, D), causal)
+            row["tlx_main_kernel"] = getattr(disp.main_entry, "__name__", str(disp.main_entry))
+            row["tlx_bf16_kv_partials"] = bool(getattr(disp, "bf16_kv_partials", False))
         dq, dk, dv = mod.fa_backward(q, k, v, o, do, lse, scale, causal)
         row["tlx"] = {name: errors(x, r) for name, x, r in (("dq", dq, rdq), ("dk", dk, rdk), ("dv", dv, rdv))}
         t = lambda x: x.transpose(1, 2).contiguous()
@@ -93,8 +100,8 @@ def main():
             }
         torch.cuda.synchronize()
         results.append(row)
-        print(json.dumps({"shape": row["shape"], **{p: {gname: round(e["rel_rms"], 5) for gname, e in row[p].items()}
-                                                    for p in row if p != "shape"}}))
+        print(json.dumps({"shape": row["shape"], "kernel": row.get("tlx_main_kernel"), "bf16_partials": row.get("tlx_bf16_kv_partials"), **{p: {gname: round(e["rel_rms"], 5) for gname, e in row[p].items()}
+                                                    for p in row if p in ("tlx", "aiter_bf16_atomics", "aiter_fp32_atomics")}}))
     json.dump(results, open(sys.argv[2], "w"), indent=1)
 
 

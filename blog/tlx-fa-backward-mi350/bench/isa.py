@@ -44,9 +44,20 @@ def loop_stats(text):
             seg = body[labels[m.group(1)]:i + 1]
             mfma = sum("v_mfma" in s for s in seg)
             if best is None or mfma > best["mfma"]:
+                kinds = {}
+                for line in seg:
+                    m2 = re.search(r"v_mfma_\w+?_(\d+)x(\d+)x(\d+)", line)
+                    if m2:
+                        kinds[m2.group(0)] = kinds.get(m2.group(0), 0) + 1
+                flops = 0
+                for kname, cnt in kinds.items():
+                    a, b2, c = map(int, re.search(r"(\d+)x(\d+)x(\d+)", kname).groups())
+                    flops += 2 * a * b2 * c * cnt
                 best = {
                     "lines": len(seg),
                     "mfma": mfma,
+                    "mfma_kinds": kinds,
+                    "mfma_mflop_per_wave_iteration": flops / 1e6,
                     "lgkmcnt0": sum(bool(re.search(r"s_waitcnt.*lgkmcnt\(0\)", s)) for s in seg),
                     "waitcnt": sum("s_waitcnt" in s for s in seg),
                     "s_nop": sum("s_nop" in s for s in seg),
