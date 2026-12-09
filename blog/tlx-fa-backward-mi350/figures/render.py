@@ -137,7 +137,47 @@ def delayed_dq():
     return fig
 
 
+BLUE_LIGHT = "#86b6ef"
+
+
+def progression():
+    """Absolute TLX throughput at the first landed kernel and now, with the baseline."""
+    t = DATA["progression"]
+    ns = [1024, 2048, 4096, 8192, 16384]
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 6.4), sharex=True)
+    panels = [
+        (axes[0][0], "noncausal", "gqa", "Noncausal GQA", "HipKittens", "#2709, Aug", "#3993, Oct"),
+        (axes[0][1], "noncausal", "mha", "Noncausal MHA", "HipKittens", "#2709, Aug", "#3993, Oct"),
+        (axes[1][0], "causal", "gqa", "Causal GQA", "AITER", "#2798, Aug", "#4341, Nov"),
+        (axes[1][1], "causal", "mha", "Causal MHA", "AITER", "#2798, Aug", "#4341, Nov"),
+    ]
+    xs = list(range(len(ns)))
+    for ax, mode, fam, title, base, first_lbl, now_lbl in panels:
+        d = t[mode]
+        ax.plot(xs, d["first"][fam], color=BLUE_LIGHT, linewidth=2, marker="o", markersize=7,
+                markeredgecolor=SURFACE, markeredgewidth=1.5, label=f"TLX {first_lbl}")
+        ax.plot(xs, d["now"][fam], color=BLUE, linewidth=2, marker="o", markersize=7,
+                markeredgecolor=SURFACE, markeredgewidth=1.5, label=f"TLX {now_lbl}")
+        ax.plot(xs, d["baseline"][fam], color=ORANGE, linewidth=2, linestyle=(0, (4, 2)), marker="s", markersize=6,
+                markeredgecolor=SURFACE, markeredgewidth=1.5, label=base)
+        x_last, y_now = xs[-1], d["now"][fam][-1]
+        ax.text(x_last + 0.12, y_now, f"{y_now:g}", va="center", fontsize=9.5)
+        ax.set_title(title, fontsize=11, loc="left")
+        ax.set_xticks(xs, [_label_n(n) for n in ns])
+        ax.set_xlim(-0.3, len(ns) - 0.3)
+        ax.set_ylim(300, 1050)
+        _style(ax)
+        ax.legend(loc="lower right", frameon=False, fontsize=9)
+    for ax in axes[1]:
+        ax.set_xlabel("Sequence length N")
+    for row in axes:
+        row[0].set_ylabel("TFLOP/s")
+    fig.tight_layout()
+    return fig
+
+
 FIGURES = {
+    "progression": progression,
     "noncausal-vs-hipkittens": noncausal_vs_hipkittens,
     "causal-vs-aiter": causal_vs_aiter,
     "delayed-dq": delayed_dq,

@@ -1,0 +1,363 @@
+{
+ "gqa2k_nc": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   64,
+   8,
+   2048,
+   false
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 63,
+   "vgpr_spill": 343,
+   "lds_bytes": 153888,
+   "private_bytes": 896,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 36,
+   "hot_loop": {
+    "lines": 2259,
+    "mfma": 256,
+    "lgkmcnt0": 10,
+    "waitcnt": 92,
+    "s_nop": 25,
+    "ds_read": 216,
+    "accvgpr_mov": 8,
+    "scratch": 74
+   },
+   "scratch_ops_total": 244
+  }
+ },
+ "gqa4k_c": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   64,
+   8,
+   4096,
+   true
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 505,
+   "agpr": 249,
+   "sgpr": 79,
+   "vgpr_spill": 0,
+   "lds_bytes": 153888,
+   "private_bytes": 0,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 91,
+   "hot_loop": {
+    "lines": 4021,
+    "mfma": 384,
+    "lgkmcnt0": 54,
+    "waitcnt": 150,
+    "s_nop": 50,
+    "ds_read": 348,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   },
+   "scratch_ops_total": 0
+  }
+ },
+ "gqa8k_nc": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   64,
+   8,
+   8192,
+   false
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 59,
+   "vgpr_spill": 81,
+   "lds_bytes": 153888,
+   "private_bytes": 200,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 36,
+   "hot_loop": {
+    "lines": 2053,
+    "mfma": 256,
+    "lgkmcnt0": 10,
+    "waitcnt": 89,
+    "s_nop": 16,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   },
+   "scratch_ops_total": 42
+  }
+ },
+ "gqa8k_nc_pinned": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   64,
+   8,
+   8192,
+   false
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "operand pins restored",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 59,
+   "vgpr_spill": 64,
+   "lds_bytes": 153888,
+   "private_bytes": 196,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 47,
+   "hot_loop": {
+    "lines": 2134,
+    "mfma": 256,
+    "lgkmcnt0": 18,
+    "waitcnt": 86,
+    "s_nop": 28,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   },
+   "scratch_ops_total": 32
+  }
+ },
+ "mha4k_c": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   16,
+   16,
+   4096,
+   true
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 66,
+   "vgpr_spill": 32,
+   "lds_bytes": 153888,
+   "private_bytes": 132,
+   "mfma_total": 464,
+   "lgkmcnt0_total": 62,
+   "hot_loop": {
+    "lines": 2820,
+    "mfma": 256,
+    "lgkmcnt0": 12,
+    "waitcnt": 118,
+    "s_nop": 71,
+    "ds_read": 216,
+    "accvgpr_mov": 552,
+    "scratch": 15
+   },
+   "scratch_ops_total": 30
+  }
+ },
+ "mha4k_nc": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   16,
+   16,
+   4096,
+   false
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 58,
+   "vgpr_spill": 38,
+   "lds_bytes": 153888,
+   "private_bytes": 92,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 48,
+   "hot_loop": {
+    "lines": 2066,
+    "mfma": 256,
+    "lgkmcnt0": 16,
+    "waitcnt": 86,
+    "s_nop": 21,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   },
+   "scratch_ops_total": 28
+  }
+ },
+ "mha4k_nc_pinned": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   16,
+   16,
+   4096,
+   false
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "operand pins restored",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 58,
+   "vgpr_spill": 37,
+   "lds_bytes": 0,
+   "private_bytes": 88,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 51,
+   "hot_loop": {
+    "lines": 2155,
+    "mfma": 256,
+    "lgkmcnt0": 21,
+    "waitcnt": 94,
+    "s_nop": 26,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   }
+  }
+ },
+ "mha4k_nc_unpinned": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   16,
+   16,
+   4096,
+   false
+  ],
+  "build": "main 15dbcacaf (2026-11-30)",
+  "variant": "operand pins restored",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 58,
+   "vgpr_spill": 38,
+   "lds_bytes": 0,
+   "private_bytes": 92,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 48,
+   "hot_loop": {
+    "lines": 2066,
+    "mfma": 256,
+    "lgkmcnt0": 16,
+    "waitcnt": 86,
+    "s_nop": 21,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   }
+  }
+ },
+ "p4341_gqa2k_nc": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   64,
+   8,
+   2048,
+   false
+  ],
+  "build": "pr4341 head a4ec04241 (#4341 build)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 63,
+   "vgpr_spill": 349,
+   "lds_bytes": 153888,
+   "private_bytes": 932,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 37,
+   "hot_loop": {
+    "lines": 2193,
+    "mfma": 256,
+    "lgkmcnt0": 10,
+    "waitcnt": 85,
+    "s_nop": 25,
+    "ds_read": 216,
+    "accvgpr_mov": 16,
+    "scratch": 39
+   },
+   "scratch_ops_total": 256
+  }
+ },
+ "p4341_mha4k_c": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   16,
+   16,
+   4096,
+   true
+  ],
+  "build": "pr4341 head a4ec04241 (#4341 build)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 508,
+   "agpr": 252,
+   "sgpr": 66,
+   "vgpr_spill": 0,
+   "lds_bytes": 153888,
+   "private_bytes": 0,
+   "mfma_total": 464,
+   "lgkmcnt0_total": 57,
+   "hot_loop": {
+    "lines": 2191,
+    "mfma": 256,
+    "lgkmcnt0": 12,
+    "waitcnt": 106,
+    "s_nop": 29,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   },
+   "scratch_ops_total": 0
+  }
+ },
+ "p4341_mha4k_nc": {
+  "shape_B_Hq_Hkv_N_causal": [
+   16,
+   16,
+   16,
+   4096,
+   false
+  ],
+  "build": "pr4341 head a4ec04241 (#4341 build)",
+  "variant": "as landed",
+  "main_kernel": {
+   "kernel": "_attn_bwd_dkdv_dq_d128_gqa_optimized_kernel",
+   "vgpr": 512,
+   "agpr": 256,
+   "sgpr": 58,
+   "vgpr_spill": 32,
+   "lds_bytes": 153888,
+   "private_bytes": 68,
+   "mfma_total": 512,
+   "lgkmcnt0_total": 46,
+   "hot_loop": {
+    "lines": 2052,
+    "mfma": 256,
+    "lgkmcnt0": 16,
+    "waitcnt": 87,
+    "s_nop": 21,
+    "ds_read": 216,
+    "accvgpr_mov": 0,
+    "scratch": 0
+   },
+   "scratch_ops_total": 16
+  }
+ }
+}

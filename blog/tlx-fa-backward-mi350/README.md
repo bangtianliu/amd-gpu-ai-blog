@@ -242,6 +242,33 @@ kernels 1–2%: there the pins acted as useful scheduling anchors. With unpinned
 inputs, a 16-row query tile with braided `dK` fragments became faster than the
 32-row tile on all MHA shapes and on GQA at 8K and 16K.
 
+The effect is visible in the generated code. Listing 2 is from the main loop of
+the GQA 8K kernel compiled with the operand pins put back; the two LDS reads
+are followed by a full wait and then the empty pin, ahead of an MFMA that uses
+neither result:
+
+```text
+Listing 2. Pinned dK inputs (GQA, N = 8K): the wait lands at the pin.
+
+    ds_read_b64_tr_b16 v[172:173], v163
+    ds_read_b64_tr_b16 v[174:175], v163 offset:512
+    s_waitcnt lgkmcnt(0)               ; wait for every outstanding LDS read
+    ;;#ASMSTART                        ; empty register-class pin
+    ;;#ASMEND
+    v_mfma_f32_16x16x32_bf16 v[14:17], v[196:199], v[212:215], v[188:191]
+```
+
+Counting full LDS waits in the main loop body of the same kernels, built from
+the same compiler with only the pins changed:
+
+| Kernel (noncausal) | Full `lgkmcnt(0)` waits per loop iteration, pinned | Unpinned |
+|---|---:|---:|
+| MHA, N = 4K | 21 | 16 |
+| GQA, N = 8K | 18 | 10 |
+
+Both loops issue 256 MFMAs per iteration; only the placement of the waits
+differs.
+
 ### Keep read-only LDS read-only
 
 `K` is loaded to LDS once per workgroup and never written again, so LLVM can
@@ -348,6 +375,71 @@ TFLOP/s for causal shapes counts `5·B·Hq·N²·D`, half the noncausal count.
 | GQA | 4K | 15.5533 | 707 | 15.9826 (BSHD, BF16) | 1.029× |
 | GQA | 8K | 56.5804 | 777 | 58.2475 (BHSD, BF16) | 1.030× |
 | GQA | 16K | 200.2881 | 823 | 206.0343 (BHSD, BF16) | 1.028× |
+
+*Table 1. Causal results behind Figure 3 (first GPU). AITER's fastest
+configuration is shown for each shape.*
+
+### From first port to today
+
+Figure 4 puts the first landed kernel next to today's on the same shapes, in
+absolute throughput. Noncausal kernels gained 1.12–1.20× and causal kernels
+1.10–1.37×. In every panel the first version sits below today's baseline,
+which today's kernel matches or passes.
+
+![Four panels of TFLOP/s by sequence length: noncausal GQA and MHA with the August and October TLX kernels and HipKittens, and causal GQA and MHA with the August and November TLX kernels and AITER.](figures/progression.svg)
+
+*Figure 4. TLX attention backward throughput on MI350X at its first landed
+version (light blue) and today (blue), against the baseline measured with
+today's kernel (orange, dashed). Shapes as in Figures 2 and 3. The four
+campaigns used different harnesses (see each PR), so the gains are
+indicative rather than paired measurements. Sources:
+[#2709](https://github.com/facebookexperimental/triton/pull/2709),
+[#2798](https://github.com/facebookexperimental/triton/pull/2798),
+[#3993](https://github.com/facebookexperimental/triton/pull/3993),
+[#4341](https://github.com/facebookexperimental/triton/pull/4341).*
+
+### Accuracy
+
+Speed comparisons use AITER's BF16 `dQ` atomics, its fastest mode, and the TLX
+dense kernels also add `dQ` in BF16, so the two trade the same precision. Table
+2 checks that against an FP32 reference computed from the same BF16 inputs.
+
+| Shape (B = 2) | TLX dQ / dK / dV | AITER, BF16 atomics | AITER, FP32 atomics |
+|---|---|---|---|
+| GQA 64/8, N = 2K | 0.0044 / 0.0024 / 0.0024 | 0.0044 / 0.0029 / 0.0029 | 0.0024 / 0.0029 / 0.0029 |
+| GQA 64/8, N = 2K, causal | 0.0029 / 0.0024 / 0.0023 | 0.0030 / 0.0029 / 0.0028 | 0.0024 / 0.0029 / 0.0028 |
+| MHA 16, N = 4K | 0.0056 / 0.0024 / 0.0023 | 0.0056 / 0.0024 / 0.0023 | 0.0024 / 0.0024 / 0.0023 |
+| MHA 16, N = 4K, causal | 0.0033 / 0.0024 / 0.0023 | 0.0033 / 0.0024 / 0.0023 | 0.0024 / 0.0024 / 0.0023 |
+
+*Table 2. Relative RMS error of each gradient against FP32. TLX matches AITER's
+BF16-atomic mode on `dQ` and is slightly more accurate on GQA `dK` and `dV`,
+which it accumulates across all query heads in FP32 registers before a single
+store. AITER's FP32-atomic mode brings `dQ` error down to about 0.0024, at a cost in
+speed.
+Measured with TLX at `15dbcacaf` and AITER `b1cdc19e`; the script is in
+`bench/acc.py`.*
+
+### Where assembly still leads
+
+Table 3 sets the causal MHA 4K kernel from #4341 beside AITER's D128 kernels.
+Both fill the register file at occupancy one and issue 256 MFMAs per loop
+iteration. The difference is in the waits: AITER's loop never waits for all
+outstanding LDS reads, while the TLX loop still does so 12 times per iteration.
+That is the clearest remaining target, and the reason causal MHA is at parity
+rather than ahead.
+
+| Per kernel | TLX, causal MHA 4K | AITER `fmha_v3_bwd` D128 |
+|---|---:|---:|
+| Registers per lane (VGPR + AGPR) | 508 (256 + 252) | 512 |
+| LDS per workgroup | 150.3 KiB | 160 KiB |
+| Waves per workgroup / occupancy | 4 / 1 | 4 / 1 |
+| Spilled registers | 0 | 0 |
+| MFMAs per loop iteration | 256 | 256 |
+| Full `lgkmcnt(0)` waits per loop iteration | 12 | 0 |
+
+*Table 3. Static statistics of the compiled kernels. TLX: the #4341 build;
+AITER: our reading of the `b1cdc19e` code objects. The kernels tile the loop
+differently, so the per-iteration rows compare schedules, not work.*
 
 ### Other variants
 
@@ -506,9 +598,15 @@ TFLOP/s counting `10·B·Hq·N²·D`:
 - Rerun Figures 2 and 3 on MI355X, or keep the MI350X framing and change the
   title to name MI350X.
 - Add a current noncausal AITER column and a causal HipKittens column.
-- Add the evidence artifacts other TLX posts show: an ISA excerpt or rocprofv3
-  ATT timeline for the pin/`lgkmcnt(0)` story (before and after #3993), and a
-  progression figure of the HipKittens ratio across #2709, #3843 and #3993.
+- Rerun Figures 2 and 3 on current main before publishing. Compiled at
+  `15dbcacaf` (2026-11-30), several main kernels spill: causal MHA 4K went from
+  0 spills on the #4341 build to 32, with 15 scratch operations and 552
+  `v_accvgpr_mov` in the loop; noncausal GQA 2K spills 343 VGPRs with 74
+  scratch operations in the loop (it already spilled on the #4341 build).
+  Raw numbers: `data/isa.json`. Readers who build *Try it* will get today's
+  code, not the measured one.
+- Optional: a rocprofv3 ATT timeline of one loop iteration, pinned and
+  unpinned, to go with Listing 2.
 - Confirm the System Configuration block matches the host and software at the
   measurement dates (it was read from the host when this draft was written),
   and record the GPU clock and exclusivity checks.
