@@ -567,17 +567,18 @@ Noncausal BF16 D128 backward on MI350X (Figure 1), TFLOP/s counting
 
 ## Before publication
 
-- Title: the original brief named MI355X; all data is MI350X. Rerun Figures 1
-  and 2 on MI355X, or keep "MI350X".
-- Re-time Figures 1 and 2 on current `main`, given the compiler drift above,
-  and add a current noncausal AITER column and a causal HipKittens column.
-- Add rocprofv3 ATT timelines of one loop iteration, pinned and unpinned, and
-  for the causal MHA gap (Table 4).
-- Publish raw timing for Figure 1 (the October harness), as `data/pr4341-timing/`
-  does for Figure 2.
+Every performance number is from a landed pull request; no timing reruns are
+planned for this post. The accuracy and ISA evidence comes from compile-only
+and correctness runs.
+
+- Title: keep "MI350X", which is what was measured.
 - Confirm the System Configuration block matches the host at each measurement
-  date, and record GPU clock and exclusivity checks.
+  date.
 - Point *Try it* at an `fbtriton` release that contains the November kernels
   once one exists.
 - Add the byline and acknowledgements; check that naming HipKittens and AITER
   results is acceptable for the venue.
+
+Optional follow-ups, not needed for this post: re-timing on current `main`, a
+current noncausal AITER and causal HipKittens comparison, MI355X runs, and
+rocprofv3 ATT timelines for the causal MHA gap.
