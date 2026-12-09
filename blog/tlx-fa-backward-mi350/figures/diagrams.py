@@ -1,0 +1,226 @@
+"""Schematic diagrams for the article (not to scale). Imported by render.py."""
+
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+
+INK = "#1f2328"
+MUTED = "#57606a"
+SURFACE = "#ffffff"
+BLUE = "#2a78d6"
+BLUE_LIGHT = "#cde2fb"
+BLUE_MID = "#86b6ef"
+ORANGE = "#eb6834"
+ORANGE_LIGHT = "#fbd9c9"
+AQUA = "#1baf7a"
+AQUA_LIGHT = "#c9eedf"
+YELLOW = "#eda100"
+GRAY = "#d0d7de"
+LANE = "#f3f4f6"
+
+
+def _canvas(w, h, xmax=100, ymax=60):
+    fig, ax = plt.subplots(figsize=(w, h))
+    ax.set_xlim(0, xmax)
+    ax.set_ylim(0, ymax)
+    ax.axis("off")
+    return fig, ax
+
+
+def _box(ax, x, y, w, h, text, edge, fill=SURFACE, size=9.5, color=INK, weight="normal"):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.8", linewidth=1.5,
+                                edgecolor=edge, facecolor=fill))
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=size, color=color, weight=weight)
+
+
+def _arrow(ax, x0, y0, x1, y1, color=MUTED, rad=0.0):
+    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=12, linewidth=1.3,
+                                 color=color, connectionstyle=f"arc3,rad={rad}"))
+
+
+def ownership():
+    """One workgroup owns a KV tile and sweeps every query tile of every head that shares it."""
+    fig, ax = _canvas(9.5, 4.6, 100, 60)
+    x0, y0, w, h = 8, 6, 40, 44
+    tiles, heads = 8, 8
+    tw, hh = w / tiles, h / heads
+    own = 3
+    ax.add_patch(Rectangle((x0, y0), w, h, facecolor=LANE, edgecolor=MUTED, linewidth=1))
+    ax.add_patch(Rectangle((x0 + own * tw, y0), tw, h, facecolor=BLUE_LIGHT, edgecolor=BLUE, linewidth=1.8))
+    for i in range(1, tiles):
+        ax.plot([x0 + i * tw] * 2, [y0, y0 + h], color="#ffffff", linewidth=1.2)
+    for j in range(1, heads):
+        ax.plot([x0, x0 + w], [y0 + j * hh] * 2, color=MUTED, linewidth=0.6, linestyle=(0, (2, 2)))
+    for j in range(heads):
+        ax.text(x0 - 1, y0 + h - (j + 0.5) * hh, f"h{j}", ha="right", va="center", fontsize=8.5, color=MUTED)
+    ax.text(x0 + w / 2, y0 + h + 2.5, "keys of one KV head, in 256-row tiles", ha="center", fontsize=9.5,
+            color=MUTED)
+    ax.text(x0 - 5.5, y0 + h / 2, "queries of the 8 heads\nsharing that KV head", ha="center", va="center",
+            rotation=90, fontsize=9.5, color=MUTED)
+    # sweep arrow inside owned column
+    cx = x0 + (own + 0.5) * tw
+    for j in range(heads):
+        yy = y0 + h - (j + 0.5) * hh
+        ax.add_patch(Rectangle((cx - tw * 0.32, yy - hh * 0.22), tw * 0.64, hh * 0.44, facecolor=BLUE,
+                               edgecolor="none", alpha=0.35 + 0.08 * j))
+    _arrow(ax, cx + tw * 0.62, y0 + h - 1, cx + tw * 0.62, y0 + 1, color=BLUE)
+    ax.text(cx + tw * 0.85, y0 + h / 2, "step t walks every\nquery tile of every head", ha="left", va="center",
+            fontsize=8.5, color=BLUE)
+    # right side: where data lives
+    bx = 66
+    _box(ax, bx, 41, 31, 9, "K, V tile → LDS\nloaded once per workgroup", AQUA, AQUA_LIGHT)
+    _box(ax, bx, 25, 31, 9, "dK, dV → FP32 registers\nstored once, no reduction", BLUE, BLUE_LIGHT)
+    _box(ax, bx, 9, 31, 9, "dQ partials → global memory\npacked BF16 atomics", ORANGE, ORANGE_LIGHT)
+    top = y0 + h
+    _arrow(ax, x0 + (own + 1) * tw + 0.5, top - 4, bx - 0.8, 45.5, rad=-0.15)
+    _arrow(ax, x0 + (own + 1) * tw + 7, y0 + h / 2 + 3, bx - 0.8, 29.5, rad=0.0)
+    _arrow(ax, x0 + (own + 1) * tw + 0.5, y0 + 4, bx - 0.8, 13.5, rad=0.15)
+    ax.text(bx + 15.5, 3, "Other workgroups own the other KV tiles;\nonly dQ crosses workgroups.", ha="center",
+            va="center", fontsize=8.5, color=MUTED)
+    fig.tight_layout()
+    return fig
+
+
+def _seg(ax, x, y, w, h, text, fill, edge, hatch=None, size=8.5, color=INK):
+    ax.add_patch(Rectangle((x, y), w, h, facecolor=fill, edgecolor=edge, linewidth=1.2, hatch=hatch))
+    if text:
+        box = dict(boxstyle="round,pad=0.1", facecolor="#f6f8fa", edgecolor="none") if hatch else None
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=size, color=color, bbox=box)
+
+
+def delayed_dq_timeline():
+    """Instruction stream of one wave: dQ issued right away vs one step late."""
+    fig, ax = _canvas(9.5, 3.9, 100, 44)
+    h = 6
+    # Row A: dQ right away
+    ya = 28
+    ax.text(1, ya + h + 3.2, "dQ right away", fontsize=10, color=INK, weight="bold")
+    x = 2
+    for step in ("t", "t+1"):
+        _seg(ax, x, ya, 15, h, f"S, P, dP, dS({step})", BLUE_LIGHT, BLUE)
+        x += 15
+        _seg(ax, x, ya, 12, h, f"dK({step})", BLUE_MID, BLUE)
+        x += 12
+        _seg(ax, x, ya, 9, h, "stall:\ndS via LDS", "#f6f8fa", MUTED, hatch="///", size=8, color=MUTED)
+        x += 9
+        _seg(ax, x, ya, 12, h, f"dQ({step})", ORANGE_LIGHT, ORANGE)
+        x += 12
+    end_a = x
+    # Row B: one step late
+    yb = 10
+    ax.text(1, yb + h + 3.2, "dQ one step late", fontsize=10, color=INK, weight="bold")
+    x = 2
+    for step, prev in (("t", "t-1"), ("t+1", "t")):
+        _seg(ax, x, yb, 15, h, f"S, P, dP, dS({step})", BLUE_LIGHT, BLUE)
+        x += 15
+        n = 12
+        wseg = 24 / n
+        for k in range(n):
+            c = (BLUE_MID, BLUE) if k % 2 == 0 else (ORANGE_LIGHT, ORANGE)
+            _seg(ax, x + k * wseg, yb, wseg, h, None, c[0], c[1])
+        ax.text(x + 12, yb + h / 2, f"dK({step}) ⇄ dQ({prev})", ha="center", va="center", fontsize=8.5,
+                color=INK, bbox=dict(boxstyle="round,pad=0.15", facecolor=SURFACE, edgecolor="none", alpha=0.85))
+        x += 24
+    end_b = x
+    ax.annotate("", xy=(end_b, yb - 2.2), xytext=(end_a, yb - 2.2),
+                arrowprops=dict(arrowstyle="<->", color=MUTED, linewidth=1.1))
+    ax.text((end_a + end_b) / 2, yb - 4.6, "time saved per two steps", ha="center", fontsize=8.5, color=MUTED)
+    ax.text(end_b + 1, yb + h / 2, "dS(t) → LDS slot t mod 2;\ndQ(t-1) reads the other slot",
+            fontsize=8, color=MUTED, va="center")
+    ax.annotate("", xy=(98, 2), xytext=(2, 2), arrowprops=dict(arrowstyle="-|>", color=MUTED, linewidth=1))
+    ax.text(98, 3.2, "time (schematic)", ha="right", fontsize=8.5, color=MUTED)
+    fig.tight_layout()
+    return fig
+
+
+def pin_wait():
+    """Where the LDS wait lands, with and without an operand pin."""
+    fig, ax = _canvas(9.5, 4.2, 100, 50)
+    h = 5
+    unit = 4.6
+    read_w, lat = 1.6, 4.5  # in units: issue width of a read, LDS latency
+
+    def lane(y, title, seq):
+        ax.text(1, y + h + 7.4, title, fontsize=10, color=INK, weight="bold")
+        ax.text(1, y + h / 2, "wave issues", fontsize=8.5, color=MUTED, va="center")
+        ax.text(1, y + h + 3.1, "LDS reads\nin flight", fontsize=8.5, color=MUTED, va="center")
+        x = 16
+        styles = {
+            "read": (AQUA_LIGHT, AQUA, None),
+            "mfma": (BLUE_LIGHT, BLUE, None),
+            "use": (BLUE_MID, BLUE, None),
+            "stall": ("#f6f8fa", MUTED, "///"),
+            "pin": (SURFACE, INK, None),
+        }
+        for kind, w, label in seq:
+            fill, edge, hatch = styles[kind]
+            _seg(ax, x, y, w * unit, h, label, fill, edge, hatch=hatch, size=7.8,
+                 color=MUTED if kind == "stall" else INK)
+            x += w * unit
+        for k in range(2):
+            ax.add_patch(Rectangle((16 + k * read_w * unit, y + h + 1.2 + k * 1.7), lat * unit, 1.2,
+                                   facecolor=AQUA, edgecolor="none", alpha=0.7))
+        return x
+
+    stall = read_w + lat - 2 * read_w
+    end_p = lane(30, "Pinned operand", [("read", read_w, "ds_read"), ("read", read_w, "ds_read"),
+                                        ("stall", stall, "s_waitcnt\nlgkmcnt(0)"), ("pin", 0.7, "pin"),
+                                        ("mfma", 1.5, "MFMA"), ("mfma", 1.5, "MFMA"), ("mfma", 1.5, "MFMA"),
+                                        ("use", 1.5, "MFMA ←")])
+    end_u = lane(6, "Unpinned operand", [("read", read_w, "ds_read"), ("read", read_w, "ds_read"),
+                                         ("mfma", 1.5, "MFMA"), ("mfma", 1.5, "MFMA"), ("mfma", 1.5, "MFMA"),
+                                         ("use", 1.5, "MFMA ←")])
+    ax.annotate("", xy=(end_u, 3.3), xytext=(end_p, 3.3), arrowprops=dict(arrowstyle="<->", color=MUTED))
+    ax.text((end_u + end_p) / 2, 0.8, "stall removed", ha="center", fontsize=8.5, color=MUTED)
+    ax.text(99, 26, "MFMA ← : the instruction that\nactually uses the loaded data", ha="right", fontsize=8,
+            color=MUTED, va="center")
+    fig.tight_layout()
+    return fig
+
+
+def causal_pairing():
+    """Causal work per KV tile, and pairing tile p with tile tiles-1-p."""
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.5, 4.0), gridspec_kw={"width_ratios": [1, 1.25]})
+    tiles = 8
+    pair_colors = [BLUE, ORANGE, AQUA, YELLOW]
+    ax.set_xlim(-0.6, tiles + 0.2)
+    ax.set_ylim(tiles + 1.4, -0.2)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    for p in range(tiles):
+        c = pair_colors[min(p, tiles - 1 - p)]
+        for q in range(tiles):
+            if q >= p:
+                full = q > p
+                ax.add_patch(Rectangle((p, q), 1, 1, facecolor=c, alpha=0.75 if full else 0.4, edgecolor=SURFACE,
+                                       linewidth=1.5))
+            else:
+                ax.add_patch(Rectangle((p, q), 1, 1, facecolor=LANE, edgecolor=SURFACE, linewidth=1.5))
+        ax.text(p + 0.5, tiles + 0.45, str(p), ha="center", va="center", fontsize=8.5, color=MUTED)
+    ax.text(tiles / 2, tiles + 1.15, "KV tile p (keys) →", ha="center", va="center", fontsize=9, color=MUTED)
+    ax.text(-0.35, tiles / 2, "query tiles ↓", ha="center", va="center", rotation=90, fontsize=9, color=MUTED)
+    ax.set_title("Valid work under a causal mask", fontsize=10.5, loc="left")
+
+    work = [tiles - p for p in range(tiles)]
+    xs = list(range(tiles))
+    bx.bar([x - 0.2 for x in xs], work, width=0.38, color=GRAY, label="one program per tile")
+    paired = [work[p] + work[tiles - 1 - p] for p in range(tiles // 2)]
+    for p, v in enumerate(paired):
+        c = pair_colors[p]
+        bx.bar(p + 0.2, work[p], width=0.38, color=c, alpha=0.75)
+        bx.bar(p + 0.2, work[tiles - 1 - p], bottom=work[p], width=0.38, color=c, alpha=0.4)
+        bx.text(p + 0.2, v + 0.2, f"tiles {p}+{tiles - 1 - p}", ha="center", fontsize=7.5, color=INK, rotation=90,
+                va="bottom")
+    bx.bar([], [], color=BLUE, alpha=0.75, label="paired: tiles p and 7-p")
+    for side in ("top", "right", "left"):
+        bx.spines[side].set_visible(False)
+    bx.set_xticks(xs, [str(x) for x in xs])
+    bx.set_xlabel("program")
+    bx.set_ylabel("query tiles to process")
+    bx.set_ylim(0, 13)
+    bx.tick_params(axis="y", length=0)
+    bx.grid(axis="y", color="#e5e7eb", linewidth=0.8)
+    bx.set_axisbelow(True)
+    bx.legend(frameon=False, fontsize=8.5, loc="upper right")
+    bx.set_title("Work per program", fontsize=10.5, loc="left")
+    fig.tight_layout()
+    return fig

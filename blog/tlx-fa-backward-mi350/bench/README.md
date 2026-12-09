@@ -1,6 +1,6 @@
 # Evidence scripts
 
-- `bench.py` and `summarize.py`: the paired timing harness behind Figure 3 and
+- `bench.py` and `summarize.py`: the paired timing harness behind Figure 6 and
   Table 3. `bench.py` interleaves the TLX kernel, its predecessor and four AITER
   `fmha_v3_bwd` configurations in one process; `python summarize.py a b`
   reproduces Table 3 and the second-GPU numbers from `../data/causal-timing/`.

@@ -16,6 +16,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
+import diagrams
+
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT.parent / "data" / "results.json").read_text())
 
@@ -139,9 +141,12 @@ def delayed_dq():
 
 
 FIGURES = {
+    "ownership": diagrams.ownership,
+    "delayed-dq-timeline": diagrams.delayed_dq_timeline,
+    "pin-wait": diagrams.pin_wait,
+    "causal-pairing": diagrams.causal_pairing,
     "noncausal-vs-hipkittens": noncausal_vs_hipkittens,
     "causal-vs-aiter": causal_vs_aiter,
-    "delayed-dq": delayed_dq,
 }
 
 
