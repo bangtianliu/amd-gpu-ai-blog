@@ -11,7 +11,7 @@ squash-merged into `main`, which acts as the collected index.
 | Draft | Development branch | Review |
 |---|---|---|
 | [Muse Spark on AMD Instinct MI355X: Faster Agentic Inference with TokenSpeed](blog/muse-spark-mi355x-inferencex/README.md) (draft) | `main` | results from [InferenceX#5211](https://github.com/SemiAnalysisAI/InferenceX/pull/5211) |
-| [State-of-the-Art FlashAttention Backward on AMD Instinct MI350 Series GPUs with TLX](blog/tlx-fa-backward-mi350/README.md) (draft) | `blog/tlx-fa-backward-mi350` | results from [facebookexperimental/triton](https://github.com/facebookexperimental/triton) pull requests |
+| [State-of-the-Art FlashAttention Backward on AMD Instinct MI350 Series GPUs with TLX](blog/tlx-fa-backward-mi350/README.md) (draft) | `main` | results from [facebookexperimental/triton](https://github.com/facebookexperimental/triton) pull requests |
 
 ## Branch model
 
