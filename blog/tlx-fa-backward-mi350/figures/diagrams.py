@@ -224,3 +224,92 @@ def causal_pairing():
     bx.set_title("Work per program", fontsize=10.5, loc="left")
     fig.tight_layout()
     return fig
+
+
+def backward_dataflow():
+    """The five matrix products of attention backward and their two reduction directions."""
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.5, 4.4), gridspec_kw={"width_ratios": [1.55, 1]})
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 62)
+    ax.axis("off")
+
+    def node(x, y, text, kind, w=13, h=6):
+        style = {"in": (LANE, MUTED), "mm": (BLUE_LIGHT, BLUE), "ew": (SURFACE, MUTED),
+                 "out": (ORANGE_LIGHT, ORANGE)}[kind]
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.2,rounding_size=0.8",
+                                    linewidth=1.4, edgecolor=style[1], facecolor=style[0]))
+        ax.text(x, y, text, ha="center", va="center", fontsize=8.8, color=INK)
+
+    def link(a, b):
+        _arrow(ax, a[0], a[1], b[0], b[1])
+
+    # inputs
+    node(8, 54, "Q", "in", 9)
+    node(22, 54, "K", "in", 9)
+    node(36, 54, "LSE", "in", 9)
+    node(54, 54, "dO", "in", 9)
+    node(70, 54, "V", "in", 9)
+    node(88, 54, "Δ = rowsum(O∘dO)", "ew", 22)
+    # products and element-wise
+    node(14, 40, "S = QKᵀ", "mm")
+    node(36, 40, "P = exp(S − LSE)", "ew", 20)
+    node(62, 40, "dP = dO Vᵀ", "mm", 15)
+    node(80, 28, "dS = P∘(dP − Δ)", "ew", 20)
+    node(40, 24, "dV += Pᵀ dO", "mm", 16)
+    node(62, 12, "dK += dSᵀ Q", "mm", 16)
+    node(88, 12, "dQ += dS K", "mm", 16)
+    for a, b in [((8, 51), (13, 43)), ((22, 51), (17, 43)), ((20.5, 40), (26, 40)), ((36, 51), (36, 43)),
+                 ((54, 51), (60, 43)), ((70, 51), (64, 43)), ((36, 37), (39, 27)), ((54, 51), (42, 27)),
+                 ((62, 37), (76, 31)), ((88, 51), (84, 31)), ((46, 40), (71, 30)), ((78, 25), (65, 15)),
+                 ((83, 25), (87, 15))]:
+        link(a, b)
+    ax.text(2, 3, "blue: the five matrix products (MFMA work); white: element-wise", fontsize=8.5,
+            color=MUTED)
+    ax.set_title("Backward dataflow for one tile", fontsize=10.5, loc="left")
+
+    # reduction directions
+    bx.set_xlim(-1.5, 10)
+    bx.set_ylim(10, -2.2)
+    bx.set_aspect("equal")
+    bx.axis("off")
+    n = 8
+    for i in range(n):
+        for j in range(n):
+            bx.add_patch(Rectangle((j, i), 1, 1, facecolor=LANE, edgecolor=SURFACE, linewidth=1.2))
+    col = 6
+    row = 3
+    for i in range(n):
+        bx.add_patch(Rectangle((col, i), 1, 1, facecolor=BLUE_MID, edgecolor=SURFACE, linewidth=1.2))
+    for j in range(n):
+        bx.add_patch(Rectangle((j, row), 1, 1, facecolor=ORANGE_LIGHT if j != col else "#c9a3d9",
+                               edgecolor=SURFACE, linewidth=1.2))
+    _arrow(bx, col + 0.5, -0.1, col + 0.5, n + 0.6, color=BLUE)
+    bx.text(col + 0.5, n + 1.3, "dK, dV of one key:\nsum over all queries", ha="center", va="top", fontsize=8.5,
+            color=BLUE)
+    _arrow(bx, -0.4, row + 0.5, n + 0.7, row + 0.5, color=ORANGE)
+    bx.text(-0.5, n + 1.3, "dQ of one query:\nsum over all keys", ha="left", va="top", fontsize=8.5,
+            color=ORANGE)
+    bx.text(n / 2, -1.6, "keys →", ha="center", fontsize=8.5, color=MUTED)
+    bx.text(-1.1, n / 2 + 1.5, "queries ↓", ha="center", rotation=90, fontsize=8.5, color=MUTED)
+    bx.set_title("Two reduction directions", fontsize=10.5, loc="left")
+    fig.tight_layout()
+    return fig
+
+
+def register_budget():
+    """512 registers per lane at one wave per SIMD."""
+    fig, ax = _canvas(9.5, 1.9, 100, 20)
+    x0, y, h, scale = 4, 7, 6, 92 / 512
+    parts = [(128, "dK accumulators (AGPR), 128", BLUE, SURFACE),
+             (128, "dV accumulators (VGPR), 128", BLUE_MID, INK),
+             (256, "everything else: Q, dO, K, V fragments, S, P, dS, addresses, 256", LANE, INK)]
+    x = x0
+    for n, label, fill, color in parts:
+        ax.add_patch(Rectangle((x, y), n * scale, h, facecolor=fill, edgecolor=SURFACE, linewidth=2))
+        ax.text(x + n * scale / 2, y + h / 2, label, ha="center", va="center", fontsize=8.5, color=color)
+        x += n * scale
+    ax.text(x0, y + h + 2.5, "512 registers per lane (one wave per SIMD)", fontsize=9.5, color=INK)
+    ax.text(x0, y - 3, "FP32 dK and dV for a 256×128 tile take half the register file before any operand is "
+            "loaded.", fontsize=8.5, color=MUTED)
+    fig.tight_layout()
+    return fig

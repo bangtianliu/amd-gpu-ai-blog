@@ -141,6 +141,8 @@ def delayed_dq():
 
 
 FIGURES = {
+    "backward-dataflow": diagrams.backward_dataflow,
+    "register-budget": diagrams.register_budget,
     "ownership": diagrams.ownership,
     "delayed-dq-timeline": diagrams.delayed_dq_timeline,
     "pin-wait": diagrams.pin_wait,

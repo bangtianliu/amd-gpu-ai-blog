@@ -89,17 +89,29 @@ must go through atomics or a second pass. A split design that computes `dQ` in
 a separate kernel recomputes `S` and `dP` there: seven products instead of
 five, 40% more arithmetic.
 
+![Left: dataflow from Q, K, V, LSE, dO and Delta through S, P, dP and dS to dV, dK and dQ, with the five matrix products highlighted. Right: an attention tile where one key column sums over all queries for dK and dV, and one query row sums over all keys for dQ.](figures/backward-dataflow.svg)
+
+*Figure 1. The backward pass of one attention tile. Five matrix products (blue)
+feed three gradients that reduce in opposite directions: `dK` and `dV` down a
+key's column, `dQ` along a query's row.*
+
 On MI350X, each lane of a wave can use up to 512 registers when only one wave
 runs per SIMD, and a compute unit has 160 KiB of LDS, the on-chip memory a
 workgroup shares. The registers come in two classes from one file: *VGPRs*,
 the general vector registers, and *AGPRs*, which matrix-core (MFMA)
 instructions can use for operands and accumulators. The fastest D128 backward
 kernels all run one wave per SIMD (*occupancy one*): the FP32 accumulators for
-a 256×128 `dK` and `dV` tile alone take 256 registers per lane. With no other
+a 256×128 `dK` and `dV` tile alone take 256 registers per lane (Figure 2). With no other
 wave to switch to, every LDS and memory latency must be hidden by independent
 work in the same instruction stream. A wave waits for its LDS reads with
 `s_waitcnt lgkmcnt(n)`, which stalls until at most *n* are still in flight;
 `lgkmcnt(0)` waits for all of them.
+
+![A bar of 512 registers per lane: 128 for dK accumulators in AGPRs, 128 for dV accumulators in VGPRs, and 256 for everything else.](figures/register-budget.svg)
+
+*Figure 2. The register file of one lane at one wave per SIMD. The FP32 `dK`
+and `dV` accumulators of a 256×128 tile take half of it before any operand is
+loaded.*
 
 ## The baselines
 
@@ -148,7 +160,7 @@ of seven, and `K` and `V` are read from memory once per workgroup.
 
 ![One KV head's key tiles across the top and the query tiles of its eight query heads down the side; one KV-tile column is highlighted and swept from top to bottom, with arrows to three boxes: K and V tile to LDS once, dK and dV in FP32 registers, dQ partials to global memory with BF16 atomics.](figures/ownership.svg)
 
-*Figure 1. One workgroup owns one KV tile and walks every query tile of every
+*Figure 3. One workgroup owns one KV tile and walks every query tile of every
 query head that shares it. Only `dQ` leaves the workgroup before the end.*
 
 ### 2. Delay dQ by one step so two MFMA chains overlap
@@ -156,7 +168,7 @@ query head that shares it. Only `dQ` leaves the workgroup before the end.*
 Once a step has computed `dS`, both remaining products, `dK` and `dQ`, need it,
 and `dQ` needs it in a different layout, so it goes through LDS first. With one
 wave per SIMD, nothing else would be ready to issue while that round trip
-completes. The kernel instead computes `dQ` one step late (Figure 2,
+completes. The kernel instead computes `dQ` one step late (Figure 4,
 Listing 1): step *t* updates `dK` with `dS(t)` and, in the same stretch of
 code, computes `dQ(t-1)` from the `dS(t-1)` that the previous step left in LDS.
 The two MFMA chains are independent, so their instructions interleave in one
@@ -164,7 +176,7 @@ wave and hide each other's latency. Two LDS slots for `dS` alternate each step.
 
 ![Two timelines of one wave. Issuing dQ right away leaves a stall while dS goes through LDS before every dQ; issuing dQ one step late interleaves the dK and dQ MFMA chains and removes the stall.](figures/delayed-dq-timeline.svg)
 
-*Figure 2. One wave's instruction stream, schematic and not to scale. Issuing
+*Figure 4. One wave's instruction stream, schematic and not to scale. Issuing
 `dQ` right away stalls while `dS` makes its LDS round trip; issuing it one step
 late interleaves the `dK(t)` and `dQ(t-1)` MFMA chains. `dS(t)` goes to LDS slot
 `t mod 2` while `dQ(t-1)` reads the other slot.*
@@ -237,7 +249,7 @@ score and `dP` part of the loop added 1.26M wait cycles, +4.5% wave latency.
 
 ![Two timelines. With a pinned operand, two LDS reads are followed by a full wait and the pin before any MFMA issues. With an unpinned operand, MFMAs issue while the reads are in flight, and only the MFMA that uses the data needs them.](figures/pin-wait.svg)
 
-*Figure 3. Where the LDS wait lands, schematic. The pin forces the wave to
+*Figure 5. Where the LDS wait lands, schematic. The pin forces the wave to
 wait for both reads before it can issue unrelated MFMAs; without it, the wait
 moves to the instruction that uses the data and the latency is hidden.*
 
@@ -265,7 +277,7 @@ kernels the `dK` inputs that come straight from LDS pass
 *Table 1. Full LDS waits in the main-loop body, counted in the compiled ISA
 with only the `dK` input pins changed (`bench/isa.py`, `data/isa.json`). Both
 variants issue the same 256 MFMAs per iteration. Compiled at the commit of
-Figure 6; the Figure 5 timings used an earlier compiler.*
+Figure 8; the Figure 7 timings used an earlier compiler.*
 
 Other pins go the same way. On the tuned shapes the preprocess kernel produces
 the LSE already in base 2, so the loop has no LSE scaling to pin, and the score
@@ -307,7 +319,7 @@ causal changes, including smaller ones not listed, makes the causal kernels
 
 ![Left: an 8 by 8 grid of KV tiles against query tiles with only the lower triangle valid, columns colored in pairs 0 and 7, 1 and 6, 2 and 5, 3 and 4. Right: bars of query tiles per program, 8 down to 1 with one program per tile, and a constant 9 when tiles p and 7 minus p share a program.](figures/causal-pairing.svg)
 
-*Figure 4. Under a causal mask, KV tile `p` of 8 has `8 - p` query tiles of
+*Figure 6. Under a causal mask, KV tile `p` of 8 has `8 - p` query tiles of
 work. Giving one program tiles `p` and `7 - p` makes every program's work the
 same.*
 
@@ -326,7 +338,7 @@ same.*
 
 ![Grouped bars of TFLOP/s by sequence length for GQA and MHA, TLX in blue and HipKittens in orange, with the TLX speedup above each pair.](figures/noncausal-vs-hipkittens.svg)
 
-*Figure 5. Noncausal BF16 D128 backward on MI350X: TLX against HipKittens
+*Figure 7. Noncausal BF16 D128 backward on MI350X: TLX against HipKittens
 `be1c918`. GQA is batch 16 (15 at 16K) with 64 query and 8 KV heads; MHA is
 batch 16 with 16 heads. TFLOP/s counts `10·B·Hq·N²·D`. Each value is from the
 best of three paired AB/BA rounds, and both providers' values come from the
@@ -340,9 +352,9 @@ ranges in Table 3 straddle 1.0.
 
 ![Speedup of TLX over AITER for causal attention at each sequence length, GQA on the left between 1.028 and 1.149, MHA on the right between 0.995 and 1.031.](figures/causal-vs-aiter.svg)
 
-*Figure 6. Causal BF16 D128 backward on MI350X: speedup of TLX over AITER
+*Figure 8. Causal BF16 D128 backward on MI350X: speedup of TLX over AITER
 `fmha_v3_bwd` (`b1cdc19e`), median of 14 paired rounds; above 1 means TLX is
-faster. Same shapes as Figure 5. Raw data in `data/causal-timing/`.*
+faster. Same shapes as Figure 7. Raw data in `data/causal-timing/`.*
 
 | Shape | N | TLX ms | TLX TFLOP/s | AITER ms (layout) | TLX speedup [min, max] |
 |---|---:|---:|---:|---|---:|
@@ -357,7 +369,7 @@ faster. Same shapes as Figure 5. Raw data in `data/causal-timing/`.*
 | GQA | 8K | 56.5804 | 777 | 58.2475 (BHSD) | 1.030× [1.024, 1.035] |
 | GQA | 16K | 200.2881 | 823 | 206.0343 (BHSD) | 1.028× [1.024, 1.037] |
 
-*Table 3. Causal results behind Figure 6, first of two GPUs; AITER with BF16
+*Table 3. Causal results behind Figure 8, first of two GPUs; AITER with BF16
 atomics in every row. Times are medians over 14 rounds. The speedup is the
 median of per-round ratios, with its range, so it can differ slightly from the
 ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
@@ -416,7 +428,7 @@ remaining stalls needs thread traces, which are our next step.
 ## Shape coverage and limitations
 
 - **The fastest routes are exact-shape specializations.** The kernels behind
-  Figures 5 and 6 are selected for the ten (batch, heads, length) tuples of
+  Figures 7 and 8 are selected for the ten (batch, heads, length) tuples of
   each series, plus very small grids; other D128 shapes run general TLX
   kernels that were not tuned for this post. The causal route also requires a
   256-CU GPU. The PyTorch backend admits only the signatures it has validated
@@ -492,16 +504,16 @@ contributors of the compiler fixes.*
 
 | Result | TLX commit | Baseline | Compiler and runtime |
 |---|---|---|---|
-| Figure 5 | `05903b1e1` | HipKittens `be1c918` | LLVM `a6533ab0` (repository pin) |
-| Figure 6, Tables 3–5 | `6eb3ac6b5` | AITER `b1cdc19e` | repository LLVM pin; PyTorch 2.13.0+rocm7.1 |
+| Figure 7 | `05903b1e1` | HipKittens `be1c918` | LLVM `a6533ab0` (repository pin) |
+| Figure 8, Tables 3–5 | `6eb3ac6b5` | AITER `b1cdc19e` | repository LLVM pin; PyTorch 2.13.0+rocm7.1 |
 | Table 1 | `6eb3ac6b5` | — | repository LLVM pin; compile only |
 | Table 2 | ablations measured while developing `6eb3ac6b5` | — | see `data/results.json` |
 | D64 rows | `6d5d569db` | AITER `55d6e42f` | PyTorch 2.12.1+rocm7.1 |
 | Variable-length and MXFP8 rows | `d22841fca`, `19896be5f` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
 
-Timing methods: Figure 5 uses a fresh process per sample and the best of three
+Timing methods: Figure 7 uses a fresh process per sample and the best of three
 AB/BA rounds, each sample the minimum of five `triton.testing.do_bench`
-medians, with buffers preallocated. Figure 6 interleaves TLX and AITER in one
+medians, with buffers preallocated. Figure 8 interleaves TLX and AITER in one
 process in alternating order, each sample the median of five HIP-event windows
 of at least 20 ms, 7 rounds in each of 2 processes per GPU (`bench/bench.py`);
 it times the whole backward call, including initialization, preprocess,
@@ -518,7 +530,7 @@ System BIOS: R04_F02. Host GPU driver: amdgpu 6.16.6. ROCm 7.1.1.
 
 ### Full results
 
-Noncausal BF16 D128 backward on MI350X (Figure 5), TFLOP/s counting
+Noncausal BF16 D128 backward on MI350X (Figure 7), TFLOP/s counting
 `10·B·Hq·N²·D`:
 
 | Shape | N | TLX TFLOP/s | HipKittens TFLOP/s | TLX speedup |
