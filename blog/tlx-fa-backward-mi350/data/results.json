@@ -326,7 +326,7 @@
   "other_variants": {
     "d64_causal_mha": {
       "source": "https://github.com/facebookexperimental/triton/pull/3635",
-      "baseline": "faster of AITER CK and AITER ASM v3 per shape",
+      "baseline": "faster per shape of AITER CK (nondeterministic) and AITER ASM v3 with FP32 dQ atomics and RTNE conversion; AITER's BF16-atomic mode was not measured",
       "speedup_range": [
         1.2,
         1.34
