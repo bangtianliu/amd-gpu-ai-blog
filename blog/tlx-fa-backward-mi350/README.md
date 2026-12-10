@@ -120,7 +120,7 @@ takes 128 registers per lane.*
 PyTorch's ROCm flash-attention backward runs with the CK backend selected. It
 uses all 512 registers and 160 KiB of LDS per workgroup, and its loop never
 waits for all outstanding LDS reads (see
-[What the assembly still does better](#what-the-assembly-still-does-better)).
+[How TLX compares with hand-written assembly](#how-tlx-compares-with-hand-written-assembly)).
 
 **[HipKittens](https://github.com/HazyResearch/HipKittens)** is a C++ tile
 library for AMD GPUs. Its attention backward fully unrolls the loop and places
@@ -407,13 +407,12 @@ four partial results to BF16 before the FP32 reduction and land at AITER's
 level. AITER's FP32-atomic mode lowers `dQ` error to about 0.0024, at a cost
 in speed. AITER `b1cdc19e`; `bench/acc.py`, `data/accuracy.json`.*
 
-## What the assembly still does better
+## How TLX compares with hand-written assembly
 
-Table 5 sets the TLX causal kernels beside AITER's D128 kernels. Both fill the
-register file at occupancy one, and per loop iteration each wave issues the
-same instruction mix: 192 16×16×32 and 64 32×32×16 MFMAs, 5.24 MFLOP. The
-visible difference is in the waits. AITER's loop never waits for all
-outstanding LDS reads; the TLX loops still do so 12 to 16 times per iteration.
+The compiled TLX kernels use the hardware the way AITER's hand-written
+assembly does (Table 5). Both fill the register file at one wave per SIMD
+without spilling, and per loop iteration each wave issues the same instruction
+mix: 192 16×16×32 and 64 32×32×16 MFMAs, 5.24 MFLOP.
 
 | Per kernel | TLX causal MHA 4K | TLX causal GQA 4K | AITER `fmha_v3_bwd` D128 |
 |---|---:|---:|---:|
@@ -428,10 +427,10 @@ outstanding LDS reads; the TLX loops still do so 12 to 16 times per iteration.
 AITER from our reading of the `b1cdc19e` code objects. "192 + 64" counts
 16×16×32 and 32×32×16 MFMAs.*
 
-The full waits are the clearest remaining difference in the schedule, but they
-do not by themselves explain the results: the GQA kernel waits more often than
-the MHA kernel and still beats AITER, while MHA is at parity. Attributing the
-remaining stalls needs thread traces, which are our next step.
+The one visible difference is the last row: AITER's loop never waits for all
+outstanding LDS reads at once, while the TLX loops still do. Thread traces of
+these waits are our next step for the causal MHA shapes, where the two are at
+parity.
 
 ## Shape coverage and limitations
 
