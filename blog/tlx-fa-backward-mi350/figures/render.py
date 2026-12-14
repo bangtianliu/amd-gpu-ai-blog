@@ -100,7 +100,9 @@ def causal_vs_aiter():
             ax.hlines([lo, hi], x - 0.08, x + 0.08, color=BLUE, linewidth=1.2, alpha=0.6)
         ax.scatter(xs, ys, s=64, color=BLUE, edgecolor=SURFACE, linewidth=2, zorder=3)
         for x, y, (lo, hi) in zip(xs, ys, rng):
-            ax.text(x + 0.12, y, f"{y:.3f}×", ha="left", va="center", fontsize=9.5)
+            # The white box keeps the label readable where it crosses a cap or the 1.0 line.
+            ax.text(x + 0.14, y, f"{y:.3f}×", ha="left", va="center", fontsize=9.5, zorder=4,
+                    bbox=dict(boxstyle="round,pad=0.15", facecolor=SURFACE, edgecolor="none"))
         ax.set_xticks(xs, [_label_n(r[4]) for r in rs])
         ax.set_xlim(-0.5, len(rs) - 0.5)
         ax.set_xlabel("Sequence length N")
