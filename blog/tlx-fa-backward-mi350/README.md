@@ -352,6 +352,38 @@ ranges in Table 5 (Full results) straddle 1.0.
 paired rounds, bar the range over rounds; above 1 means TLX is faster. Same
 shapes as Figure 7. Raw data in `data/causal-timing/`.*
 
+### MXFP8, a different trade-off
+
+A second TLX backward computes in MXFP8: E4M3 values with E8M0 block scales,
+FP32 accumulation, and BF16 inputs and gradients at the API. It keeps the
+KV-owner plan of §1 but produces `dQ` differently. A preparation kernel
+quantizes `Q`, `K`, `V` and `dO` and computes `Δ` in FP32. The KV-owner kernel
+quantizes `P` and `dS` with `tlx.amd_scaled_downcast_fp8`, accumulates `dK` and
+`dV`, and writes the FP8 `dS` and its scales to memory. A query-owner kernel
+then computes `dQ` from those tiles in ascending key order. With no atomics,
+each gradient has one writer and the backward is deterministic; the cost is
+workspace, 8 GiB + 280 MiB at 8K tokens. When autograd records `Q`, `K` and
+`V`, the MXFP8 forward uses the hardware exp and saves FP32 row maxima, so the
+backward recomputes `P` with the same exp that produced the output.
+
+Against AITER's BF16 assembly in its fastest mode (BF16 `dQ` atomics), the
+MXFP8 backward is faster on all eight benchmark shapes (batch 4, 32 heads,
+D128, 1K–8K tokens, causal and noncausal): 747–934 against 659–888 TFLOP/s
+noncausal and 511–884 against 439–778 causal, 1.052–1.166× with a geometric
+mean of 1.112× (Table 6). The causal margin stays at 1.115–1.166×; the
+noncausal one shrinks with length, from 1.134× at 1K tokens to 1.052× at 8K.
+
+It is not a like-for-like comparison. Quantization costs accuracy: against BF16
+SDPA, the worst relative RMS error over these shapes is 0.0791 for MXFP8 and
+0.0073 for AITER's BF16 kernel (cosine similarity 0.99687 and 0.99997). The
+times are HIP-graph replays, which hide host dispatch; timed as one eager
+autograd call, the MXFP8 backward is 1.05–1.13× faster on seven shapes and at
+parity at 2K noncausal (1.007×), where TLX spends more host time before its
+first launch. The fast path is specialized for these eight shapes, and other
+shapes run a general MXFP8 implementation. AITER's gfx950 assembly has no FP8
+backward, so its BF16 kernel is the baseline; AITER's Triton library also
+includes an MXFP8 attention backward, which we have not measured.
+
 ## Accuracy
 
 The speed comparisons use AITER's BF16 `dQ` atomics, its fastest mode, and the
@@ -496,7 +528,8 @@ possible.
 | Table 1 | `6eb3ac6b5` | — | repository LLVM pin; compile only |
 | Table 2 | ablations measured while developing `6eb3ac6b5` | — | see `data/results.json` |
 | D64 rows | `6d5d569db` | AITER `55d6e42f` | PyTorch 2.12.1+rocm7.1 |
-| Variable-length rows | `d22841fca`, `19896be5f` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
+| Variable-length rows | `d22841fca` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
+| MXFP8 section, Table 6 | `19896be5f` | AITER `b1cdc19e` | PyTorch 2.13.0+rocm7.1 |
 
 Summary table: throughput counts `10·B·Hq·N²·D` floating-point operations for
 noncausal and half that for causal; variable-length rows count the five
@@ -565,5 +598,25 @@ median of per-round ratios, with its range, so it can differ slightly from the
 ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
 count. On the second GPU the per-shape speedups run from 0.991× to 1.143×,
 with the same 1.031× geometric mean; `bench/summarize.py` reproduces both.*
+
+MXFP8 backward on MI350X (MXFP8 section) against AITER's BF16 assembly with
+BF16 atomics, batch 4, 32 heads, D128; TFLOP/s counts `10·B·H·N²·D` for
+noncausal and half that for causal:
+
+| Mask | N | TLX MXFP8 µs | TLX TFLOP/s | AITER BF16 µs | AITER TFLOP/s | TLX speedup |
+|---|---:|---:|---:|---:|---:|---:|
+| Noncausal | 1K | 230.0 | 747.0 | 260.9 | 658.5 | 1.134× |
+| Noncausal | 2K | 818.1 | 840.0 | 896.7 | 766.4 | 1.096× |
+| Noncausal | 4K | 3060.4 | 898.2 | 3253.0 | 845.0 | 1.063× |
+| Noncausal | 8K | 11767.1 | 934.4 | 12377.2 | 888.3 | 1.052× |
+| Causal | 1K | 168.0 | 511.3 | 195.9 | 438.5 | 1.166× |
+| Causal | 2K | 508.8 | 675.3 | 577.7 | 594.8 | 1.135× |
+| Causal | 4K | 1726.0 | 796.3 | 1924.6 | 714.1 | 1.115× |
+| Causal | 8K | 6216.2 | 884.4 | 7067.4 | 777.9 | 1.137× |
+
+*Table 6. MXFP8 results. Each sample is a HIP-graph replay of 8 backward calls,
+20 samples in each of 3 processes; AITER `b1cdc19e` in its faster layout, TLX
+kernels as merged in `19896be5f`. The speedup is AITER time over TLX time.
+Clocks were not locked, and repeat sweeps vary by up to about 4%.*
 
 </details>
