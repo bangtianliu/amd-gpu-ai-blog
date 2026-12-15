@@ -486,10 +486,13 @@ on MI350 Series GPUs, tell us which shapes matter to you in the
 
 ## Acknowledgements
 
-*To be completed, grouped as in other TLX posts: reviewers of this post; TLX
-maintainers who reviewed the code; the HipKittens and AITER authors, whose
-kernels set the bar and whose designs this work builds on; and the
-contributors of the compiler fixes.*
+We thank the broader Meta Triton and TLX teams for their close collaboration
+and for their help bringing up the compiler and kernel optimizations this work
+needed. We thank OpenAI and the Triton and Gluon contributors for the compiler
+and kernel programming tools that underpin this work. We are also grateful to
+the broader open-source community, including the PyTorch ecosystem and the
+projects whose libraries, tools and reference implementations made this work
+possible.
 
 ## System configuration
 
