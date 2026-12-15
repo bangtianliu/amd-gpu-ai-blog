@@ -1,16 +1,13 @@
 # State-of-the-Art FlashAttention Backward on AMD Instinct MI350X GPUs with TLX
 
-> **Draft.** All measurements are on AMD Instinct MI350X (gfx950, 1000 W).
-> `data/results.json` maps every number to the public pull request it comes
-> from, and `bench/` holds the scripts that produced the rest. Open items are
-> under [Before publication](#before-publication).
+*AMD authors: Bangtian Liu, Ivan Butygin, Stanley Winata, Lei Zhang, Shucai Xiao*
 
-*By [authors to be added]*
+*Meta authors: Hongtao Yu, Lei Wang, Zitong Zeng*
 
 Code: [`gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/6eb3ac6b5f3f31298ec0596e7dad558f2d79828e/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py)
 in [FBTriton](https://github.com/facebookexperimental/triton), Meta's Triton fork.
 
-On AMD Instinct MI350X, TLX's FlashAttention backward is faster than
+On AMD Instinct™ MI350X, TLX's FlashAttention backward is faster than
 HipKittens on every noncausal benchmark shape, and its causal kernels match or
 beat AITER's hand-written assembly. On the standard BF16 head-dimension-128 benchmark series it peaks at
 977.5 TFLOP/s, 42.5% of the GPU's dense BF16 peak. Until now the
@@ -27,7 +24,7 @@ example, can make a wave wait for all of its LDS reads before unrelated work.
 
 | Workload, BF16 D128 unless noted | TLX TFLOP/s | Fastest other kernel we measured | Its TFLOP/s | TLX speedup |
 |---|---:|---|---:|---:|
-| Noncausal GQA, N = 1K–16K | 780–977.5 | HipKittens | 734–906.6 | 1.063–1.085× |
+| Noncausal GQA, N = 1K–16K | 780.0–977.5 | HipKittens | 734.0–906.6 | 1.063–1.085× |
 | Noncausal MHA, N = 1K–16K | 670.7–944.9 | HipKittens | 602.2–906.1 | 1.027–1.114× |
 | Causal GQA, N = 1K–16K | 481–823 | AITER `fmha_v3_bwd` (assembly) | 419–800 | 1.028–1.149× |
 | Causal MHA, N = 1K–16K | 466–832 | AITER `fmha_v3_bwd` (assembly) | 453–818 | 0.995–1.031×, parity at 2K–8K |
@@ -37,20 +34,12 @@ example, can make a wave wait for all of its LDS reads before unrelated work.
 | Packed variable-length GQA, noncausal, long sequences, 2 workloads | 775.5–786.8 | AITER assembly, BF16 atomics | 772.1–781.9 | 1.004–1.006×, parity |
 
 *State of the art on MI350X. Each row is one benchmark series on one GPU,
-against the fastest other kernel measured with it. On the noncausal series
-that is HipKittens, which in an earlier comparison on these shapes, with older
-versions of both, ran 1.14–1.40× faster than AITER's assembly. On the causal series it is AITER's assembly at its fastest
-of four configurations; we have not measured HipKittens' causal kernel against
-the TLX kernels shown here. Throughput counts `10·B·Hq·N²·D` floating-point
-operations for noncausal and half that for causal; variable-length rows count
-the five backward products over the valid query-key pairs, and AITER's TFLOP/s
-there is derived from its measured time on the same work. The rows come from
-separate measurement campaigns with their own harnesses: the noncausal D128
-row is the best of three paired rounds, the causal D128 rows the median of 14,
-and the D64 and variable-length rows medians of paired event timings; clocks
-were not locked. The variable-length GQA margin is larger than the MHA one
+against the fastest other kernel measured with it: HipKittens on the noncausal
+series, and AITER's assembly at its fastest of four configurations on the
+causal series. We have not measured HipKittens' causal kernel against the TLX
+kernels shown here. The variable-length GQA margin is larger than the MHA one
 because the TLX kernel loads each K/V tile once for all query heads that share
-it. Details are in [Results](#results) and
+it. How each row was counted and timed is in
 [System configuration](#system-configuration).*
 
 ## TL;DR
@@ -158,9 +147,9 @@ Query tiles are 16 or 32 rows, chosen per shape. A noncausal call is three
 launches: a preprocess kernel computes `Δ` and a
 base-2 LSE and clears the `dQ` buffer, the main kernel does all five products,
 and a conversion kernel writes `dQ` in the output layout. Five products instead
-of seven, and `K` and `V` are read from memory once per workgroup (once per
-group of two query heads in causal GQA at 2K–16K, which splits the heads for
-load balance; see §6).
+of seven, and `K` and `V` are read from memory once per workgroup. Causal GQA
+at 2K–16K splits the heads for load balance (§6), so there they are read once
+per group of two query heads.
 
 ![One KV head's key tiles across the top and the query tiles of its eight query heads down the side; one KV-tile column is highlighted and swept from top to bottom, with arrows to three boxes: K and V tile to LDS once, dK and dV in FP32 registers, dQ partials to global memory with BF16 atomics.](figures/ownership.svg)
 
@@ -169,8 +158,8 @@ query head that shares it. Only `dQ` leaves the workgroup before the end.*
 
 ### 2. Delay dQ by one step so two MFMA chains overlap
 
-Once a step has computed `dS`, both remaining products, `dK` and `dQ`, need it,
-and `dQ` sums over keys held by all four waves, so `dS` is exchanged among the
+Once a step has computed `dS`, both remaining products, `dK` and `dQ`, need it.
+Because `dQ` sums over keys held by all four waves, `dS` is exchanged among the
 waves through LDS, behind a workgroup barrier. With one wave per SIMD, nothing
 else would be ready to issue while that exchange completes. The kernel instead computes `dQ` one step late (Figure 4,
 Listing 1): step *t* updates `dK` with `dS(t)` and, in the same stretch of
@@ -301,12 +290,12 @@ loop cost more than any scheduling gain. Two rules keep the loop clean. First,
 read-only LDS stays read-only: `K` is loaded once and never written again, so
 LLVM can re-read it from LDS inside the loop instead of keeping it in
 registers. Writing `K`'s buffer anywhere, even in the epilogue, removes that
-guarantee and makes the loop spill, so for MHA up to 8K tokens the epilogue
+guarantee and makes the loop spill. So for MHA up to 8K tokens, the epilogue
 stages `dK` and `dV` through the `Q`/`dO` buffers, which the loop already
 rewrites, and gets 16-byte row stores. Second, compiler heuristics are tuned per kernel. LLVM's
 [MFMA anti-hints](https://github.com/llvm/llvm-project/pull/218075) make the
 causal MHA 4K and 16K kernels spill 11 and 7 VGPRs and slow MHA 4K by 10%, so
-those two kernels turn them off; turning off LLVM's register-pressure trackers
+those two kernels turn them off. Turning off LLVM's register-pressure trackers
 for the noncausal D64 fused kernel takes a 4K-token shape from 476–481 to
 543–544 TFLOP/s. For the causal D128 kernels, the test suite checks spill and
 scratch counts, not only results.
@@ -322,7 +311,7 @@ subtraction. To even out the remaining imbalance, the short-sequence kernels
 `tiles - 1 - p` with shared buffers, so programs do about the same amount of
 work. Causal GQA at 2K–16K tokens splits each KV head's eight query heads into
 four groups of two, one workgroup each, and reduces the four partial results
-afterwards. Table 2 gives each change's effect measured alone; the full set of
+afterwards. Table 2 gives each change's effect measured alone. The full set of
 causal changes, including smaller ones not listed, makes the causal kernels
 1.164–1.171× faster (geometric means on two GPUs).
 
@@ -346,7 +335,7 @@ the hatched part of each bar is the partner tile `7 - p`.*
 
 ## Results
 
-![Grouped bars of TFLOP/s by sequence length for GQA and MHA, TLX in blue and HipKittens in orange, with the TLX speedup above each pair.](figures/noncausal-vs-hipkittens.svg)
+![Grouped bars of TFLOP/s by sequence length for GQA and MHA, TLX in blue and HipKittens in gray, with the TLX speedup above each pair.](figures/noncausal-vs-hipkittens.svg)
 
 *Figure 7. Noncausal BF16 D128 backward on MI350X: TLX against HipKittens
 `be1c918`. GQA is batch 16 (15 at 16K) with 64 query and 8 KV heads; MHA is
@@ -358,7 +347,7 @@ For causal attention the yardstick is AITER, taking for each shape the fastest
 of its four configurations (BHSD or BSHD layout, BF16 or FP32 `dQ` atomics);
 BF16 atomics won on every shape. TLX is faster on every GQA shape and on MHA at
 1K and 16K tokens. MHA at 2K–8K is within 1% either way, and its per-round
-ranges in Table 3 straddle 1.0.
+ranges in Table 5 (Full results) straddle 1.0.
 
 ![Speedup of TLX over AITER for causal attention at each sequence length, GQA on the left between 1.028 and 1.149, MHA on the right between 0.995 and 1.031.](figures/causal-vs-aiter.svg)
 
@@ -366,26 +355,6 @@ ranges in Table 3 straddle 1.0.
 `fmha_v3_bwd` (`b1cdc19e`) on the first of two GPUs: dot is the median of 14
 paired rounds, bar the range over rounds; above 1 means TLX is faster. Same
 shapes as Figure 7. Raw data in `data/causal-timing/`.*
-
-| Shape | N | TLX ms | TLX TFLOP/s | AITER ms (layout) | TLX speedup [min, max] |
-|---|---:|---:|---:|---|---:|
-| MHA | 1K | 0.3683 | 466 | 0.3791 (BSHD) | 1.031× [1.025, 1.049] |
-| MHA | 2K | 1.1554 | 595 | 1.1530 (BSHD) | 0.998× [0.991, 1.008] |
-| MHA | 4K | 3.8500 | 714 | 3.8443 (BSHD) | 0.995× [0.978, 1.011] |
-| MHA | 8K | 13.9304 | 789 | 13.8944 (BSHD) | 1.001× [0.994, 1.006] |
-| MHA | 16K | 52.8356 | 832 | 53.7651 (BSHD) | 1.019× [1.009, 1.032] |
-| GQA | 1K | 1.4275 | 481 | 1.6401 (BSHD) | 1.149× [1.127, 1.167] |
-| GQA | 2K | 4.5874 | 599 | 4.7470 (BSHD) | 1.036× [1.027, 1.051] |
-| GQA | 4K | 15.5533 | 707 | 15.9826 (BSHD) | 1.029× [1.023, 1.093] |
-| GQA | 8K | 56.5804 | 777 | 58.2475 (BHSD) | 1.030× [1.024, 1.035] |
-| GQA | 16K | 200.2881 | 823 | 206.0343 (BHSD) | 1.028× [1.024, 1.037] |
-
-*Table 3. Causal results behind Figure 8, first of two GPUs; AITER with BF16
-atomics in every row. Times are medians over 14 rounds. The speedup is the
-median of per-round ratios, with its range, so it can differ slightly from the
-ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
-count. On the second GPU the per-shape speedups run from 0.991× to 1.143×,
-with the same 1.031× geometric mean; `bench/summarize.py` reproduces both.*
 
 ### MXFP8, a different trade-off
 
@@ -399,7 +368,7 @@ timed with HIP-graph replay rather than eager launches.
 ## Accuracy
 
 The speed comparisons use AITER's BF16 `dQ` atomics, its fastest mode, and the
-TLX kernels also add `dQ` in BF16. Table 4 checks both against an FP32
+TLX kernels also add `dQ` in BF16. Table 3 checks both against an FP32
 reference computed from the same BF16 inputs, on the benchmark shapes so that
 the timed kernels are the ones checked.
 
@@ -411,7 +380,7 @@ the timed kernels are the ones checked.
 | MHA, N = 4K | 0.0056 / 0.0023 / 0.0023 | 0.0056 / 0.0023 / 0.0023 | 0.0024 / 0.0023 / 0.0023 |
 | MHA, N = 4K, causal | 0.0033 / 0.0024 / 0.0023 | 0.0033 / 0.0024 / 0.0023 | 0.0024 / 0.0024 / 0.0023 |
 
-*Table 4. Relative RMS error of each gradient against FP32 (GQA: 64 query and
+*Table 3. Relative RMS error of each gradient against FP32 (GQA: 64 query and
 8 KV heads; MHA: 16 heads). TLX matches AITER's BF16-atomic mode everywhere.
 Noncausal GQA `dK` and `dV` are more accurate in TLX because they stay in FP32
 registers across all eight query heads; the causal GQA kernels round their
@@ -422,7 +391,7 @@ in speed. AITER `b1cdc19e`; `bench/acc.py`, `data/accuracy.json`.*
 ## How TLX compares with hand-written assembly
 
 The compiled TLX kernels use the hardware the way AITER's hand-written
-assembly does (Table 5). Both fill the register file at one wave per SIMD
+assembly does (Table 4). Both fill the register file at one wave per SIMD
 without spilling, and per loop iteration each wave issues the same instruction
 mix: 192 16×16×32 and 64 32×32×16 MFMAs, 5.24 MFLOP.
 
@@ -435,7 +404,7 @@ mix: 192 16×16×32 and 64 32×32×16 MFMAs, 5.24 MFLOP.
 | MFMAs per loop iteration | 192 + 64 | 192 + 64 | 192 + 64 |
 | Full `lgkmcnt(0)` per loop iteration | 12 | 16 | 0 |
 
-*Table 5. Static statistics of the compiled kernels: TLX from `data/isa.json`,
+*Table 4. Static statistics of the compiled kernels: TLX from `data/isa.json`,
 AITER from our reading of the `b1cdc19e` code objects. "192 + 64" counts
 16×16×32 and 32×32×16 MFMAs per wave. Across four waves that is 21 MFLOP per
 iteration, the five products for 64 query rows against the 256-row KV tile:
@@ -525,7 +494,7 @@ contributors of the compiler fixes.*
 ## System configuration
 
 <details>
-<summary>Hardware, software, timing methods and full noncausal results</summary>
+<summary>Hardware, software, timing methods and full results</summary>
 
 **Configuration Details:** AMD Instinct™ MI350X GPUs (gfx950 / CDNA4, 256 CUs,
 1000 W), BF16 inputs unless stated, one GPU per process.
@@ -539,6 +508,16 @@ contributors of the compiler fixes.*
 | D64 rows | `6d5d569db` | AITER `55d6e42f` | PyTorch 2.12.1+rocm7.1 |
 | Variable-length and MXFP8 rows | `d22841fca`, `19896be5f` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
 
+Summary table: throughput counts `10·B·Hq·N²·D` floating-point operations for
+noncausal and half that for causal; variable-length rows count the five
+backward products over the valid query-key pairs, and AITER's TFLOP/s there is
+derived from its measured time on the same work. The rows come from separate
+measurement campaigns with their own harnesses: the noncausal D128 row is the
+best of three paired rounds, the causal D128 rows the median of 14, and the D64
+and variable-length rows medians of paired event timings. In an earlier
+comparison on the noncausal shapes, with older versions of both, HipKittens ran
+1.14–1.40× faster than AITER's assembly.
+
 Timing methods: Figure 7 uses a fresh process per sample and the best of three
 AB/BA rounds, each sample the minimum of five `triton.testing.do_bench`
 medians, with buffers preallocated. Figure 8 interleaves TLX and AITER in one
@@ -547,9 +526,9 @@ of at least 20 ms, 7 rounds in each of 2 processes per GPU (`bench/bench.py`);
 it times the whole backward call, including initialization, preprocess,
 reduction and conversion, and excludes compilation and AITER's layout
 preparation. GPU clocks were not locked and GPU exclusivity was not recorded;
-paired, interleaved rounds limit drift between providers, and Table 3 shows
+paired, interleaved rounds limit drift between providers, and Table 5 shows
 the per-round range. Correctness against a PyTorch reference is checked by the
-repository's tests before timing; Tables 1, 4 and 5 involve no timing.
+repository's tests before timing; Tables 1, 3 and 4 involve no timing.
 
 **System Configuration:** System model: Giga Computing G893-ZX1-AAX2-AM0. CPU:
 2× AMD EPYC™ 9965 192-Core Processor, 2 NUMA nodes. Memory: 3 TiB. GPUs: 8×
@@ -574,25 +553,27 @@ Noncausal BF16 D128 backward on MI350X (Figure 7), TFLOP/s counting
 | MHA | 8K | 919.6 | 895.3 | 1.027× |
 | MHA | 16K | 944.9 | 906.1 | 1.043× |
 
+Causal BF16 D128 backward on MI350X (Figure 8), first of two GPUs, TFLOP/s
+counting `5·B·Hq·N²·D`:
+
+| Shape | N | TLX ms | TLX TFLOP/s | AITER ms (layout) | TLX speedup [min, max] |
+|---|---:|---:|---:|---|---:|
+| MHA | 1K | 0.3683 | 466 | 0.3791 (BSHD) | 1.031× [1.025, 1.049] |
+| MHA | 2K | 1.1554 | 595 | 1.1530 (BSHD) | 0.998× [0.991, 1.008] |
+| MHA | 4K | 3.8500 | 714 | 3.8443 (BSHD) | 0.995× [0.978, 1.011] |
+| MHA | 8K | 13.9304 | 789 | 13.8944 (BSHD) | 1.001× [0.994, 1.006] |
+| MHA | 16K | 52.8356 | 832 | 53.7651 (BSHD) | 1.019× [1.009, 1.032] |
+| GQA | 1K | 1.4275 | 481 | 1.6401 (BSHD) | 1.149× [1.127, 1.167] |
+| GQA | 2K | 4.5874 | 599 | 4.7470 (BSHD) | 1.036× [1.027, 1.051] |
+| GQA | 4K | 15.5533 | 707 | 15.9826 (BSHD) | 1.029× [1.023, 1.093] |
+| GQA | 8K | 56.5804 | 777 | 58.2475 (BHSD) | 1.030× [1.024, 1.035] |
+| GQA | 16K | 200.2881 | 823 | 206.0343 (BHSD) | 1.028× [1.024, 1.037] |
+
+*Table 5. Causal results behind Figure 8, first of two GPUs; AITER with BF16
+atomics in every row. Times are medians over 14 rounds. The speedup is the
+median of per-round ratios, with its range, so it can differ slightly from the
+ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
+count. On the second GPU the per-shape speedups run from 0.991× to 1.143×,
+with the same 1.031× geometric mean; `bench/summarize.py` reproduces both.*
+
 </details>
-
-## Before publication
-
-Internal notes; remove before publishing. Every performance number is from a
-landed pull request; the accuracy and ISA evidence comes from compile-only and
-correctness runs.
-
-- Title: keep "MI350X", which is what was measured.
-- Confirm the System Configuration block matches the host at measurement time.
-- Point *Try it* at an `fbtriton` release that contains these kernels once one
-  exists.
-- Add the byline and acknowledgements; check that naming HipKittens and AITER
-  results is acceptable for the venue.
-- Noncausal kernels spill outside the loop at the Figure 8 commit, and GQA 2K
-  inside it (`data/isa.json`); the Figure 7 numbers came from an earlier
-  compiler. Re-time on current `main` before quoting numbers for it.
-- Optional: measure HipKittens' causal kernel to support a causal
-  state-of-the-art claim beyond AITER.
-
-Optional follow-ups: a noncausal AITER and causal HipKittens comparison,
-MI355X runs, and rocprofv3 ATT timelines for the causal MHA gap.
