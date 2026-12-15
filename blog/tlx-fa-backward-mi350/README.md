@@ -5,7 +5,7 @@
 *Meta authors: Hongtao Yu, Lei Wang, Zitong Zeng*
 
 Code: [`gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/6eb3ac6b5f3f31298ec0596e7dad558f2d79828e/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py)
-in [FBTriton](https://github.com/facebookexperimental/triton), Meta's Triton fork.
+in [FBTriton](https://github.com/facebookexperimental/triton).
 
 On AMD Instinct™ MI350X, TLX's FlashAttention backward is faster than
 HipKittens on every noncausal benchmark shape, and its causal kernels match or
@@ -53,9 +53,6 @@ it. How each row was counted and timed is in
   explicitly; operand constraints that forced early LDS waits are removed; the
   main loop is kept free of spills; and causal work is balanced across
   workgroups.
-- **Same accuracy as AITER's fastest mode.** Gradient errors against an FP32
-  reference are within 0.0001 of AITER with BF16 `dQ` atomics on the five
-  benchmark shapes we checked, and lower for noncausal GQA `dK` and `dV`.
 - **Tuned for exact shapes.** The fastest routes are specialized for the
   benchmark shapes above; other shapes run general TLX kernels or PyTorch's
   own. See [Shape coverage](#shape-coverage-and-limitations).
@@ -118,9 +115,8 @@ library for AMD GPUs. Its attention backward fully unrolls the loop and places
 ## TLX in brief
 
 TLX extends Triton's Python DSL with primitives for the hardware details that
-Triton's block-level model hides. In Meta's words, "Triton answers what
-computation should be performed, while TLX answers how that computation should
-be orchestrated."¹ This kernel's four waves all run the same code; the
+Triton's block-level model hides: where tiles live in LDS and registers, how
+data moves between them, and how instructions are grouped and ordered.¹ This kernel's four waves all run the same code; the
 control comes from LDS buffers with explicit padded layouts, asynchronous
 global-to-LDS copies, slices of register tiles, and AMD-specific controls over
 how MFMA chains are formed and which register class holds their accumulators. The kernel stays a Python function: MLIR lowers it, and LLVM's
@@ -356,15 +352,6 @@ ranges in Table 5 (Full results) straddle 1.0.
 paired rounds, bar the range over rounds; above 1 means TLX is faster. Same
 shapes as Figure 7. Raw data in `data/causal-timing/`.*
 
-### MXFP8, a different trade-off
-
-A TLX backward that computes in MXFP8 (E4M3 values with E8M0 scales) is
-faster still than AITER's BF16 assembly on the same work: 747–934 against
-659–888 TFLOP/s noncausal and 511–884 against 439–778 causal, for 32 heads at
-1K–8K tokens, a 1.05–1.17× speedup. It is not a like-for-like comparison: its
-relative RMS error is 0.0791 against 0.0073 for AITER's BF16 kernel, and it was
-timed with HIP-graph replay rather than eager launches.
-
 ## Accuracy
 
 The speed comparisons use AITER's BF16 `dQ` atomics, its fastest mode, and the
@@ -509,7 +496,7 @@ possible.
 | Table 1 | `6eb3ac6b5` | — | repository LLVM pin; compile only |
 | Table 2 | ablations measured while developing `6eb3ac6b5` | — | see `data/results.json` |
 | D64 rows | `6d5d569db` | AITER `55d6e42f` | PyTorch 2.12.1+rocm7.1 |
-| Variable-length and MXFP8 rows | `d22841fca`, `19896be5f` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
+| Variable-length rows | `d22841fca`, `19896be5f` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
 
 Summary table: throughput counts `10·B·Hq·N²·D` floating-point operations for
 noncausal and half that for causal; variable-length rows count the five
