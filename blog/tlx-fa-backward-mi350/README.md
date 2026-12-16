@@ -7,7 +7,21 @@
 Code: [`gfx950_bwd.py`](https://github.com/facebookexperimental/triton/blob/6eb3ac6b5f3f31298ec0596e7dad558f2d79828e/third_party/tlx/ops/kernels/flash_attn/gfx950_bwd.py)
 in [FBTriton](https://github.com/facebookexperimental/triton).
 
-On AMD Instinct™ MI350X, TLX's FlashAttention backward is faster than
+## TL;DR
+
+- **State of the art on the MI350X GPU.** Noncausal: faster than HipKittens on all ten
+  shapes, geometric mean 1.065×. Causal: geometric mean 1.031× over AITER's
+  assembly on each of two GPUs, faster on every GQA shape and at parity for MHA
+  at 2K–8K tokens; HipKittens' causal kernel was not part of this comparison.
+- **How.** Each workgroup owns a KV tile; `dQ` is delayed by one step so two
+  MFMA chains overlap; MFMA fragments and register classes are stated
+  explicitly; operand constraints that forced early LDS waits are removed; the
+  main loop is kept free of spills; and causal work is balanced across
+  workgroups.
+- **Tuned for exact shapes.** The fastest routes are specialized for the benchmark shapes below; other shapes run general TLX kernels or PyTorch's
+  own. See [Shape coverage](#shape-coverage-and-limitations).
+
+On AMD Instinct™ MI350X GPU, TLX's FlashAttention backward is faster than
 HipKittens on every noncausal benchmark shape, and its causal kernels match or
 beat AITER's hand-written assembly. On the standard BF16 head-dimension-128 benchmark series it peaks at
 977.5 TFLOP/s, 42.5% of the GPU's dense BF16 peak. Until now the
@@ -33,7 +47,7 @@ example, can make a wave wait for all of its LDS reads before unrelated work.
 | Packed variable-length GQA, noncausal, 12/4 heads, 5 workloads | 310.7–346.5 | AITER assembly, BF16 atomics | 183.2–256.2 | 1.35–1.70× |
 | Packed variable-length GQA, noncausal, long sequences, 2 workloads | 775.5–786.8 | AITER assembly, BF16 atomics | 772.1–781.9 | 1.004–1.006×, parity |
 
-*State of the art on MI350X. Each row is one benchmark series on one GPU,
+*State of the art on the MI350X GPU. Each row is one benchmark series on one GPU,
 against the fastest other kernel measured with it: HipKittens on the noncausal
 series, and AITER's assembly at its fastest of four configurations on the
 causal series. We have not measured HipKittens' causal kernel against the TLX
@@ -41,21 +55,6 @@ kernels shown here. The variable-length GQA margin is larger than the MHA one
 because the TLX kernel loads each K/V tile once for all query heads that share
 it. How each row was counted and timed is in
 [System configuration](#system-configuration).*
-
-## TL;DR
-
-- **State of the art on MI350X.** Noncausal: faster than HipKittens on all ten
-  shapes, geometric mean 1.065×. Causal: geometric mean 1.031× over AITER's
-  assembly on each of two GPUs, faster on every GQA shape and at parity for MHA
-  at 2K–8K tokens; HipKittens' causal kernel was not part of this comparison.
-- **How.** Each workgroup owns a KV tile; `dQ` is delayed by one step so two
-  MFMA chains overlap; MFMA fragments and register classes are stated
-  explicitly; operand constraints that forced early LDS waits are removed; the
-  main loop is kept free of spills; and causal work is balanced across
-  workgroups.
-- **Tuned for exact shapes.** The fastest routes are specialized for the
-  benchmark shapes above; other shapes run general TLX kernels or PyTorch's
-  own. See [Shape coverage](#shape-coverage-and-limitations).
 
 ## Why the backward pass is the hard half
 
@@ -82,7 +81,7 @@ five, 40% more arithmetic.
 feed three gradients that reduce in opposite directions: `dK` and `dV` down a
 key's column, `dQ` along a query's row.*
 
-On MI350X, each lane of a wave can use up to 512 registers when only one wave
+On the MI350X GPU, each lane of a wave can use up to 512 registers when only one wave
 runs per SIMD, and a compute unit has 160 KiB of LDS, the on-chip memory a
 workgroup shares. The registers come in two classes from one file: *VGPRs*,
 the general vector registers, and *AGPRs*, which matrix-core (MFMA)
@@ -102,7 +101,7 @@ takes 128 registers per lane.*
 
 ## The baselines
 
-**AITER `fmha_v3_bwd`** is AMD's hand-written gfx950 assembly, the kernel
+**AITER `fmha_v3_bwd`** is the AMD hand-written gfx950 assembly, the kernel
 PyTorch's ROCm flash-attention backward runs with the CK backend selected. It
 uses all 512 registers and 160 KiB of LDS per workgroup, and its loop never
 waits for all outstanding LDS reads (see
@@ -480,8 +479,8 @@ and for their help bringing up the compiler and kernel optimizations this work
 needed. We thank OpenAI and the Triton and Gluon contributors for the compiler
 and kernel programming tools that underpin this work. We are also grateful to
 the broader open-source community, including the PyTorch ecosystem and the
-projects whose libraries, tools and reference implementations made this work
-possible.
+projects whose libraries, tools and reference implementations made this work possible. Finally we thank Sriranjani Ramasubramanian, our
+Editor who worked with us through the technical article and made this possible.
 
 ## System configuration
 
