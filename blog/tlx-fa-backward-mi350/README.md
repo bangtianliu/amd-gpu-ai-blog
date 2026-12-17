@@ -53,7 +53,8 @@ series, and AITER's assembly at its fastest of four configurations on the
 causal series. We have not measured HipKittens' causal kernel against the TLX
 kernels shown here. The variable-length GQA margin is larger than the MHA one
 because the TLX kernel loads each K/V tile once for all query heads that share
-it. How each row was counted and timed is in
+it. With the latest kernels, every D64 shape we track, causal and noncausal,
+is also ahead of AITER's CK kernel. How each row was counted and timed is in
 [System configuration](#system-configuration).*
 
 ## Why the backward pass is the hard half
@@ -409,23 +410,25 @@ parity.
   kernels that were not tuned for this post. The causal route also requires a
   256-CU GPU. The PyTorch backend admits only the signatures it has validated
   as faster and sends every other call to PyTorch's own kernel.
-- **Causal MHA at 2K–8K tokens is at parity with AITER**, not ahead.
-- **Not every kernel keeps spills out of its loop at every commit:** at
-  `6eb3ac6b5` the noncausal GQA 2K kernel spills inside its main loop
-  (`data/isa.json`). The noncausal results in Figure 7 were timed at an earlier
-  commit with an earlier compiler.
+- **Causal MHA at 2K–8K tokens is at parity with AITER**, not ahead. It stays
+  there with the latest kernels and compiler: 0.996–1.011× across MHA 1K–16K.
+- **Compiler updates can move these kernels.** At occupancy one, a new LLVM can
+  bring back spills: after later compiler updates the causal MHA main kernels
+  spilled 32–51 VGPRs until per-kernel compiler settings removed them again,
+  and at `6eb3ac6b5` the noncausal GQA 2K kernel spills inside its main loop
+  (`data/isa.json`). The test suite now checks that the causal D128 main
+  kernels compile without scratch memory.
 - **Comparisons not made:** AITER on the noncausal series with the kernels
   shown here, and HipKittens on the causal series.
-- **Noncausal D64 at 16K tokens:** CK was about 10% faster than the TLX kernel
-  in our last comparison.
 
 ## Try it
 
-The kernels described here are FBTriton at commit
-[`6eb3ac6b5`](https://github.com/facebookexperimental/triton/commit/6eb3ac6b5f3f31298ec0596e7dad558f2d79828e),
-which is what Figure 8 and the ISA tables measured; later commits carry newer
-compilers that change register allocation, so re-check performance if you
-build a newer one. The current `fbtriton` release on PyPI predates these
+Build FBTriton at commit
+[`49eb577e8`](https://github.com/facebookexperimental/triton/commit/49eb577e8502e4a4f3659cf33cea1f51524d919d)
+or later. It carries a newer compiler than commit `6eb3ac6b5`, which Figure 8
+and the ISA tables measured, together with the per-kernel settings that keep
+these kernels spill-free on it; causal MHA there runs at 0.996–1.011× of AITER's
+assembly, as in Table 3. The current `fbtriton` release on PyPI predates these
 kernels. Build
 instructions are in the repository README. `tlx.ops.flash_attn` runs forward
 and backward through autograd on gfx950; this example uses the causal MHA 4K

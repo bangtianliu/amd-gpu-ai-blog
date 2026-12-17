@@ -737,5 +737,43 @@
       ],
       "shapes_in_order": "GQA (16|15,64,8,N) N=1K..16K, then MHA (16,16,16,N) N=1K..16K"
     }
+  },
+  "latest_kernels_check": {
+    "source": "https://github.com/facebookexperimental/triton/pull/6329 (landed as 49eb577e8)",
+    "method": "cold-cache harness from the regression issues, MI350X, AITER 3d4c106, same process and GPU",
+    "causal_d128_mha_vs_aiter_asm_v3": {
+      "N": [
+        1024,
+        2048,
+        4096,
+        8192,
+        16384
+      ],
+      "speedup": [
+        1.011,
+        0.996,
+        1.006,
+        1.01,
+        1.003
+      ]
+    },
+    "causal_mha_spills_before_fix": "32-51 VGPRs in MHA 1K-8K main kernels after the LLVM updates that followed 6eb3ac6b5; all five scratch-free after",
+    "d64_vs_ck": {
+      "causal 1x8x16K / 1x4x32K / 2x8x16K": [
+        1.117,
+        1.125,
+        1.129
+      ],
+      "noncausal 2x32x16K / 2x32/4x16K": [
+        1.009,
+        1.033
+      ],
+      "summary": "all 13 D64 shapes ahead of CK; geomean 1.32x on the original D64 set, 1.22x on the D64 causal MHA set"
+    },
+    "varlen_prefix_gqa_vs_aiter": {
+      "12/4": 1.022,
+      "64/8": 1.061,
+      "note": "after the first commit; the second adds 1.027 / 1.025x"
+    }
   }
 }
