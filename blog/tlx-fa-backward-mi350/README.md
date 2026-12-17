@@ -234,7 +234,7 @@ after the operand's LDS load, and the pass that inserts waits then places the
 load's wait, often a full `lgkmcnt(0)`, at the pin instead of at the MFMA that
 needs the data. Listing 2 shows it in the GQA 8K kernel compiled with its `dK`
 operand pins: two LDS reads, a full wait, the empty pin, and then an MFMA that
-uses neither result (from `data/listing2-pinned-gqa8k.txt`). The same effect
+uses neither result. The same effect
 from pins on the score and `dP` products added 1.26M wait cycles, +4.5% wave
 latency, to noncausal GQA at 2K tokens.
 
@@ -266,7 +266,7 @@ kernels the `dK` inputs that come straight from LDS pass
 | GQA, N = 8K | 14 | 10 |
 
 *Table 1. Full LDS waits in the main-loop body, counted in the compiled ISA
-with only the `dK` input pins changed (`bench/isa.py`, `data/isa.json`). Both
+with only the `dK` input pins changed. Both
 variants issue the same 256 MFMAs per iteration. All ISA numbers in this post
 come from commit `6eb3ac6b5`, the one timed in Figure 8. There these noncausal
 kernels spill outside the main loop but not inside it (MHA 4K: 32 VGPRs
@@ -350,7 +350,7 @@ ranges in Table 5 (Full results) straddle 1.0.
 *Figure 8. Causal BF16 D128 backward on MI350X: speedup of TLX over AITER
 `fmha_v3_bwd` (`b1cdc19e`) on the first of two GPUs: dot is the median of 14
 paired rounds, bar the range over rounds; above 1 means TLX is faster. Same
-shapes as Figure 7. Raw data in `data/causal-timing/`.*
+shapes as Figure 7.*
 
 ## Accuracy
 
@@ -373,7 +373,7 @@ Noncausal GQA `dK` and `dV` are more accurate in TLX because they stay in FP32
 registers across all eight query heads; the causal GQA kernels round their
 four partial results to BF16 before the FP32 reduction and land at AITER's
 level. AITER's FP32-atomic mode lowers `dQ` error to about 0.0024, at a cost
-in speed. AITER `b1cdc19e`; `bench/acc.py`, `data/accuracy.json`.*
+in speed. AITER `b1cdc19e`.*
 
 ## How TLX compares with hand-written assembly
 
@@ -391,8 +391,8 @@ mix: 192 16×16×32 and 64 32×32×16 MFMAs, 5.24 MFLOP.
 | MFMAs per loop iteration | 192 + 64 | 192 + 64 | 192 + 64 |
 | Full `lgkmcnt(0)` per loop iteration | 12 | 16 | 0 |
 
-*Table 4. Static statistics of the compiled kernels: TLX from `data/isa.json`,
-AITER from our reading of the `b1cdc19e` code objects. "192 + 64" counts
+*Table 4. Static statistics of the compiled kernels: TLX counted in its
+generated ISA, AITER from our reading of the `b1cdc19e` code objects. "192 + 64" counts
 16×16×32 and 32×32×16 MFMAs per wave. Across four waves that is 21 MFLOP per
 iteration, the five products for 64 query rows against the 256-row KV tile:
 one loop iteration covers several 16- or 32-row query tiles.*
@@ -492,9 +492,9 @@ Editor who worked with us through the technical article and made this possible.
 | Figure 7 | `05903b1e1` | HipKittens `be1c918` | LLVM `a6533ab0` (repository pin) |
 | Figure 8, Tables 3–5 | `6eb3ac6b5` | AITER `b1cdc19e` | repository LLVM pin; PyTorch 2.13.0+rocm7.1 |
 | Table 1 | `6eb3ac6b5` | — | repository LLVM pin; compile only |
-| Table 2 | ablations measured while developing `6eb3ac6b5` | — | see `data/results.json` |
+| Table 2 | ablations measured while developing `6eb3ac6b5` | — | — |
 | D64 rows | `6d5d569db` | AITER `55d6e42f` | PyTorch 2.12.1+rocm7.1 |
-| Variable-length rows | `d22841fca` | see `data/results.json` | PyTorch 2.13.0+rocm7.1 |
+| Variable-length rows | `d22841fca` | AITER `fmha_v3_bwd` | PyTorch 2.13.0+rocm7.1 |
 
 Summary table: throughput counts `10·B·Hq·N²·D` floating-point operations for
 noncausal and half that for causal; variable-length rows count the five
@@ -510,7 +510,7 @@ Timing methods: Figure 7 uses a fresh process per sample and the best of three
 AB/BA rounds, each sample the minimum of five `triton.testing.do_bench`
 medians, with buffers preallocated. Figure 8 interleaves TLX and AITER in one
 process in alternating order, each sample the median of five HIP-event windows
-of at least 20 ms, 7 rounds in each of 2 processes per GPU (`bench/bench.py`);
+of at least 20 ms, 7 rounds in each of 2 processes per GPU;
 it times the whole backward call, including initialization, preprocess,
 reduction and conversion, and excludes compilation and AITER's layout
 preparation. GPU clocks were not locked and GPU exclusivity was not recorded;
@@ -562,6 +562,6 @@ atomics in every row. Times are medians over 14 rounds. The speedup is the
 median of per-round ratios, with its range, so it can differ slightly from the
 ratio of the median times. GQA at 16K uses batch 15. TFLOP/s counts `5·B·Hq·N²·D`, half the noncausal
 count. On the second GPU the per-shape speedups run from 0.991× to 1.143×,
-with the same 1.031× geometric mean; `bench/summarize.py` reproduces both.*
+with the same 1.031× geometric mean.*
 
 </details>
