@@ -21,7 +21,7 @@ in [FBTriton](https://github.com/facebookexperimental/triton).
 - **Tuned for exact shapes.** The fastest routes are specialized for the benchmark shapes below; other shapes run general TLX kernels or PyTorch's
   own. See [Shape coverage](#shape-coverage-and-limitations).
 
-On AMD Instinct™ MI350X GPU, TLX's FlashAttention backward is faster than
+On the AMD Instinct™ MI350X GPU, TLX's FlashAttention backward is faster than
 HipKittens on every noncausal benchmark shape, and its causal kernels match or
 beat AITER's hand-written assembly. On the standard BF16 head-dimension-128 benchmark series it peaks at
 977.5 TFLOP/s, 42.5% of the GPU's dense BF16 peak. Until now the
@@ -102,9 +102,10 @@ takes 128 registers per lane.*
 
 ## The baselines
 
-**AITER `fmha_v3_bwd`** is the AMD hand-written gfx950 assembly, the kernel
+**AITER `fmha_v3_bwd`** is AMD's hand-written gfx950 assembly, the kernel
 PyTorch's ROCm flash-attention backward runs with the CK backend selected. It
-uses all 512 registers and 160 KiB of LDS per workgroup, and its loop never
+uses all 512 registers per lane and 160 KiB of LDS per workgroup, and its loop
+never
 waits for all outstanding LDS reads (see
 [How TLX compares with hand-written assembly](#how-tlx-compares-with-hand-written-assembly)).
 
@@ -256,7 +257,7 @@ Listing 2. Pinned dK inputs (GQA, N = 8K): the wait lands at the pin.
 ```
 
 So the kernel constrains only what must be constrained. The persistent `dK`
-and `dV` accumulators keep their register classes, but in the 16-row-tile
+accumulators keep their register class, but in the 16-row-tile
 kernels the `dK` inputs that come straight from LDS pass
 `resident_operand="unconstrained"` and get no pin (Table 1).
 
@@ -290,8 +291,8 @@ guarantee and makes the loop spill. So for MHA up to 8K tokens, the epilogue
 stages `dK` and `dV` through the `Q`/`dO` buffers, which the loop already
 rewrites, and gets 16-byte row stores. Second, compiler heuristics are tuned per kernel. LLVM's
 [MFMA anti-hints](https://github.com/llvm/llvm-project/pull/218075) make the
-causal MHA 4K and 16K kernels spill 11 and 7 VGPRs and slow MHA 4K by 10%, so
-those two kernels turn them off. Turning off LLVM's register-pressure trackers
+causal MHA kernels spill (11 and 7 VGPRs at 4K and 16K tokens) and slow MHA 4K
+by 10%, so the causal MHA kernels turn them off. Turning off LLVM's register-pressure trackers
 for the noncausal D64 fused kernel takes a 4K-token shape from 476–481 to
 543–544 TFLOP/s. For the causal D128 kernels, the test suite checks spill and
 scratch counts, not only results.
@@ -368,7 +369,8 @@ the timed kernels are the ones checked.
 | MHA, N = 4K, causal | 0.0033 / 0.0024 / 0.0023 | 0.0033 / 0.0024 / 0.0023 | 0.0024 / 0.0024 / 0.0023 |
 
 *Table 3. Relative RMS error of each gradient against FP32 (GQA: 64 query and
-8 KV heads; MHA: 16 heads). TLX matches AITER's BF16-atomic mode everywhere.
+8 KV heads; MHA: 16 heads). TLX matches AITER's BF16-atomic mode to within
+0.0001 everywhere.
 Noncausal GQA `dK` and `dV` are more accurate in TLX because they stay in FP32
 registers across all eight query heads; the causal GQA kernels round their
 four partial results to BF16 before the FP32 reduction and land at AITER's
@@ -421,8 +423,8 @@ Build FBTriton at commit
 [`49eb577e8`](https://github.com/facebookexperimental/triton/commit/49eb577e8502e4a4f3659cf33cea1f51524d919d)
 or later. It carries a newer compiler than commit `6eb3ac6b5`, which Figure 8
 and the ISA tables measured, together with the per-kernel settings that keep
-these kernels spill-free on it; causal MHA there runs at 0.996–1.011× of AITER's
-assembly, as in Table 3. The current `fbtriton` release on PyPI predates these
+the causal MHA kernels spill-free on it; causal MHA there runs at 0.996–1.011×
+of AITER's assembly, as in Table 5. The current `fbtriton` release on PyPI predates these
 kernels. Build
 instructions are in the repository README. `tlx.ops.flash_attn` runs forward
 and backward through autograd on gfx950; this example uses the causal MHA 4K
@@ -453,9 +455,9 @@ attention.activate_flash_attention_impl(tlx_attention.PROVIDER_NAME)
 Hand-written assembly is no longer the only way to state-of-the-art attention
 backward on MI350X. TLX let us state the decisions the hand-written kernels
 make, such as which wave owns which gradient, which products interleave and
-which register class holds each accumulator, and leave the rest to LLVM. The same approach also gives a deterministic MXFP8 backward, 1.11×
-faster than AITER's BF16 assembly on its benchmark shapes at a cost in accuracy
-([PR #3892](https://github.com/facebookexperimental/triton/pull/3892)). Next
+which register class holds each accumulator, and leave the rest to LLVM. The
+same approach also gives a deterministic MXFP8 backward, 1.11× faster than
+AITER's BF16 assembly on its benchmark shapes at a cost in accuracy. Next
 we will bring the comparisons to MI355X, use thread traces to close the causal
 MHA gap, and widen the tuned shapes beyond the benchmark series. If you train
 on MI350 Series GPUs, tell us which shapes matter to you in the
