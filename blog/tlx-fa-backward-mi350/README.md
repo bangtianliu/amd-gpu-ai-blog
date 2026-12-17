@@ -412,12 +412,6 @@ parity.
   as faster and sends every other call to PyTorch's own kernel.
 - **Causal MHA at 2K–8K tokens is at parity with AITER**, not ahead. It stays
   there with the latest kernels and compiler: 0.996–1.011× across MHA 1K–16K.
-- **Compiler updates can move these kernels.** At occupancy one, a new LLVM can
-  bring back spills: after later compiler updates the causal MHA main kernels
-  spilled 32–51 VGPRs until per-kernel compiler settings removed them again,
-  and at `6eb3ac6b5` the noncausal GQA 2K kernel spills inside its main loop
-  (`data/isa.json`). The test suite now checks that the causal D128 main
-  kernels compile without scratch memory.
 - **Comparisons not made:** AITER on the noncausal series with the kernels
   shown here, and HipKittens on the causal series.
 
