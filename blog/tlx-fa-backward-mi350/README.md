@@ -1,6 +1,6 @@
 # State-of-the-Art FlashAttention Backward on AMD Instinct MI350X GPUs with TLX
 
-*AMD authors: Bangtian Liu, Ivan Butygin, Stanley Winata, Shucai Xiao, Lei Zhang*
+*AMD authors: Bangtian Liu, Ivan Butygin, Nithin Meganathan, Stanley Winata, Shucai Xiao, Lei Zhang*
 
 *Meta authors: Hongtao Yu, Lei Wang, Zitong Zeng*
 
