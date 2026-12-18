@@ -9,17 +9,18 @@ in [FBTriton](https://github.com/facebookexperimental/triton).
 
 ## TL;DR
 
-- **State of the art on the MI350X GPU.** Noncausal: faster than HipKittens on all ten
-  shapes, geometric mean 1.065×. Causal: geometric mean 1.031× over AITER's
-  assembly on each of two GPUs, faster on every GQA shape and at parity for MHA
-  at 2K–8K tokens; HipKittens' causal kernel was not part of this comparison.
-- **How.** Each workgroup owns a KV tile; `dQ` is delayed by one step so two
-  MFMA chains overlap; MFMA fragments and register classes are stated
-  explicitly; operand constraints that forced early LDS waits are removed; the
-  main loop is kept free of spills; and causal work is balanced across
-  workgroups.
-- **Tuned for exact shapes.** The fastest routes are specialized for the benchmark shapes below; other shapes run general TLX kernels or PyTorch's
-  own. See [Shape coverage](#shape-coverage-and-limitations).
+- **State of the art on the AMD Instinct™ MI350X GPU, without hand-written
+  assembly.** Our FlashAttention backward is written in Python with TLX and
+  scheduled by LLVM, yet it is faster than HipKittens on every noncausal shape
+  and matches or beats AITER's hand-written assembly on every causal one.
+- **The numbers.** Up to 977.5 TFLOP/s, 42.5% of dense BF16 peak. Noncausal:
+  1.065× over HipKittens across ten shapes. Causal: 1.031× over AITER's
+  assembly, ahead on every GQA shape and level for MHA at 2K–8K tokens.
+- **The idea.** State a few decisions explicitly (which workgroup owns each KV
+  tile, a one-step delay on `dQ`, register classes) and leave the rest to the
+  compiler.
+- **Scope.** Tuned for the benchmark shapes; other shapes fall back to general
+  TLX kernels or PyTorch's own.
 
 On the AMD Instinct™ MI350X GPU, TLX's FlashAttention backward is faster than
 HipKittens on every noncausal benchmark shape, and its causal kernels match or
