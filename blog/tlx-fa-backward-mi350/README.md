@@ -37,7 +37,7 @@ out of the compiler's way on the rest.** Much of the work was removing
 constraints rather than adding them: an empty register-class marker, for
 example, can make a wave wait for all of its LDS reads before unrelated work.
 
-| Workload, BF16 D128 unless noted | TLX TFLOP/s | Fastest other kernel we measured | Its TFLOP/s | TLX speedup |
+| Workload, BF16 D128 unless noted | TLX TFLOP/s | Fastest other kernel we measured | Fastest other kernel TFLOP/s | TLX speedup |
 |---|---:|---|---:|---:|
 | Noncausal GQA, N = 1K–16K | 780.0–977.5 | HipKittens | 734.0–906.6 | 1.063–1.085× |
 | Noncausal MHA, N = 1K–16K | 670.7–944.9 | HipKittens | 602.2–906.1 | 1.027–1.114× |
